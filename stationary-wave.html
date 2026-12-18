@@ -218,6 +218,7 @@
 <div class="card" style="margin-top:14px;">
   <ul class="points" style="margin:0;">
     <li><b>Both ends must be nodes.</b> The string is clamped at both ends (grey walls), so a stationary wave only forms when the length fits a whole number of half-wavelengths: <b>L = n·λ/2</b>, i.e. <b>f = n·v / (2L)</b>. The frequency slider therefore selects <b>harmonics n = 1, 2, 3, …</b> — every position gives nodes at both ends.</li>
+    <li>The <b>speed of the animation follows the wave speed v only</b>: its time rate is set to v/2L, so moving the harmonic slider changes the <b>pattern</b> — number of loops and wavelength — but not how fast the picture evolves.</li>
     <li><b>Nodes</b> (white dots) are where there is <b>no vibration — always at rest</b>: the two waves always cancel there.</li>
     <li><b>Antinodes</b> (dashed envelope) are points where the vibrations are at their <b>maximum amplitude 2A</b>.</li>
     <li>The distance between <b>two nodes or two antinodes is half a wavelength (λ/2)</b>.</li>
@@ -406,7 +407,8 @@
     const { ctx, W, H } = M;
     ctx.clearRect(0, 0, W, H);
     const { X0, X1, CY } = panel(ctx, W, H, 30, 70);
-    const k = 2 * Math.PI * freq / vel, om = 2 * Math.PI * freq;
+    const k  = 2 * Math.PI * freq / vel;         // spatial: pattern shape (loops)
+    const om = 2 * Math.PI * vel / (2 * L);      // temporal rate: wave speed only
     const scale = ((H - 100) / 2) * 0.85 / (2 * amp);
     const x2px = x => X0 + (x / L) * (X1 - X0);
 
@@ -462,10 +464,11 @@
     const { ctx, W, H } = F;
     ctx.clearRect(0, 0, W, H);
     const { X0, X1, CY } = panel(ctx, W, H, 30, 40);
-    const k = 2 * Math.PI * freq / vel, om = 2 * Math.PI * freq;
+    const k  = 2 * Math.PI * freq / vel;         // spatial: pattern shape (loops)
+    const om = 2 * Math.PI * vel / (2 * L);      // temporal rate: wave speed only
     const scale = ((H - 70) / 2) * 0.8 / (2 * amp);
     const x2px = x => X0 + (x / L) * (X1 - X0);
-    const T = 1 / freq;
+    const T = 2 * L / vel;                       // animation period (set by v only)
 
     // wave 1 (dashed red) and wave 2 (dotted blue)
     curve(ctx, x => amp * Math.sin(k * x - om * tForm), X0, X1, CY, scale, COLORS.w1, 4, [16, 12]);
@@ -623,7 +626,7 @@
     btn.addEventListener('click', () => {
       fPlaying = false;
       $('formPlay').textContent = '▶ Play';
-      const T = 1 / freq;
+      const T = 2 * L / vel;
       tForm = (+btn.dataset.q) * T / 4;
     });
   });
