@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stationary (Standing) Waves — Full Lesson</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #1a2233;
+    --panel2: #141b29;
+    --line: #2a3550;
+    --ink: #e8edf7;
+    --muted: #9aa7bd;
+    --wave1: #ff6b6b;   /* incident / wave 1, right  */
+    --wave2: #4dabf7;   /* reflected / wave 2, left  */
+    --sum:   #ffa94d;   /* stationary wave           */
+    --accent:#2dd4bf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; font-weight: 700; }
+  h2 {
+    font-size: 1.2rem; margin: 44px 0 10px;
+    padding-bottom: 6px; border-bottom: 2px solid var(--line);
+  }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  p.subtitle { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 14px 0;
+  }
+  ul.points { margin: 6px 0; padding-left: 22px; }
+  ul.points li { margin: 7px 0; }
+  ul.points ul { margin: 4px 0; }
+  b, strong { color: #fff; }
+  .hl-red   { color: var(--wave1); font-weight: 600; }
+  .hl-blue  { color: var(--wave2); font-weight: 600; }
+  .hl-org   { color: var(--sum);   font-weight: 600; }
+  .hl-teal  { color: var(--accent); font-weight: 600; }
+  canvas {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    width: 100%;
+    display: block;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px 24px;
+    margin-top: 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 20px;
+  }
+  .ctrl label { display: flex; justify-content: space-between; font-size: .88rem; color: var(--muted); margin-bottom: 4px; }
+  .ctrl label output { color: var(--ink); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  button {
+    background: var(--accent);
+    color: #06251f;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.secondary { background: #2a3550; color: var(--ink); }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  button.ghost.active { border-color: var(--accent); color: var(--accent); }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 22px;
+    margin-top: 12px; font-size: .85rem; color: var(--muted);
+  }
+  .legend span::before {
+    content: ""; display: inline-block; width: 22px; height: 4px;
+    border-radius: 2px; margin-right: 7px; vertical-align: middle;
+  }
+  .legend .l1::before { background: var(--wave1); }
+  .legend .l2::before { background: var(--wave2); }
+  .legend .l3::before { background: var(--sum); height: 6px; }
+  .legend .dots::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+  .legend .dash::before { background: repeating-linear-gradient(90deg, var(--sum) 0 6px, transparent 6px 10px); height: 3px; }
+  table.compare {
+    width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px;
+  }
+  table.compare th, table.compare td {
+    border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top;
+  }
+  table.compare th { background: #202b42; }
+  table.compare td:first-child { color: var(--muted); width: 28px; text-align: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .chip {
+    background: var(--panel2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: .88rem; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip b { color: var(--accent); }
+  img.gif { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .figlabel { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  .note { color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Stationary (Standing) Waves</h1>
+<p class="subtitle">A complete interactive lesson: formation, characteristics, comparison with travelling waves, and harmonics.</p>
+
+<!-- ============ 1. WHAT IS IT ============ -->
+<h2><span class="num">1</span>What is a stationary wave?</h2>
+<div class="card">
+  <ul class="points">
+    <li>A <b>stationary (standing) wave</b> is a combination of <b>two waves of equal amplitude and frequency</b> but <b>moving in opposite directions</b>.</li>
+    <li>This is usually achieved by a <b>travelling wave and its reflection</b>.</li>
+    <li>The superposition produces a wave pattern where the <b>peaks and troughs do not move</b> — the waveform seems to stand in place.</li>
+  </ul>
+</div>
+
+<!-- ============ 2. APPARATUS ============ -->
+<h2><span class="num">2</span>How it is produced — the apparatus</h2>
+<div class="card">
+  <svg viewBox="0 0 920 320" width="100%" role="img" aria-label="Stationary wave on a stretched string: oscillator, string, pulley and mass">
+    <!-- table -->
+    <rect x="170" y="212" width="580" height="16" rx="3" fill="#3a4664"/>
+    <rect x="196" y="228" width="16" height="80" fill="#3a4664"/>
+    <rect x="708" y="228" width="16" height="80" fill="#3a4664"/>
+    <text x="450" y="262" fill="#9aa7bd" font-size="15" text-anchor="middle">TABLE</text>
+    <!-- oscillator -->
+    <rect x="120" y="186" width="66" height="34" rx="5" fill="#4dabf7"/>
+    <text x="153" y="208" fill="#0b1524" font-size="14" font-weight="700" text-anchor="middle">OSC.</text>
+    <line x1="153" y1="186" x2="153" y2="150" stroke="#4dabf7" stroke-width="2"/>
+    <text x="153" y="140" fill="#4dabf7" font-size="15" font-weight="600" text-anchor="middle">Oscillator</text>
+    <text x="153" y="158" fill="#9aa7bd" font-size="12" text-anchor="middle">(vibrator)</text>
+    <!-- clamp post left -->
+    <rect x="196" y="182" width="12" height="30" fill="#8b93a8"/>
+    <!-- string with stationary wave -->
+    <line x1="208" y1="197" x2="300" y2="197" stroke="#e8edf7" stroke-width="2.5"/>
+    <path d="M 300 197 Q 346 152 392 197 T 484 197 T 576 197 T 668 197" fill="none" stroke="#ffa94d" stroke-width="3.5"/>
+    <line x1="668" y1="197" x2="706" y2="197" stroke="#e8edf7" stroke-width="2.5"/>
+    <!-- clamp post right -->
+    <rect x="700" y="182" width="12" height="30" fill="#8b93a8"/>
+    <!-- pulley -->
+    <circle cx="726" cy="197" r="15" fill="none" stroke="#8b93a8" stroke-width="4"/>
+    <circle cx="726" cy="197" r="3" fill="#8b93a8"/>
+    <!-- string down to mass -->
+    <line x1="741" y1="197" x2="741" y2="252" stroke="#e8edf7" stroke-width="2.5"/>
+    <rect x="727" y="252" width="28" height="46" rx="4" fill="#8b93a8"/>
+    <text x="741" y="280" fill="#0b1524" font-size="13" font-weight="700" text-anchor="middle">M</text>
+    <!-- callouts -->
+    <line x1="202" y1="182" x2="202" y2="120" stroke="#9aa7bd" stroke-width="1.5"/>
+    <text x="202" y="108" fill="#e8edf7" font-size="14" text-anchor="middle">Tightly clamp both sides</text>
+    <line x1="484" y1="160" x2="484" y2="120" stroke="#9aa7bd" stroke-width="1.5"/>
+    <text x="484" y="108" fill="#ffa94d" font-size="14" font-weight="600" text-anchor="middle">Standing waves</text>
+    <line x1="726" y1="182" x2="760" y2="130" stroke="#9aa7bd" stroke-width="1.5"/>
+    <text x="800" y="122" fill="#e8edf7" font-size="14" text-anchor="middle">Pulley</text>
+    <line x1="755" y1="275" x2="800" y2="275" stroke="#9aa7bd" stroke-width="1.5"/>
+    <text x="806" y="272" fill="#e8edf7" font-size="14">Mass — keeps</text>
+    <text x="806" y="290" fill="#e8edf7" font-size="14">the string taut</text>
+    <line x1="430" y1="212" x2="430" y2="180" stroke="#9aa7bd" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="452" y="308" fill="#9aa7bd" font-size="13.5" text-anchor="middle" font-style="italic">Adjust the oscillator frequency until the frequency is right and stationary waves are formed.</text>
+  </svg>
+  <p class="figlabel">Fig. 1 — Stationary wave on a stretched string (Melde's setup)</p>
+</div>
+
+<!-- ============ 3. LIVE DEMO ============ -->
+<h2><span class="num">3</span>See it for yourself — the three waves together</h2>
+<p class="subtitle">The <span class="hl-red">incident</span> and <span class="hl-blue">reflected</span> waves travel in opposite directions; their sum, the <span class="hl-org">stationary wave</span>, oscillates in place.</p>
+
+<canvas id="canvasMain" width="1840" height="620"></canvas>
+
+<div class="controls">
+  <div class="ctrl">
+    <label>Amplitude A <output id="ampOut">0.30</output></label>
+    <input type="range" id="amp" min="0.05" max="0.5" step="0.01" value="0.30">
+  </div>
+  <div class="ctrl">
+    <label>Frequency f (Hz) <output id="freqOut">1.0</output></label>
+    <input type="range" id="freq" min="0.25" max="3" step="0.05" value="1.0">
+  </div>
+  <div class="ctrl">
+    <label>Wave speed v (m/s) <output id="velOut">2.0</output></label>
+    <input type="range" id="vel" min="0.5" max="5" step="0.1" value="2.0">
+  </div>
+  <div class="ctrl" style="display:flex; gap:10px; align-items:end;">
+    <button id="playPause">⏸ Pause</button>
+    <button id="reset" class="secondary">↺ Reset</button>
+  </div>
+</div>
+
+<div class="legend">
+  <span class="l1">Incident wave — travels right →</span>
+  <span class="l2">Reflected wave — travels left ←</span>
+  <span class="l3">Stationary wave (their sum)</span>
+  <span class="dots">Node — point of zero displacement</span>
+  <span class="dash">Antinode envelope (±2A)</span>
+</div>
+
+<div class="card" style="margin-top:14px;">
+  <ul class="points" style="margin:0;">
+    <li><b>Nodes</b> (white dots) are where there is <b>no vibration — always at rest</b>: the two waves always cancel there.</li>
+    <li><b>Antinodes</b> (dashed envelope) are points where the vibrations are at their <b>maximum amplitude 2A</b>.</li>
+    <li>The distance between <b>two nodes or two antinodes is half a wavelength (λ/2)</b>.</li>
+    <li><b>Energy stands on the stationary wave without propagation</b> — it does not travel along the string.</li>
+    <li>We can apply <b>v = fλ</b> to deduce the speed of the <b>travelling</b> waves.</li>
+  </ul>
+</div>
+
+<!-- ============ 4. FORMATION STEP BY STEP ============ -->
+<h2><span class="num">4</span>Formation in detail — quarter-period snapshots</h2>
+<p class="subtitle">Profiles of the two travelling waves and their resultant at one-quarter period intervals. Step through T/4 at a time, or press play.</p>
+
+<canvas id="canvasForm" width="1840" height="470"></canvas>
+
+<div class="btnrow">
+  <button class="ghost step" data-q="0">t = 0</button>
+  <button class="ghost step" data-q="1">t = T/4</button>
+  <button class="ghost step" data-q="2">t = T/2</button>
+  <button class="ghost step" data-q="3">t = 3T/4</button>
+  <button class="ghost step" data-q="4">t = T</button>
+  <button id="formPlay" class="secondary" style="margin-left:auto;">▶ Play</button>
+</div>
+
+<div class="legend">
+  <span class="l1">Wave 1 — travelling to the right</span>
+  <span class="l2">Wave 2 — travelling to the left</span>
+  <span class="l3">Resultant = stationary wave</span>
+  <span class="dots">N: node</span>
+  <span style="color:var(--sum);">A: antinode</span>
+</div>
+
+<div class="card" style="margin-top:14px;">
+  <ul class="points" style="margin:0;">
+    <li>At <b>t = 0</b> the two waves superpose <b>in phase</b> — the resultant is at its largest displacement (all antinodes at an extreme).</li>
+    <li>At <b>t = T/4</b> and <b>t = 3T/4</b> the waves are opposite — every particle is momentarily <b>at rest at the equilibrium line</b>.</li>
+    <li>At <b>t = T/2</b> the resultant is inverted; at <b>t = T</b> the cycle repeats.</li>
+    <li>The resultant — the <b>stationary wave we observe</b> — keeps its shape: peaks and troughs never travel sideways.</li>
+  </ul>
+</div>
+
+<!-- ============ 5. CHARACTERISTICS ============ -->
+<h2><span class="num">5</span>Characteristics of a stationary wave</h2>
+<div class="card">
+  <ul class="points">
+    <li>The <b>waveform seems to be stationary</b>.</li>
+    <li><b>Energy stands on the stationary wave without propagation</b> — it is localized, not carried along.</li>
+    <li><b>Nodes</b> are where there is <b>no vibration and always at rest</b>.</li>
+    <li><b>Antinodes</b> are points where the vibrations are at their <b>maximum amplitude</b>.</li>
+    <li>The distance between <b>two nodes or two antinodes is 0.5 λ</b>.</li>
+    <li>We can apply <b>v = fλ</b> to deduce the speed of the travelling waves.</li>
+    <li><b>All particles within the same loop are vibrating in phase.</b></li>
+    <li><b>Particles in adjacent loops are vibrating in opposite (anti) phase.</b></li>
+    <li>Except the particle at a node, which is <b>always at rest</b>:
+      <ul>
+        <li>All particles reach their <b>extreme position at the same time</b>.</li>
+        <li>All particles are <b>momentarily at rest at the same time</b>.</li>
+        <li>All particles reach their <b>equilibrium position at the same time</b>.</li>
+      </ul>
+    </li>
+  </ul>
+</div>
+
+<h2 style="border:none; margin-top:28px;">Comparing with travelling waves</h2>
+<div class="card">
+  <table class="compare">
+    <tr><th></th><th>Travelling waves</th><th>Stationary waves</th></tr>
+    <tr>
+      <td>1</td>
+      <td>Energy is transmitted from one place to another.</td>
+      <td>Energy is <b>localized</b>.</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>All particles vibrate with the <b>same amplitude</b>.</td>
+      <td>Different particles vibrate with <b>different amplitudes</b>.</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Neighbouring particles always vibrate <b>out of phase</b>.</td>
+      <td>Particles in the <b>same loop vibrate in phase</b>; particles in two adjacent loops vibrate in <b>anti-phase</b>.</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Different particles reach their maximum displacement at <b>different times</b>.</td>
+      <td><b>All</b> particles reach their maximum displacement at the <b>same times</b>.</td>
+    </tr>
+  </table>
+</div>
+
+<!-- ============ 6. HARMONICS ============ -->
+<h2><span class="num">6</span>Possible frequencies — harmonics on a string</h2>
+<div class="card">
+  <ul class="points">
+    <li>A string of length <b>L</b> fixed at both ends can only hold stationary waves with <b>nodes at the ends</b>.</li>
+    <li>The <b>lowest frequency</b> is called the <b>fundamental frequency f₀</b> (first harmonic), for which <b>L = 0.5 λ</b>, i.e. λ = 2L and f₀ = v / 2L.</li>
+    <li>Other stationary waves occur at higher frequencies f₁, f₂, … which must be an <b>integral multiple of f₀</b>.</li>
+    <li>These correspond to <b>L = λ, 1.5λ, 2λ …</b> — that is, <b>λₙ = 2L / n</b> and <b>fₙ = n·f₀</b>, with n loops between the ends.</li>
+  </ul>
+</div>
+
+<canvas id="canvasHarm" width="1840" height="430"></canvas>
+
+<div class="btnrow">
+  <span style="color:var(--muted); font-size:.88rem; margin-right:4px;">Harmonic:</span>
+  <button class="ghost harm active" data-n="1">n = 1 (f₀)</button>
+  <button class="ghost harm" data-n="2">n = 2 (2f₀)</button>
+  <button class="ghost harm" data-n="3">n = 3 (3f₀)</button>
+  <button class="ghost harm" data-n="4">n = 4 (4f₀)</button>
+</div>
+
+<div class="chips">
+  <span class="chip" id="chipLoops"></span>
+  <span class="chip" id="chipLambda"></span>
+  <span class="chip" id="chipFreq"></span>
+  <span class="chip" id="chipF0"></span>
+</div>
+<p class="note" style="margin-top:10px;">Change the wave-speed slider in section 3 — the harmonic frequencies update live. The number of loops equals n; nodes (white dots) sit at both ends and every λₙ/2 along the string.</p>
+
+<!-- ============ 7. GIFS ============ -->
+<h2><span class="num">7</span>Animated GIFs</h2>
+<p class="subtitle">The two original travelling waves and the stationary wave, stacked for comparison (loops seamlessly).</p>
+<img class="gif" src="stationary-wave.gif" alt="Animated GIF: incident and reflected travelling waves forming a stationary wave">
+
+<p class="subtitle" style="margin:24px 0 12px;">All three waves moving together on one axis.</p>
+<img class="gif" src="stationary-wave-combined.gif" alt="Animated GIF: incident, reflected and stationary waves on one axis">
+
+</div>
+
+<script>
+(() => {
+  // ---------- shared state ----------
+  const L = 2.0;                       // string length (m)
+  let amp  = 0.30;                     // amplitude of EACH travelling wave
+  let freq = 1.0;                      // Hz
+  let vel  = 2.0;                      // m/s
+  let tMain = 0;                       // main demo clock (s)
+  let tForm = 0;                       // formation clock (s)
+  let tHarm = 0;                       // harmonics clock (s)
+  let playing = true;                  // main demo
+  let fPlaying = false;                // formation demo
+  let harmonic = 1;                    // n of harmonic
+  const COLORS = { w1:'#ff6b6b', w2:'#4dabf7', sum:'#ffa94d', axis:'#46536e', dim:'#9aa7bd' };
+
+  const cMain = document.getElementById('canvasMain');
+  const cForm = document.getElementById('canvasForm');
+  const cHarm = document.getElementById('canvasHarm');
+
+  // ---------- helpers ----------
+  function mkDrawer(canvas) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    return { ctx, W, H };
+  }
+  const M = mkDrawer(cMain), F = mkDrawer(cForm), HM = mkDrawer(cHarm);
+
+  function panel(ctx, W, H, padT, padB) {
+    ctx.strokeStyle = 'rgba(120,134,160,.25)';
+    ctx.lineWidth = 1;
+    const X0 = 40, X1 = W - 40;
+    ctx.strokeRect(X0, padT, X1 - X0, H - padT - padB);
+    ctx.strokeStyle = COLORS.axis;
+    ctx.beginPath(); ctx.moveTo(X0, (H - padT - padB) / 2 + padT);
+    ctx.lineTo(X1, (H - padT - padB) / 2 + padT); ctx.stroke();
+    return { X0, X1, CY: (H - padT - padB) / 2 + padT };
+  }
+
+  function curve(ctx, fn, X0, X1, CY, scale, color, width, dash) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = 'round';
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    const N = 600;
+    for (let i = 0; i <= N; i++) {
+      const x = (i / N) * L;               // metres along the string
+      const px = X0 + (x / L) * (X1 - X0);
+      const py = CY - fn(x) * scale;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // ---------- main demo (section 3) ----------
+  function drawMain() {
+    const { ctx, W, H } = M;
+    ctx.clearRect(0, 0, W, H);
+    const { X0, X1, CY } = panel(ctx, W, H, 30, 70);
+    const k = 2 * Math.PI * freq / vel, om = 2 * Math.PI * freq;
+    const scale = ((H - 100) / 2) * 0.85 / (2 * amp);
+    const x2px = x => X0 + (x / L) * (X1 - X0);
+
+    // envelope
+    ctx.strokeStyle = 'rgba(255,169,77,.4)';
+    ctx.lineWidth = 2; ctx.setLineDash([8, 10]);
+    for (const py of [CY - scale * 2 * amp, CY + scale * 2 * amp]) {
+      ctx.beginPath(); ctx.moveTo(X0, py); ctx.lineTo(X1, py); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    curve(ctx, x => amp * Math.sin(k * x - om * tMain), X0, X1, CY, scale, COLORS.w1, 5);
+    curve(ctx, x => amp * Math.sin(k * x + om * tMain), X0, X1, CY, scale, COLORS.w2, 5);
+    curve(ctx, x => 2 * amp * Math.sin(k * x) * Math.cos(om * tMain), X0, X1, CY, scale, COLORS.sum, 9);
+
+    // nodes
+    const halfLam = vel / (2 * freq);
+    ctx.fillStyle = '#fff';
+    for (let x = 0; x <= L + 1e-9; x += halfLam) {
+      ctx.beginPath(); ctx.arc(x2px(x), CY, 9, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // wavelength ruler
+    const rulerY = H - 70 + 20, lam = vel / freq;
+    ctx.strokeStyle = COLORS.dim; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x2px(0), rulerY); ctx.lineTo(x2px(lam), rulerY); ctx.stroke();
+    for (const px of [x2px(0), x2px(lam)]) {
+      ctx.beginPath(); ctx.moveTo(px, rulerY - 10); ctx.lineTo(px, rulerY + 10); ctx.stroke();
+    }
+    ctx.fillStyle = COLORS.dim; ctx.font = '30px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`\u03bb = ${lam.toFixed(2)} m`, (x2px(0) + x2px(lam)) / 2, rulerY + 38);
+    ctx.textAlign = 'right';
+    ctx.fillText(`t = ${tMain.toFixed(2)} s`, X1, rulerY + 38);
+    ctx.textAlign = 'left';
+  }
+
+  // ---------- formation snapshots (section 4) ----------
+  const QLABEL = ['0', 'T/4', 'T/2', '3T/4', 'T'];
+  function drawForm() {
+    const { ctx, W, H } = F;
+    ctx.clearRect(0, 0, W, H);
+    const { X0, X1, CY } = panel(ctx, W, H, 30, 40);
+    const k = 2 * Math.PI * freq / vel, om = 2 * Math.PI * freq;
+    const scale = ((H - 70) / 2) * 0.8 / (2 * amp);
+    const x2px = x => X0 + (x / L) * (X1 - X0);
+    const T = 1 / freq;
+
+    // wave 1 (dashed red) and wave 2 (dotted blue)
+    curve(ctx, x => amp * Math.sin(k * x - om * tForm), X0, X1, CY, scale, COLORS.w1, 4, [16, 12]);
+    curve(ctx, x => amp * Math.sin(k * x + om * tForm), X0, X1, CY, scale, COLORS.w2, 4, [3, 10]);
+    // resultant (bold orange)
+    const disp = x => 2 * amp * Math.sin(k * x) * Math.cos(om * tForm);
+    curve(ctx, disp, X0, X1, CY, scale, COLORS.sum, 8);
+
+    // nodes N
+    const halfLam = vel / (2 * freq);
+    ctx.font = '600 28px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    for (let x = 0; x <= L + 1e-9; x += halfLam) {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(x2px(x), CY, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = COLORS.dim;
+      ctx.fillText('N', x2px(x), CY - 22);
+    }
+    // antinodes A (follow the moving crest/trough)
+    ctx.fillStyle = COLORS.sum;
+    for (let x = halfLam / 2; x <= L + 1e-9; x += halfLam) {
+      const s = Math.sin(k * x) * Math.cos(om * tForm);
+      const py = CY - s * scale * 2 * amp;
+      ctx.fillText('A', x2px(x), s >= 0 ? py - 16 : py + 40);
+    }
+
+    // time label
+    ctx.fillStyle = COLORS.dim; ctx.font = '28px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    const q = ((tForm % T) / T + 1) % 1;
+    const near = QLABEL.reduce((best, _, i) =>
+      Math.min(Math.abs(q - i / 4), Math.abs(q - i / 4 + 1), Math.abs(q - i / 4 - 1)) <
+      Math.abs(q - best / 4) ? i : best, 0);
+    ctx.fillText(`t = ${QLABEL[near]}   (T = ${(T).toFixed(2)} s)`, X0, H - 8);
+    ctx.textAlign = 'right';
+    ctx.fillText('resultant = stationary wave', X1, H - 8);
+    ctx.textAlign = 'left';
+  }
+
+  // ---------- harmonics (section 6) ----------
+  function drawHarm() {
+    const { ctx, W, H } = HM;
+    ctx.clearRect(0, 0, W, H);
+    const { X0, X1, CY } = panel(ctx, W, H, 36, 40);
+    const n = harmonic;
+    const scale = ((H - 76) / 2) * 0.82 / (2 * amp);
+    const x2px = x => X0 + (x / L) * (X1 - X0);
+    const omH = 2 * Math.PI * (vel / (2 * L));       // oscillates at f0
+
+    const env = x => 2 * amp * Math.abs(Math.sin(n * Math.PI * x / L));
+    // envelope (dashed)
+    ctx.strokeStyle = 'rgba(255,169,77,.45)'; ctx.lineWidth = 2; ctx.setLineDash([8, 10]);
+    for (const sgn of [1, -1]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 400; i++) {
+        const x = i / 400 * L;
+        const px = x2px(x), py = CY - sgn * env(x) * scale;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // instantaneous shape
+    curve(ctx, x => 2 * amp * Math.sin(n * Math.PI * x / L) * Math.cos(omH * tHarm),
+          X0, X1, CY, scale, COLORS.sum, 7);
+
+    // nodes at x = m L/n
+    ctx.fillStyle = '#fff';
+    for (let m = 0; m <= n; m++) {
+      ctx.beginPath(); ctx.arc(x2px(m * L / n), CY, 8, 0, Math.PI * 2); ctx.fill();
+    }
+    // antinode labels
+    ctx.fillStyle = COLORS.sum; ctx.font = '600 28px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
+    const sgn = Math.cos(omH * tHarm) >= 0 ? 1 : -1;
+    for (let m = 0; m < n; m++) {
+      const x = (2 * m + 1) * L / (2 * n);
+      const s = Math.sin(n * Math.PI * x / L) * sgn;
+      ctx.fillText('A', x2px(x), CY - s * env(x) * scale + (s >= 0 ? -14 : 38));
+    }
+
+    // end labels
+    ctx.fillStyle = COLORS.dim; ctx.font = '26px "Segoe UI", sans-serif';
+    ctx.fillText('N', X0, CY - 20); ctx.fillText('N', X1, CY - 20);
+    // length bracket
+    ctx.strokeStyle = COLORS.dim; ctx.lineWidth = 2;
+    const by = H - 14;
+    ctx.beginPath(); ctx.moveTo(X0, by); ctx.lineTo(X1, by); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X0, by - 8); ctx.lineTo(X0, by + 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X1, by - 8); ctx.lineTo(X1, by + 2); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillText('L', (X0 + X1) / 2, by - 6);
+    ctx.textAlign = 'left';
+
+    // chips
+    const f0 = vel / (2 * L), lamN = 2 * L / n, fn = n * f0;
+    document.getElementById('chipLoops').innerHTML = `<b>n = ${n}</b> — ${n} loop${n > 1 ? 's' : ''}, L = ${(n / 2).toFixed(1)}\u03bb`;
+    document.getElementById('chipLambda').innerHTML = `\u03bb${n > 1 ? '\u2099' : ''} = 2L/n = <b>${lamN.toFixed(2)} m</b>`;
+    document.getElementById('chipFreq').innerHTML = `f${n > 1 ? '\u2099' : '\u2080'} = ${n > 1 ? n + '\u00b7' : ''}f\u2080 = <b>${fn.toFixed(2)} Hz</b>`;
+    document.getElementById('chipF0').innerHTML = `fundamental f\u2080 = v/2L = <b>${f0.toFixed(2)} Hz</b>`;
+  }
+
+  // ---------- animation loop ----------
+  let lastTs = null;
+  function loop(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    if (playing)  tMain += dt;
+    if (fPlaying) tForm += dt;
+    tHarm += dt;
+    drawMain(); drawForm(); drawHarm();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---------- controls ----------
+  const $ = id => document.getElementById(id);
+  $('amp').addEventListener('input', e => { amp = +e.target.value; $('ampOut').textContent = amp.toFixed(2); });
+  $('freq').addEventListener('input', e => { freq = +e.target.value; $('freqOut').textContent = freq.toFixed(2); });
+  $('vel').addEventListener('input', e => { vel = +e.target.value; $('velOut').textContent = vel.toFixed(1); });
+  $('playPause').addEventListener('click', () => {
+    playing = !playing;
+    $('playPause').textContent = playing ? '⏸ Pause' : '▶ Play';
+  });
+  $('reset').addEventListener('click', () => {
+    tMain = 0; amp = 0.30; freq = 1.0; vel = 2.0;
+    $('amp').value = amp; $('freq').value = freq; $('vel').value = vel;
+    $('ampOut').textContent = amp.toFixed(2);
+    $('freqOut').textContent = freq.toFixed(2);
+    $('velOut').textContent = vel.toFixed(1);
+  });
+
+  // formation step buttons
+  document.querySelectorAll('button.step').forEach(btn => {
+    btn.addEventListener('click', () => {
+      fPlaying = false;
+      $('formPlay').textContent = '▶ Play';
+      const T = 1 / freq;
+      tForm = (+btn.dataset.q) * T / 4;
+    });
+  });
+  $('formPlay').addEventListener('click', () => {
+    fPlaying = !fPlaying;
+    $('formPlay').textContent = fPlaying ? '⏸ Pause' : '▶ Play';
+  });
+
+  // harmonic buttons
+  document.querySelectorAll('button.harm').forEach(btn => {
+    btn.addEventListener('click', () => {
+      harmonic = +btn.dataset.n;
+      document.querySelectorAll('button.harm').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+})();
+</script>
+</body>
+</html>
