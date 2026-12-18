@@ -190,8 +190,8 @@
     <input type="range" id="amp" min="0.05" max="0.5" step="0.01" value="0.30">
   </div>
   <div class="ctrl">
-    <label>Frequency f (Hz) <output id="freqOut">1.0</output></label>
-    <input type="range" id="freq" min="0.25" max="3" step="0.05" value="1.0">
+    <label>Frequency f — harmonic n <output id="freqOut">1.00 Hz · n=2</output></label>
+    <input type="range" id="freq" min="1" max="8" step="1" value="2">
   </div>
   <div class="ctrl">
     <label>Wave speed v (m/s) <output id="velOut">2.0</output></label>
@@ -201,6 +201,10 @@
     <button id="playPause">⏸ Pause</button>
     <button id="reset" class="secondary">↺ Reset</button>
   </div>
+</div>
+
+<div class="chips" style="margin-top:12px;">
+  <span class="chip" id="condChip"></span>
 </div>
 
 <div class="legend">
@@ -213,6 +217,7 @@
 
 <div class="card" style="margin-top:14px;">
   <ul class="points" style="margin:0;">
+    <li><b>Both ends must be nodes.</b> The string is clamped at both ends (grey walls), so a stationary wave only forms when the length fits a whole number of half-wavelengths: <b>L = n·λ/2</b>, i.e. <b>f = n·v / (2L)</b>. The frequency slider therefore selects <b>harmonics n = 1, 2, 3, …</b> — every position gives nodes at both ends.</li>
     <li><b>Nodes</b> (white dots) are where there is <b>no vibration — always at rest</b>: the two waves always cancel there.</li>
     <li><b>Antinodes</b> (dashed envelope) are points where the vibrations are at their <b>maximum amplitude 2A</b>.</li>
     <li>The distance between <b>two nodes or two antinodes is half a wavelength (λ/2)</b>.</li>
@@ -413,6 +418,18 @@
     }
     ctx.setLineDash([]);
 
+    // fixed-end clamps (walls) — both ends must be nodes
+    ctx.fillStyle = '#8b93a8';
+    const envH = scale * 2 * amp;
+    ctx.fillRect(X0 - 14, CY - envH - 14, 10, envH * 2 + 28);
+    ctx.fillRect(X1 + 4, CY - envH - 14, 10, envH * 2 + 28);
+    ctx.strokeStyle = '#8b93a8'; ctx.lineWidth = 2;
+    for (const wx of [X0 - 14, X1 + 4]) {
+      for (let y = CY - envH - 14; y < CY + envH + 14; y += 12) {
+        ctx.beginPath(); ctx.moveTo(wx, y + 12); ctx.lineTo(wx + (wx < X0 ? -8 : 18), y); ctx.stroke();
+      }
+    }
+
     curve(ctx, x => amp * Math.sin(k * x - om * tMain), X0, X1, CY, scale, COLORS.w1, 5);
     curve(ctx, x => amp * Math.sin(k * x + om * tMain), X0, X1, CY, scale, COLORS.w2, 5);
     curve(ctx, x => 2 * amp * Math.sin(k * x) * Math.cos(om * tMain), X0, X1, CY, scale, COLORS.sum, 9);
@@ -424,16 +441,16 @@
       ctx.beginPath(); ctx.arc(x2px(x), CY, 9, 0, Math.PI * 2); ctx.fill();
     }
 
-    // wavelength ruler
-    const rulerY = H - 70 + 20, lam = vel / freq;
+    // ruler: distance between two adjacent nodes = lambda/2 (always fits the string)
+    const rulerY = H - 70 + 20, lam = vel / freq, half = lam / 2;
     ctx.strokeStyle = COLORS.dim; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x2px(0), rulerY); ctx.lineTo(x2px(lam), rulerY); ctx.stroke();
-    for (const px of [x2px(0), x2px(lam)]) {
+    ctx.beginPath(); ctx.moveTo(x2px(0), rulerY); ctx.lineTo(x2px(half), rulerY); ctx.stroke();
+    for (const px of [x2px(0), x2px(half)]) {
       ctx.beginPath(); ctx.moveTo(px, rulerY - 10); ctx.lineTo(px, rulerY + 10); ctx.stroke();
     }
     ctx.fillStyle = COLORS.dim; ctx.font = '30px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`\u03bb = ${lam.toFixed(2)} m`, (x2px(0) + x2px(lam)) / 2, rulerY + 38);
+    ctx.fillText(`\u03bb/2 = ${half.toFixed(2)} m   (\u03bb = ${lam.toFixed(2)} m)`, (x2px(0) + x2px(half)) / 2, rulerY + 38);
     ctx.textAlign = 'right';
     ctx.fillText(`t = ${tMain.toFixed(2)} s`, X1, rulerY + 38);
     ctx.textAlign = 'left';
@@ -567,20 +584,39 @@
 
   // ---------- controls ----------
   const $ = id => document.getElementById(id);
+
+  // harmonic bookkeeping: only f = n·v/(2L) keeps BOTH ends as nodes
+  const harmonicN = () => +$('freq').value;
+  function snapFreq() {
+    const n = harmonicN();
+    freq = n * vel / (2 * L);
+    $('freqOut').textContent = `${freq.toFixed(2)} Hz · n=${n}`;
+  }
+  function updateCond() {
+    const n = harmonicN(), lam = vel / freq;
+    $('condChip').innerHTML =
+      `Both ends are nodes ✓ &nbsp;·&nbsp; n = ${n} &nbsp;·&nbsp; L = ${(n / 2).toFixed(1)}λ &nbsp;·&nbsp; ` +
+      `λ = ${lam.toFixed(2)} m &nbsp;·&nbsp; f = ${n}·v/2L = ${freq.toFixed(2)} Hz`;
+  }
+
   $('amp').addEventListener('input', e => { amp = +e.target.value; $('ampOut').textContent = amp.toFixed(2); });
-  $('freq').addEventListener('input', e => { freq = +e.target.value; $('freqOut').textContent = freq.toFixed(2); });
-  $('vel').addEventListener('input', e => { vel = +e.target.value; $('velOut').textContent = vel.toFixed(1); });
+  $('freq').addEventListener('input', () => { snapFreq(); updateCond(); });
+  $('vel').addEventListener('input', e => {
+    vel = +e.target.value; $('velOut').textContent = vel.toFixed(1);
+    snapFreq(); updateCond();          // same harmonic n, retuned frequency
+  });
   $('playPause').addEventListener('click', () => {
     playing = !playing;
     $('playPause').textContent = playing ? '⏸ Pause' : '▶ Play';
   });
   $('reset').addEventListener('click', () => {
-    tMain = 0; amp = 0.30; freq = 1.0; vel = 2.0;
-    $('amp').value = amp; $('freq').value = freq; $('vel').value = vel;
+    tMain = 0; amp = 0.30; vel = 2.0;
+    $('amp').value = amp; $('vel').value = vel; $('freq').value = 2;
     $('ampOut').textContent = amp.toFixed(2);
-    $('freqOut').textContent = freq.toFixed(2);
     $('velOut').textContent = vel.toFixed(1);
+    snapFreq(); updateCond();
   });
+  snapFreq(); updateCond();
 
   // formation step buttons
   document.querySelectorAll('button.step').forEach(btn => {
