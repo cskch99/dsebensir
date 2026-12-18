@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 10 — Introduction to Coordinates · Interactive Notes</title>
+<style>
+  :root {
+    --bg:#ffffff; --fg:#1a1d21; --muted:#5c636e;
+    --card:#f6f7f9; --border:#e2e5ea; --accent:#2f6feb; --accent-soft:#e8f0fe;
+    --green:#1a9e6c; --red:#d64545; --amber:#b7791f;
+    --p1:#2f6feb; --p2:#e05d5d; --p3:#1a9e6c; --p4:#b7791f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#17191d; --fg:#e7e9ec; --muted:#9aa1ab;
+      --card:#21242a; --border:#33373f; --accent:#7ea2f5; --accent-soft:#232d40;
+      --green:#4cc793; --red:#ef7d7d; --amber:#e0b45c;
+      --p1:#7ea2f5; --p2:#ef8b8b; --p3:#57d3a2; --p4:#e0b45c;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6; font-size:16px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans","PingFang SC","Microsoft JhengHei",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:44px 22px 90px; }
+  header.page-head { border-bottom:1px solid var(--border); padding-bottom:18px; margin-bottom:26px; }
+  h1 { font-size:1.85em; margin:0 0 6px; }
+  .subtitle { color:var(--muted); margin:0; font-size:.95em; }
+  nav.toc { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+  nav.toc a { font-size:.85em; text-decoration:none; color:var(--accent); background:var(--accent-soft);
+    border:1px solid var(--border); border-radius:999px; padding:3px 12px; }
+  nav.toc a:hover { filter:brightness(.95); }
+  h2 { font-size:1.3em; margin:44px 0 10px; padding:8px 14px; background:var(--accent-soft);
+    border-left:4px solid var(--accent); border-radius:0 8px 8px 0; }
+  h3 { font-size:1.05em; margin:24px 0 8px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin:14px 0; }
+  .formula { font-family:"Cambria Math",Cambria,Georgia,serif; background:var(--card);
+    border:1px solid var(--border); border-radius:8px; padding:8px 14px; margin:8px 0;
+    display:inline-block; font-size:1.03em; }
+  .key { border-left:4px solid var(--green); background:color-mix(in srgb, var(--green) 8%, var(--card));
+    border-radius:0 8px 8px 0; padding:8px 14px; margin:12px 0; }
+  .key b { color:var(--green); }
+  table { border-collapse:collapse; width:100%; margin:10px 0; }
+  th,td { border:1px solid var(--border); padding:6px 10px; text-align:center; font-size:.95em; }
+  th { background:var(--card); }
+  .pos { color:var(--green); font-weight:600; } .neg { color:var(--red); font-weight:600; }
+  .lab { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; margin:16px 0; }
+  .lab .lab-title { font-weight:700; font-size:.95em; margin-bottom:8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .lab .lab-title .tag { font-weight:600; font-size:.72em; color:#fff; background:var(--accent); border-radius:999px; padding:1px 9px; }
+  .lab-row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .lab-row .plot { flex:1 1 420px; max-width:640px; }
+  .lab-row .side { flex:1 1 240px; min-width:230px; }
+  canvas.plane { width:100%; height:auto; border:1px solid var(--border); border-radius:8px;
+    background:var(--bg); touch-action:none; cursor:crosshair; display:block; }
+  .readout { font-variant-numeric:tabular-nums; font-size:.95em; }
+  .readout .row { display:flex; justify-content:space-between; gap:10px; border-bottom:1px dashed var(--border); padding:3px 0; }
+  .readout .row:last-child { border-bottom:none; }
+  .readout .val { font-weight:600; }
+  .ctl { margin:8px 0; font-size:.9em; }
+  .ctl label { display:inline-block; min-width:150px; color:var(--muted); }
+  .ctl input[type=range] { width:150px; vertical-align:middle; accent-color:var(--accent); }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  button { font:inherit; font-size:.86em; cursor:pointer; border:1px solid var(--border);
+    background:var(--bg); color:var(--fg); border-radius:8px; padding:4px 12px; }
+  button:hover { border-color:var(--accent); color:var(--accent); }
+  button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .hint { color:var(--muted); font-size:.85em; margin:6px 0 0; }
+  details.ex { border:1px solid var(--border); border-radius:10px; margin:10px 0; background:var(--bg); }
+  details.ex summary { cursor:pointer; padding:9px 14px; font-weight:600; font-size:.95em; list-style:none; }
+  details.ex summary::before { content:"▸ "; color:var(--accent); }
+  details.ex[open] summary::before { content:"▾ "; }
+  details.ex .body { padding:0 16px 12px; border-top:1px dashed var(--border); font-size:.95em; }
+  .ans { color:var(--green); font-weight:600; }
+  .steps { margin:6px 0; padding-left:20px; } .steps li { margin:3px 0; }
+  .q { border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin:12px 0; background:var(--bg); }
+  .q .opts { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .q .fb { margin-top:8px; font-size:.9em; display:none; }
+  .q.good .fb.ok { display:block; color:var(--green); }
+  .q.bad .fb.no { display:block; color:var(--red); }
+  .q button.picked-ok { background:var(--green); border-color:var(--green); color:#fff; }
+  .q button.picked-no { background:var(--red); border-color:var(--red); color:#fff; }
+  footer.page-foot { margin-top:56px; padding-top:14px; border-top:1px solid var(--border); color:var(--muted); font-size:.85em; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:760px){ .grid2 { grid-template-columns:1fr; } }
+  @media print { main{max-width:none} .lab{break-inside:avoid} details.ex{break-inside:avoid} }
+</style>
+</head>
+<body>
+<main>
+
+<header class="page-head">
+  <h1>📐 Chapter 10 — Introduction to Coordinates</h1>
+  <p class="subtitle">Secondary 1 Mathematics · interactive concept notes — every idea from the worksheet, with live planes you can drag, slide and transform.</p>
+  <nav class="toc">
+    <a href="#s1">10.1 Coordinate System</a>
+    <a href="#s2">10.2 Distance</a>
+    <a href="#s3">10.3 Areas</a>
+    <a href="#s4">10.4 Translation</a>
+    <a href="#s5">10.4 Reflection</a>
+    <a href="#s6">10.4 Rotation</a>
+    <a href="#s7">Worked Examples</a>
+    <a href="#s8">Quiz</a>
+  </nav>
+</header>
+
+<!-- ============================ 10.1 ============================ -->
+<h2 id="s1">10.1 &nbsp;Rectangular Coordinate System <span style="font-weight:400;color:var(--muted);font-size:.8em">平面直角坐标系</span></h2>
+
+<div class="card">
+  <p>A <b>horizontal number line</b> (numbers increase to the right, negatives left of 0) crossed with a
+  <b>vertical number line</b> (numbers increase upwards, negatives below 0) gives the <b>Cartesian coordinate plane</b>.</p>
+  <ul>
+    <li>The horizontal line is the <b>x-axis</b>; the vertical line is the <b>y-axis</b>; they meet at the <b>origin O(0, 0)</b>.</li>
+    <li>The axes divide the plane into four regions called <b>quadrants</b>: I, II, III, IV (anti-clockwise from top-right).</li>
+  </ul>
+  <div class="key"><b>Key idea:</b> a point is named by an <b>ordered pair (x, y)</b> — the
+  <b>x-coordinate</b> (horizontal distance from the y-axis) first, then the <b>y-coordinate</b> (vertical distance from the x-axis).
+  Order matters: (3, 1) ≠ (1, 3).</div>
+</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Plane Explorer — click to place, drag to move point P</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-explorer" data-range="7" data-step="1"></canvas></div>
+    <div class="side readout" id="ro-explorer">
+      <div class="row"><span>Point P</span><span class="val" id="ex-pt">—</span></div>
+      <div class="row"><span>Quadrant</span><span class="val" id="ex-quad">—</span></div>
+      <div class="row"><span>Distance to y-axis (|x|)</span><span class="val" id="ex-dx">—</span></div>
+      <div class="row"><span>Distance to x-axis (|y|)</span><span class="val" id="ex-dy">—</span></div>
+      <div class="row"><span>Sign pattern</span><span class="val" id="ex-sign">—</span></div>
+      <p class="hint">Drag P around: watch the quadrant badge and signs change. Land exactly on an axis to see it belongs to <b>no quadrant</b>.</p>
+    </div>
+  </div>
+</div>
+
+<h3>The four quadrants</h3>
+<table>
+  <tr><th></th><th>Quadrant I</th><th>Quadrant II</th><th>Quadrant III</th><th>Quadrant IV</th></tr>
+  <tr><td><b>x-coordinate</b></td><td class="pos">&gt; 0</td><td class="neg">&lt; 0</td><td class="neg">&lt; 0</td><td class="pos">&gt; 0</td></tr>
+  <tr><td><b>y-coordinate</b></td><td class="pos">&gt; 0</td><td class="pos">&gt; 0</td><td class="neg">&lt; 0</td><td class="neg">&lt; 0</td></tr>
+  <tr><td><b>signs (x, y)</b></td><td>(+, +)</td><td>(−, +)</td><td>(−, −)</td><td>(+, −)</td></tr>
+</table>
+<div class="key"><b>On the axes:</b> a point on the <b>x-axis</b> has y-coordinate 0 → (x, 0);
+a point on the <b>y-axis</b> has x-coordinate 0 → (0, y); the origin is (0, 0).
+Points on the axes are <b>not</b> in any quadrant.</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Intersection of line segments — drag W, X, Y, Z</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-inter" data-range="6" data-step="1"></canvas></div>
+    <div class="side readout">
+      <div class="btns">
+        <button id="inter-reset" class="on">Worksheet set: W(−1,3) X(2,0) Y(−3,−1) Z(5,3)</button>
+      </div>
+      <div class="row"><span>P = WX ∩ YZ</span><span class="val" id="in-P">—</span></div>
+      <div class="row"><span>WX meets x-axis</span><span class="val" id="in-wx-x">—</span></div>
+      <div class="row"><span>WX meets y-axis</span><span class="val" id="in-wx-y">—</span></div>
+      <div class="row"><span>YZ meets x-axis</span><span class="val" id="in-yz-x">—</span></div>
+      <div class="row"><span>YZ meets y-axis</span><span class="val" id="in-yz-y">—</span></div>
+      <p class="hint">This is Example 4. Drag any endpoint — every intersection updates live. With the worksheet set:
+      P(1, 1), WX hits the axes at (2, 0) and (0, 2), YZ at (−1, 0) and (0, ½).</p>
+    </div>
+  </div>
+</div>
+
+<h3>Vertical &amp; horizontal lines</h3>
+<div class="card">
+  <ul>
+    <li>All points on one <b>vertical</b> line segment share the same <b>x-coordinate</b> &nbsp;→&nbsp; the segment joins (x, y₁) and (x, y₂).</li>
+    <li>All points on one <b>horizontal</b> line segment share the same <b>y-coordinate</b> &nbsp;→&nbsp; the segment joins (x₁, y) and (x₂, y).</li>
+  </ul>
+</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Constant-coordinate rule — slide along the dashed lines</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-lines" data-range="7" data-step="1"></canvas></div>
+    <div class="side readout">
+      <div class="ctl"><label>vertical line&nbsp; x = </label><input type="range" id="ln-a" min="-6" max="6" step="1" value="3"><b id="ln-a-v">3</b></div>
+      <div class="ctl"><label>horizontal line&nbsp; y = </label><input type="range" id="ln-b" min="-6" max="6" step="1" value="2"><b id="ln-b-v">2</b></div>
+      <div class="row"><span>Point on vertical line</span><span class="val" id="ln-v">—</span></div>
+      <div class="row"><span>Point on horizontal line</span><span class="val" id="ln-h">—</span></div>
+      <p class="hint">Drag the red point along the vertical line: its <b>x never changes</b>. Drag the blue point along the horizontal line: its <b>y never changes</b>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ 10.2 ============================ -->
+<h2 id="s2">10.2 &nbsp;Distance Between Two Points</h2>
+
+<div class="grid2">
+  <div class="card">
+    <h3 style="margin-top:0">Horizontal segment</h3>
+    <p>A(x₁, y) and B(x₂, y) — same y-coordinate:</p>
+    <div class="formula">AB = |x₂ − x₁|</div>
+    <p class="hint">The distance is the difference of the x-coordinates, made positive.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Vertical segment</h3>
+    <p>C(x, y₁) and D(x, y₂) — same x-coordinate:</p>
+    <div class="formula">CD = |y₂ − y₁|</div>
+    <p class="hint">The distance is the difference of the y-coordinates, made positive.</p>
+  </div>
+</div>
+<div class="key"><b>Why the absolute value?</b> Lengths are never negative — |a − b| = |b − a|, so it does not matter which point you subtract from.</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Distance Lab — drag A and B onto the same row / column</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-dist" data-range="9" data-step="1"></canvas></div>
+    <div class="side readout">
+      <div class="row"><span>A</span><span class="val" id="dl-A">—</span></div>
+      <div class="row"><span>B</span><span class="val" id="dl-B">—</span></div>
+      <div class="row"><span>Relation</span><span class="val" id="dl-rel">—</span></div>
+      <div class="row"><span>Working</span><span class="val" id="dl-work" style="text-align:right">—</span></div>
+      <div class="row"><span>Length</span><span class="val" id="dl-len" style="color:var(--accent)">—</span></div>
+      <div class="btns">
+        <button data-preset="h">Ex 7: CE horizontal</button>
+        <button data-preset="v">Ex 9: PQ vertical</button>
+        <button data-preset="slant">Slanted (needs Pythagoras)</button>
+      </div>
+      <p class="hint">Try to line A and B up horizontally or vertically — the formula box fills in. The third preset shows a slanted segment: its length needs the two legs Δx, Δy (Pythagoras' theorem, covered later).</p>
+    </div>
+  </div>
+</div>
+
+<details class="ex"><summary>Example 8 — M(b, −4), N(7, −4), MN ∥ x-axis, MN = 18. Find b.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>MN is horizontal (same y = −4), so MN = |b − 7| = 18.</li>
+      <li>b − 7 = 18 or b − 7 = −18.</li>
+    </ul>
+    <b class="ans">b = 25 or b = −11</b> — two positions, one on each side of N.
+  </div>
+</details>
+
+<details class="ex"><summary>Example 9 — P(3, a), Q(3, −2), PQ ∥ y-axis, PQ = 6. Find a.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>PQ is vertical (same x = 3), so PQ = |a − (−2)| = |a + 2| = 6.</li>
+      <li>a + 2 = 6 or a + 2 = −6.</li>
+    </ul>
+    <b class="ans">a = 4 or a = −8</b>.
+  </div>
+</details>
+
+<details class="ex"><summary>Example 10 — Rectangle-ish quadrilateral P(−9,7), Q(−9,2), R(5,2), S(5,7): side lengths and perimeter.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>PQ vertical: |7 − 2| = 5; &nbsp;QR horizontal: |5 − (−9)| = 14; &nbsp;RS vertical: 5; &nbsp;SP horizontal: 14.</li>
+      <li>Perimeter = 5 + 14 + 5 + 14.</li>
+    </ul>
+    <b class="ans">Perimeter = 38 units</b>.
+  </div>
+</details>
+
+<details class="ex"><summary>Example 11 — A(1,3), C(7,−2) opposite vertices of rectangle ABCD, AB ∥ y-axis, BC ∥ x-axis.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>B shares x with A and y with C → B(1, −2); &nbsp;D shares x with C and y with A → D(7, 3).</li>
+      <li>AB = |3 − (−2)| = 5, BC = |7 − 1| = 6.</li>
+    </ul>
+    <b class="ans">B(1, −2), D(7, 3); perimeter = 2(5 + 6) = 22 units</b>.
+  </div>
+</details>
+
+<details class="ex"><summary>Example 12 — A(a, 7), B(4, 7), AB = 5. Find a.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>|a − 4| = 5 → a − 4 = 5 or a − 4 = −5.</li>
+    </ul>
+    <b class="ans">a = 9 or a = −1</b> (A can sit left or right of B).</div>
+</details>
+
+<details class="ex"><summary>Example 13 — A(2−h, −4), B(4h+5, −4), AB = 18. Find h.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>Same y = −4 → AB = |(4h+5) − (2−h)| = |3h + 3| = 18.</li>
+      <li>3h + 3 = 18 → h = 5; &nbsp;or 3h + 3 = −18 → h = −7.</li>
+    </ul>
+    <b class="ans">h = 5 or h = −7</b>.
+  </div>
+</details>
+
+<details class="ex"><summary>Example 14 — C(4, 7), D(4, −2d+3), CD vertical, CD = 14. Find d.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>Same x = 4 → CD = |7 − (−2d+3)| = |2d + 4| = 14.</li>
+      <li>2d + 4 = 14 → d = 5; &nbsp;or 2d + 4 = −14 → d = −9.</li>
+    </ul>
+    <b class="ans">d = 5 or d = −9</b>.
+  </div>
+</details>
+
+<details class="ex"><summary>Example 15 — ABCDEF: AB, CD ∥ y-axis; BC, DE ∥ x-axis; A(−2,−2), E(3,1), F(3,−2). Perimeter?</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>AB + CD = EF = |1 − (−2)| = 3 (all vertical steps add up to EF).</li>
+      <li>BC + DE = AF = |3 − (−2)| = 5 (all horizontal steps add up to AF).</li>
+      <li>Perimeter = (AB+CD) + (BC+DE) + EF + FA = 3 + 5 + 3 + 5.</li>
+    </ul>
+    <b class="ans">Perimeter = 16 units</b>.
+  </div>
+</details>
+
+<!-- ============================ 10.3 ============================ -->
+<h2 id="s3">10.3 &nbsp;Areas of Plane Figures on the Coordinate Plane</h2>
+
+<div class="card">
+  <p>Strategy: place sides on <b>horizontal / vertical lines</b> so lengths come from 10.2, then use</p>
+  <div class="formula">rectangle = l × w &nbsp;·&nbsp; triangle = ½ × base × height &nbsp;·&nbsp; trapezium = ½(a + b) × h</div>
+  <p>For slanted figures, <b>cut</b> them into rectangles and right triangles (or subtract corner pieces from a bounding rectangle).
+  Only horizontal / vertical segment lengths can be read off directly.</p>
+</div>
+
+<div class="grid2">
+  <div class="lab">
+    <div class="lab-title"><span class="tag">INTERACTIVE</span> Rectangle EFGH — drag any corner</div>
+    <div class="plot"><canvas class="plane" id="cv-rect" data-range="6" data-step="1" data-rect="1"></canvas></div>
+    <div class="readout">
+      <div class="row"><span>Vertices</span><span class="val" id="rc-pts">—</span></div>
+      <div class="row"><span>Width × Height</span><span class="val" id="rc-dim">—</span></div>
+      <div class="row"><span>Area</span><span class="val" id="rc-area" style="color:var(--accent)">—</span></div>
+      <p class="hint">Example 16 style: E(−3,3), F(−3,−1), G(4,−1) ⇒ H(4,3), area 7 × 4 = 28.</p>
+    </div>
+  </div>
+
+  <div class="lab">
+    <div class="lab-title"><span class="tag">INTERACTIVE</span> Right triangle — drag A and C (B follows)</div>
+    <div class="plot"><canvas class="plane" id="cv-tri" data-range="7" data-step="1" data-tri="1"></canvas></div>
+    <div class="readout">
+      <div class="row"><span>A, B, C</span><span class="val" id="tr-pts">—</span></div>
+      <div class="row"><span>AB × BC (legs)</span><span class="val" id="tr-legs">—</span></div>
+      <div class="row"><span>Area = ½·base·height</span><span class="val" id="tr-area" style="color:var(--accent)">—</span></div>
+      <p class="hint">Example 17 style: AB ∥ y-axis, BC ∥ x-axis. A(−4,2), C(8,−4) ⇒ B(−4,−4), area ½×6×12 = 36.</p>
+    </div>
+  </div>
+</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Trapezium — slide the parallel sides a, b and the height h</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-trap" data-range="8" data-step="1"></canvas></div>
+    <div class="side readout">
+      <div class="ctl"><label>bottom base b = </label><input type="range" id="tp-b" min="2" max="12" step="1" value="10"><b id="tp-b-v">10</b></div>
+      <div class="ctl"><label>top base a = </label><input type="range" id="tp-a" min="1" max="11" step="1" value="5"><b id="tp-a-v">5</b></div>
+      <div class="ctl"><label>height h = </label><input type="range" id="tp-h" min="1" max="8" step="1" value="4"><b id="tp-h-v">4</b></div>
+      <div class="row"><span>Working</span><span class="val" id="tp-work" style="text-align:right">—</span></div>
+      <div class="row"><span>Area</span><span class="val" id="tp-area" style="color:var(--accent)">—</span></div>
+      <p class="hint">Example 20 style: the height is the vertical distance between the two horizontal parallel sides.</p>
+    </div>
+  </div>
+</div>
+
+<details class="ex"><summary>Example 16 — Rectangle EFGH: E(−3,3), F(−3,−1), G(4,−1). Find H and the area.</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>H completes the rectangle: same x as G, same y as E → <b>H(4, 3)</b>.</li>
+      <li>EF = |3 − (−1)| = 4, FG = |4 − (−3)| = 7.</li>
+    </ul>
+    <b class="ans">Area = 4 × 7 = 28 square units</b>.
+  </div>
+</details>
+
+<details class="ex"><summary>Example 17 — Right-angled triangle ABC, AB ∥ y-axis, A(−4,2), C(8,−4).</summary>
+  <div class="body">
+    <ul class="steps">
+      <li>B is the right-angle vertex: same x as A, same y as C → <b>B(−4, −4)</b>.</li>
+      <li>AB = |2 − (−4)| = 6, BC = |8 − (−4)| = 12.</li>
+    </ul>
+    <b class="ans">Area = ½ × 6 × 12 = 36 square units</b>.
+  </div>
+</details>
+
+<details class="ex"><summary>Examples 18–22 &amp; 24 — triangle, parallelogram, trapezium, quadrilaterals (figure work).</summary>
+  <div class="body">
+    <ul class="steps">
+      <li><b>Triangle:</b> choose a horizontal side as the base; the height is the vertical distance to the opposite vertex. If no side is horizontal/vertical, enclose the triangle in a rectangle and subtract the corner right-trangles.</li>
+      <li><b>Parallelogram (Ex 19):</b> base × height, where the height is measured perpendicular between the two parallel sides (use a horizontal base).</li>
+      <li><b>Trapezium (Ex 20):</b> ½ × (sum of the two parallel sides) × height.</li>
+      <li><b>Quadrilateral (Ex 21, 22):</b> split by a horizontal/vertical diagonal or auxiliary line into a triangle + trapezium (or two triangles), add the areas. E.g. Ex 21 with A(−2,5), B(−2,−2), C(4,−4), D(2,−2): cut along the horizontal line y = −2 → triangle above (base 4? use AB = 7 vertical with horizontal offset) + trapezium below; only horizontal/vertical lengths are read directly.</li>
+      <li><b>Ex 24 (composite):</b> split into a rectangle and a triangle, e.g. AB = 3 − (−?) style differences, then add.</li>
+    </ul>
+    <p class="hint">The unifying rule: <b>every length you read off the grid must be horizontal or vertical</b>; slanted lengths appear only via ½·base·height or Pythagoras.</p>
+  </div>
+</details>
+
+<!-- ============================ 10.4 A ============================ -->
+<h2 id="s4">10.4 &nbsp;Transformations — A. Translation <span style="font-weight:400;color:var(--muted);font-size:.8em">平移</span></h2>
+
+<div class="card">
+  <p>A translation slides every point the <b>same distance in the same direction</b>. Shape and size never change.</p>
+  <table>
+    <tr><th>Movement</th><th>P(x, y) →</th></tr>
+    <tr><td>right by a units</td><td>(x + a, y)</td></tr>
+    <tr><td>left by b units</td><td>(x − b, y)</td></tr>
+    <tr><td>upwards by c units</td><td>(x, y + c)</td></tr>
+    <tr><td>downwards by d units</td><td>(x, y − d)</td></tr>
+  </table>
+  <p class="hint">Horizontal moves change the <b>x-coordinate</b>; vertical moves change the <b>y-coordinate</b>. Two moves can be combined: right 3 then up 2 sends (x, y) → (x+3, y+2).</p>
+</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Translation Lab — drag P, then slide a and c</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-trans" data-range="9" data-step="1"></canvas></div>
+    <div class="side readout">
+      <div class="ctl"><label>horizontal shift a = </label><input type="range" id="tr-a" min="-8" max="8" step="1" value="4"><b id="tr-a-v">+4</b> <span class="hint">(right +, left −)</span></div>
+      <div class="ctl"><label>vertical shift c = </label><input type="range" id="tr-c" min="-8" max="8" step="1" value="3"><b id="tr-c-v">+3</b> <span class="hint">(up +, down −)</span></div>
+      <div class="row"><span>P</span><span class="val" id="tr-P">—</span></div>
+      <div class="row"><span>Image P′</span><span class="val" id="tr-P2" style="color:var(--accent)">—</span></div>
+      <div class="row"><span>Rule</span><span class="val" id="tr-rule">—</span></div>
+      <p class="hint">Example 25 style: A(3,5) right 6 → (9,5); up 10 → (3,15). Example 27: two moves combine into one jump.</p>
+    </div>
+  </div>
+</div>
+
+<details class="ex"><summary>Examples 25–29 — translation drills</summary>
+  <div class="body">
+    <ul class="steps">
+      <li><b>25.</b> A(3,5): right 6 → <b>A₁(9, 5)</b>; up 10 → <b>A₂(3, 15)</b>.</li>
+      <li><b>26.</b> B(2,−1): left 3 → <b>B₁(−1, −1)</b>; down 4 → <b>B₂(2, −5)</b>.</li>
+      <li><b>27.</b> A(−2,1) right 3 then up 2 → x: −2+3 = 1, y: 1+2 = 3 → <b>A₁(1, 3)</b>.</li>
+      <li><b>28.</b> A(1,−5) down k units to B(1,−12): −5 − k = −12 → <b>k = 7</b>.</li>
+      <li><b>29.</b> M(1, 2−y) left 5 units to N(4+x, 5): x-coordinate 1−5 = −4 = 4+x → <b>x = −8</b>; y unchanged: 2−y = 5 → <b>y = −3</b>. So <b>M(1, 5), N(−4, 5)</b>.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ============================ 10.4 B ============================ -->
+<h2 id="s5">10.4 &nbsp;Transformations — B. Reflection <span style="font-weight:400;color:var(--muted);font-size:.8em">反射（轴对称）</span></h2>
+
+<div class="card">
+  <p>A reflection flips a point across a mirror line. The image is the same distance from the mirror as the original,
+  and the segment joining them is <b>perpendicular to the mirror</b>.</p>
+  <table>
+    <tr><th>Mirror</th><th>Rule</th><th>Example</th></tr>
+    <tr><td>x-axis</td><td>(x, y) → (x, −y)</td><td>(1, 2) → (1, −2)</td></tr>
+    <tr><td>y-axis</td><td>(x, y) → (−x, y)</td><td>(2, 5) → (−2, 5)</td></tr>
+    <tr><td>line y = k (horizontal), point k units away</td><td>(x, y) → (x, y ∓ 2k depending on side)</td><td>A(x,y) above y=k → (x, y − 2k)</td></tr>
+    <tr><td>line x = k (vertical), point k units away</td><td>(x, y) → (x ∓ 2k depending on side)</td><td>B(x,y) right of x=k → (x − 2k, y)</td></tr>
+  </table>
+  <p class="hint">Reflection across y = k doubles the gap: if the point is k units above the line, the image is k units below → y changes by 2k.</p>
+</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Reflection Lab — pick the mirror, drag P</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-refl" data-range="8" data-step="1"></canvas></div>
+    <div class="side readout">
+      <div class="btns" id="refl-modes">
+        <button data-m="x" class="on">x-axis</button>
+        <button data-m="y">y-axis</button>
+        <button data-m="hy">horizontal y = k</button>
+        <button data-m="vx">vertical x = k</button>
+      </div>
+      <div class="ctl" id="refl-k-row" style="display:none"><label>k = </label><input type="range" id="rf-k" min="-5" max="5" step="1" value="2"><b id="rf-k-v">2</b></div>
+      <div class="row"><span>P</span><span class="val" id="rf-P">—</span></div>
+      <div class="row"><span>Mirror</span><span class="val" id="rf-mirror">—</span></div>
+      <div class="row"><span>Image P′</span><span class="val" id="rf-P2" style="color:var(--accent)">—</span></div>
+      <div class="row"><span>Rule used</span><span class="val" id="rf-rule">—</span></div>
+      <p class="hint">Notice: PP′ ⊥ mirror, and both points are the same distance from it. Example 31 style: Q(−5,−5) mirrored in y = −2 → (−5, 1).</p>
+    </div>
+  </div>
+</div>
+
+<details class="ex"><summary>Examples 30–33 — reflection drills</summary>
+  <div class="body">
+    <ul class="steps">
+      <li><b>30.</b> A(−2,3) about x-axis → <b>A₁(−2, −3)</b>; &nbsp;B(1,−4) about y-axis → <b>B₁(−1, −4)</b>.</li>
+      <li><b>31.</b> Q(−5,−5); L₁: y = −2 (Q is 3 below) → <b>Q₁(−5, 1)</b>; L₂: x = −3 (Q is 2 left) → <b>Q₂(−1, −5)</b>.</li>
+      <li><b>32.</b> A(x+2, 3) about x-axis → B(−2, y−1): image of A is (x+2, −3), so x+2 = −2 and −3 = y−1 → <b>x = −4, y = −2</b>; hence <b>A(−2, 3), B(−2, −3)</b>.</li>
+      <li><b>33.</b> P(3, 2y+1) about y-axis → Q(−x+2, 5): image of P is (−3, 2y+1), so −x+2 = −3 and 2y+1 = 5 → <b>x = 5, y = 2</b>; hence <b>P(3, 5), Q(−3, 5)</b>.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ============================ 10.4 C ============================ -->
+<h2 id="s6">10.4 &nbsp;Transformations — C. Rotation about the Origin <span style="font-weight:400;color:var(--muted);font-size:.8em">旋转</span></h2>
+
+<div class="card">
+  <p>Rotating P(x, y) about O through 90°, 180° or 270° (anti-clockwise unless stated):</p>
+  <table>
+    <tr><th>Rotation (anti-clockwise)</th><th>Rule</th><th>What changes</th></tr>
+    <tr><td>90°</td><td>(x, y) → (−y, x)</td><td>x and y swap, then signs follow the new quadrant</td></tr>
+    <tr><td>180°</td><td>(x, y) → (−x, −y)</td><td>both signs flip (same as reflecting in both axes)</td></tr>
+    <tr><td>270°</td><td>(x, y) → (y, −x)</td><td>x and y swap, then signs follow the new quadrant</td></tr>
+  </table>
+  <p><b>Clockwise</b> 90° = anti-clockwise 270°: (x, y) → (y, −x). &nbsp;Clockwise 180° = anti-clockwise 180°.</p>
+  <div class="key"><b>Method from the worksheet:</b> (1) for 90°/270° the coordinates <b>interchange</b> (ignore signs first);
+  for 180° neither changes. (2) Then attach the signs of the quadrant the image lands in:
+  I (+,+), II (−,+), III (−,−), IV (+,−).</div>
+</div>
+
+<div class="lab">
+  <div class="lab-title"><span class="tag">INTERACTIVE</span> Rotation Lab — drag P, pick angle &amp; direction</div>
+  <div class="lab-row">
+    <div class="plot"><canvas class="plane" id="cv-rot" data-range="7" data-step="1"></canvas></div>
+    <div class="side readout">
+      <div class="btns" id="rot-ang">
+        <button data-a="90" class="on">90°</button>
+        <button data-a="180">180°</button>
+        <button data-a="270">270°</button>
+      </div>
+      <div class="btns" id="rot-dir">
+        <button data-d="ccw" class="on">anti-clockwise ↺</button>
+        <button data-d="cw">clockwise ↻</button>
+      </div>
+      <div class="row"><span>P</span><span class="val" id="rt-P">—</span></div>
+      <div class="row"><span>Image P′</span><span class="val" id="rt-P2" style="color:var(--accent)">—</span></div>
+      <div class="row"><span>Mapping</span><span class="val" id="rt-rule">—</span></div>
+      <div class="row"><span>OP = OP′</span><span class="val" id="rt-len">—</span></div>
+      <p class="hint">The arc shows the sweep. Rotation preserves distance from O — check OP = OP′ in the readout.</p>
+    </div>
+  </div>
+</div>
+
+<details class="ex"><summary>Example 34 — four rotation drills</summary>
+  <div class="body">
+    <ul class="steps">
+      <li><b>(a)</b> A(3,9), 180° (either way): both signs flip → <b>B(−3, −9)</b>.</li>
+      <li><b>(b)</b> M(−2,5), 270° anti-clockwise: (x,y)→(y,−x) → <b>N(5, 2)</b> (quadrant I: signs +,+).</li>
+      <li><b>(c)</b> P(4,−6), 90° anti-clockwise: (x,y)→(−y,x) → <b>Q(6, 4)</b> (quadrant I).</li>
+      <li><b>(d)</b> R(−1,−4), 90° clockwise = 270° anti-clockwise: (x,y)→(y,−x) → <b>S(−4, 1)</b> (quadrant II).</li>
+    </ul>
+  </div>
+</details>
+
+<details class="ex"><summary>Examples 36–38 — combined transformations</summary>
+  <div class="body">
+    <ul class="steps">
+      <li><b>36.</b> S(4,−2): reflect in x-axis → (4, 2); rotate 90° clockwise (x,y)→(y,−x) → <b>T(2, −4)</b>.</li>
+      <li><b>37.</b> C(5,1): left 6 → (−1, 1); rotate 180° → <b>D(1, −1)</b>.</li>
+      <li><b>38.</b> A(0,5): rotate 90° anti-clockwise (x,y)→(−y,x) → (−5, 0); up 3 → <b>B(−5, 3)</b>.
+      △OAB: base OA = 5 on the y-axis, height = horizontal distance of B = 5 → <b>area = ½ × 5 × 5 = 12.5</b>.</li>
+    </ul>
+  </div>
+</details>
+
+<details class="ex"><summary>Example 39 — reflect, translate, identify the quadrilateral</summary>
+  <div class="body">
+    <ul class="steps">
+      <li><b>(a)</b> B(5,−2) reflected in x-axis → <b>C(5, 2)</b>.</li>
+      <li><b>(b)</b> A(−3,−2) up 6 → <b>D(−3, 4)</b>.</li>
+      <li><b>(c)</b> A(−3,−2), B(5,−2), C(5,2), D(−3,4): AD and BC are both vertical → AD ∥ BC, so ABCD is a <b>trapezium</b>.</li>
+      <li><b>(d)</b> Parallel sides AD = |4−(−2)| = 6 and BC = |2−(−2)| = 4; distance between them = |5−(−3)| = 8.
+      Area = ½(6+4)×8 = <b>40 square units</b>.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ============================ quiz ============================ -->
+<h2 id="s7">Worked-example index <span style="font-weight:400;color:var(--muted);font-size:.8em">click any ▸ above to reveal</span></h2>
+<div class="card">
+  <p class="hint" style="margin:0">Every accordion in this page covers the worksheet examples:
+  <b>4–7</b> plotting &amp; intersections · <b>8–15</b> distances &amp; perimeters · <b>16–24</b> areas ·
+  <b>25–29</b> translation · <b>30–33</b> reflection · <b>34–39</b> rotation &amp; combinations.
+  Exercise 35 (figure partly illegible in the scan) follows the same method as Ex 34: apply the rotation rule to the coordinates and solve for the unknowns.</p>
+</div>
+
+<h2 id="s8">⚡ Quick check — 8 questions</h2>
+
+<div class="q" data-ok="2">
+  <b>1.</b> The point (−3, 5) lies in…
+  <div class="opts">
+    <button data-i="0">Quadrant I</button><button data-i="1">Quadrant II</button>
+    <button data-i="2">Quadrant III</button><button data-i="3">Quadrant IV</button>
+  </div>
+  <div class="fb ok">✔ x &lt; 0, y &gt; 0 → Quadrant II.</div>
+  <div class="fb no">✘ Negative x, positive y → Quadrant II (top-left).</div>
+</div>
+
+<div class="q" data-ok="1">
+  <b>2.</b> Any point on the y-axis has…
+  <div class="opts">
+    <button data-i="0">y-coordinate 0</button><button data-i="1">x-coordinate 0</button>
+    <button data-i="2">both coordinates 0</button><button data-i="3">equal coordinates</button>
+  </div>
+  <div class="fb ok">✔ On the y-axis you have not moved sideways, so x = 0.</div>
+  <div class="fb no">✘ The y-axis is the line x = 0 — every point there has x-coordinate 0.</div>
+</div>
+
+<div class="q" data-ok="3">
+  <b>3.</b> Length of the segment joining (2, −3) and (8, −3) is…
+  <div class="opts">
+    <button data-i="0">11</button><button data-i="1">10</button><button data-i="2">5</button><button data-i="3">6</button>
+  </div>
+  <div class="fb ok">✔ Same y → horizontal segment: |8 − 2| = 6 units.</div>
+  <div class="fb no">✘ Same y-coordinate → subtract the x's: |8 − 2| = 6 units.</div>
+</div>
+
+<div class="q" data-ok="0">
+  <b>4.</b> A(a, 7) and B(4, 7) with AB = 5. Then a is…
+  <div class="opts">
+    <button data-i="0">9 or −1</button><button data-i="1">9 only</button>
+    <button data-i="2">−1 only</button><button data-i="3">5</button>
+  </div>
+  <div class="fb ok">✔ |a − 4| = 5 gives two solutions: a = 9 or a = −1.</div>
+  <div class="fb no">✘ Absolute value equations have two branches: a − 4 = ±5.</div>
+</div>
+
+<div class="q" data-ok="1">
+  <b>5.</b> Reflect (−2, 3) in the x-axis. The image is…
+  <div class="opts">
+    <button data-i="0">(2, 3)</button><button data-i="1">(−2, −3)</button>
+    <button data-i="2">(2, −3)</button><button data-i="3">(−2, 3)</button>
+  </div>
+  <div class="fb ok">✔ x-axis reflection: (x, y) → (x, −y).</div>
+  <div class="fb no">✘ Only the y-coordinate changes sign: (−2, 3) → (−2, −3).</div>
+</div>
+
+<div class="q" data-ok="2">
+  <b>6.</b> Rotate (3, 5) through 180° about the origin. The image is…
+  <div class="opts">
+    <button data-i="0">(−3, 5)</button><button data-i="1">(5, 3)</button>
+    <button data-i="2">(−3, −5)</button><button data-i="3">(3, −5)</button>
+  </div>
+  <div class="fb ok">✔ 180° flips both signs: (x, y) → (−x, −y).</div>
+  <div class="fb no">✘ 180° about O sends (x, y) to (−x, −y) — the point diametrically opposite.</div>
+</div>
+
+<div class="q" data-ok="0">
+  <b>7.</b> A(1, −5) is translated k units downwards to B(1, −12). k = …
+  <div class="opts">
+    <button data-i="0">7</button><button data-i="1">−7</button><button data-i="2">17</button><button data-i="3">6</button>
+  </div>
+  <div class="fb ok">✔ −5 − k = −12 → k = 7 (distances are positive).</div>
+  <div class="fb no">✘ Moving down subtracts: −5 − k = −12 → k = 7.</div>
+</div>
+
+<div class="q" data-ok="3">
+  <b>8.</b> S(4, −2) is reflected in the x-axis, then rotated 90° clockwise about O. The final image T is…
+  <div class="opts">
+    <button data-i="0">(4, 2)</button><button data-i="1">(−2, −4)</button>
+    <button data-i="2">(−4, 2)</button><button data-i="3">(2, −4)</button>
+  </div>
+  <div class="fb ok">✔ Step 1: (4, −2) → (4, 2). Step 2 clockwise 90°: (x, y) → (y, −x) → (2, −4).</div>
+  <div class="fb no">✘ Do it in order: reflection gives (4, 2); clockwise 90° maps (x, y) → (y, −x), giving (2, −4).</div>
+</div>
+
+<footer class="page-foot">
+  Generated from <b>S1_Ch10_Introduction_to_Coordinates_Completed-compressed.pdf</b> (21 pp.) —
+  all concept notes, formulas, worked examples and interactive labs in one file. Works offline; drag points, slide controls, reveal answers.
+</footer>
+
+</main>
+
+<script>
+"use strict";
+/* ---------------------------------------------------------------- helpers */
+const $ = id => document.getElementById(id);
+const fmt = v => {
+  const r = Math.round(v * 100) / 100;
+  return Object.is(r, -0) ? "0" : String(r);
+};
+const frac = v => { // pretty half fractions
+  const r = Math.round(v * 2) / 2;
+  if (Math.abs(r - v) < 1e-9) {
+    if (Number.isInteger(r)) return String(r);
+    const s = r < 0 ? "−" : "";
+    const a = Math.abs(r);
+    return a === 0.5 ? s + "½" : s + a;
+  }
+  return fmt(v);
+};
+const pair = (x, y) => "(" + fmt(x) + ", " + fmt(y) + ")";
+
+function setupPlane(canvas) {
+  const range = parseFloat(canvas.dataset.range || "6");
+  const step = parseFloat(canvas.dataset.step || "1");
+  const st = { canvas, ctx: canvas.getContext("2d"), range, step,
+    px(v){ return (v + range) / (2 * range) * st.W; },
+    py(v){ return st.H - (v + range) / (2 * range) * st.H; },
+    ux(px){ return px / st.W * 2 * range - range; },
+    uy(py){ return (st.H - py) / st.H * 2 * range - range; },
+    W: 0, H: 0, dpr: 1 };
+  st.resize = () => {
+    const w = canvas.clientWidth || 480;
+    st.W = w; st.H = w; st.dpr = window.devicePixelRatio || 1;
+    canvas.width = w * st.dpr; canvas.height = w * st.dpr;
+    st.ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+  };
+  st.clear = () => st.ctx.clearRect(0, 0, st.W, st.H);
+  st.grid = () => {
+    const { ctx } = st;
+    ctx.strokeStyle = getCSS("--border"); ctx.lineWidth = 1;
+    for (let v = -st.range; v <= st.range; v += st.step) {
+      ctx.beginPath(); ctx.moveTo(st.px(v), 0); ctx.lineTo(st.px(v), st.H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, st.py(v)); ctx.lineTo(st.W, st.py(v)); ctx.stroke();
+    }
+    ctx.strokeStyle = getCSS("--muted"); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, st.py(0)); ctx.lineTo(st.W, st.py(0)); ctx.stroke(); // x-axis
+    ctx.beginPath(); ctx.moveTo(st.px(0), 0); ctx.lineTo(st.px(0), st.H); ctx.stroke(); // y-axis
+    ctx.fillStyle = getCSS("--muted"); ctx.font = "11px sans-serif";
+    const labStep = st.range > 8 ? 2 : st.step;
+    for (let v = -st.range; v <= st.range; v += labStep) {
+      if (v === 0) continue;
+      ctx.fillText(String(v), st.px(v) + 2, st.py(0) + 12);
+      ctx.fillText(String(v), st.px(0) + 4, st.py(v) - 3);
+    }
+    ctx.fillText("x", st.W - 12, st.py(0) - 6);
+    ctx.fillText("y", st.px(0) + 6, 12);
+    ctx.fillText("O", st.px(0) + 4, st.py(0) + 12);
+  };
+  st.point = (x, y, color, label, r = 5) => {
+    const { ctx } = st;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(st.px(x), st.py(y), r, 0, 7); ctx.fill();
+    if (label) {
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(label + " " + pair(x, y), st.px(x) + 8, st.py(y) - 8);
+    }
+  };
+  st.seg = (x1, y1, x2, y2, color, w = 2, dash) => {
+    const { ctx } = st;
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []);
+    ctx.beginPath(); ctx.moveTo(st.px(x1), st.py(y1)); ctx.lineTo(st.px(x2), st.py(y2)); ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  st.arrow = (x1, y1, x2, y2, color, w = 2) => {
+    const { ctx } = st;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(st.px(x1), st.py(y1)); ctx.lineTo(st.px(x2), st.py(y2)); ctx.stroke();
+    const ax = st.px(x2), ay = st.py(y2), ang = Math.atan2(st.py(y2) - st.py(y1), st.px(x2) - st.px(x1));
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - 9 * Math.cos(ang - 0.4), ay - 9 * Math.sin(ang - 0.4));
+    ctx.lineTo(ax - 9 * Math.cos(ang + 0.4), ay - 9 * Math.sin(ang + 0.4));
+    ctx.closePath(); ctx.fill();
+  };
+  st.hLine = (v, color, label) => { // horizontal mirror/grid line y = v
+    st.seg(-st.range, v, st.range, v, color, 2, [7, 5]);
+    if (label) { st.ctx.fillStyle = color; st.ctx.font = "bold 12px sans-serif";
+      st.ctx.fillText(label, st.px(-st.range) + 6, st.py(v) - 6); }
+  };
+  st.vLine = (v, color, label) => {
+    st.seg(v, -st.range, v, st.range, color, 2, [7, 5]);
+    if (label) { st.ctx.fillStyle = color; st.ctx.font = "bold 12px sans-serif";
+      st.ctx.fillText(label, st.px(v) + 6, st.py(st.range) + 14); }
+  };
+  st.arc = (cx, cy, r, a0, a1, color) => { // angles in math degrees, CCW positive
+    const { ctx } = st;
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+    const n = 40;
+    for (let i = 0; i <= n; i++) {
+      const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      const X = st.px(cx + r * Math.cos(a)), Y = st.py(cy + r * Math.sin(a));
+      i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    }
+    ctx.stroke();
+    // arrowhead at end
+    const a = a1 * Math.PI / 180, t = a + (a1 > a0 ? Math.PI / 2 : -Math.PI / 2);
+    const X = st.px(cx + r * Math.cos(a)), Y = st.py(cy + r * Math.sin(a));
+    ctx.fillStyle = color; ctx.beginPath();
+    ctx.moveTo(X, Y);
+    ctx.lineTo(X - 8 * Math.cos(t - 0.5), Y - 8 * Math.sin(t - 0.5) * (st.H / st.W));
+    ctx.lineTo(X - 8 * Math.cos(t + 0.5), Y - 8 * Math.sin(t + 0.5) * (st.H / st.W));
+    ctx.closePath(); ctx.fill();
+  };
+  st.quadShade = qi => { // shade a quadrant lightly
+    const { ctx } = st, h = st.range;
+    const boxes = { 1: [0, h, 0, h], 2: [-h, 0, 0, h], 3: [-h, 0, -h, 0], 4: [0, h, -h, 0] };
+    const [x0, x1, y0, y1] = boxes[qi];
+    ctx.fillStyle = getCSS("--accent"); ctx.globalAlpha = 0.06;
+    ctx.fillRect(st.px(x0), st.py(y1), st.px(x1) - st.px(x0), st.py(y0) - st.py(y1));
+    ctx.globalAlpha = 1;
+  };
+  st.quadLabel = qi => {
+    const { ctx } = st, h = st.range;
+    const pos = { 1: [h * 0.55, h * 0.55], 2: [-h * 0.55, h * 0.55], 3: [-h * 0.55, -h * 0.55], 4: [h * 0.55, -h * 0.55] };
+    ctx.fillStyle = getCSS("--muted"); ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Q" + "I".repeat(1).slice(0, 0) + ["", "I", "II", "III", "IV"][qi], st.px(pos[qi][0]), st.py(pos[qi][1]));
+    ctx.textAlign = "left";
+  };
+  st.drag = pts => { // pts: [{x,y,color,label,onDrag}] — pointer handlers
+    const hit = e => {
+      const rect = st.canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (st.W / rect.width);
+      const my = (e.clientY - rect.top) * (st.H / rect.height);
+      let best = null, bd = 18;
+      for (const p of pts) {
+        if (p.fixed) continue;
+        const d = Math.hypot(st.px(p.x) - mx, st.py(p.y) - my);
+        if (d < bd) { bd = d; best = p; }
+      }
+      return best;
+    };
+    let active = null;
+    st.canvas.addEventListener("pointerdown", e => {
+      active = hit(e);
+      if (active) { st.canvas.setPointerCapture(e.pointerId); e.preventDefault(); }
+    });
+    st.canvas.addEventListener("pointermove", e => {
+      if (!active) return;
+      const rect = st.canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (st.W / rect.width);
+      const my = (e.clientY - rect.top) * (st.H / rect.height);
+      let nx = st.ux(mx), ny = st.uy(my);
+      if (active.snap) ({ x: nx, y: ny } = active.snap(nx, ny));
+      nx = Math.max(-st.range, Math.min(st.range, nx));
+      ny = Math.max(-st.range, Math.min(st.range, ny));
+      if (active.stepSnap) { nx = Math.round(nx / active.stepSnap) * active.stepSnap; ny = Math.round(ny / active.stepSnap) * active.stepSnap; }
+      active.x = nx; active.y = ny;
+      active.onDrag && active.onDrag();
+    });
+    const up = () => { active = null; };
+    st.canvas.addEventListener("pointerup", up);
+    st.canvas.addEventListener("pointercancel", up);
+    st.canvas.addEventListener("pointerdown", e => { // click empty space → move nearest draggable there (explorer)
+      if (active) return;
+      if (!st.clickPlace) return;
+      const rect = st.canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (st.W / rect.width);
+      const my = (e.clientY - rect.top) * (st.H / rect.height);
+      st.clickPlace(Math.max(-st.range, Math.min(st.range, st.ux(mx))),
+                     Math.max(-st.range, Math.min(st.range, st.uy(my))));
+    });
+  };
+  return st;
+}
+function getCSS(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888"; }
+const COLORS = { p1: () => getCSS("--p1"), p2: () => getCSS("--p2"), p3: () => getCSS("--p3"), p4: () => getCSS("--p4"),
+  accent: () => getCSS("--accent"), muted: () => getCSS("--muted"), green: () => getCSS("--green"), red: () => getCSS("--red") };
+
+/* ------------------------------------------------- geometry utilities */
+function segSegIntersect(p1, p2, p3, p4) {
+  const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
+  if (Math.abs(d) < 1e-12) return null;
+  const t = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d;
+  const u = ((p3.x - p1.x) * (p2.y - p1.y) - (p3.y - p1.y) * (p2.x - p1.x)) / d;
+  if (t < -1e-9 || t > 1 + 1e-9 || u < -1e-9 || u > 1 + 1e-9) return null;
+  return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+}
+function segAxisIntersect(p1, p2, axis) { // axis: 'x' (y=0) or 'y' (x=0); null if no crossing on segment
+  const a = axis === "x" ? p1.y : p1.x, b = axis === "x" ? p2.y : p2.x;
+  if ((a > 0 && b > 0) || (a < 0 && b < 0) || Math.abs(a) < 1e-12 && Math.abs(b) < 1e-12) {
+    if (Math.abs(a) < 1e-12) return axis === "x" ? { x: p1.x, y: 0 } : { x: 0, y: p1.y };
+    if (Math.abs(b) < 1e-12) return axis === "x" ? { x: p2.x, y: 0 } : { x: 0, y: p2.y };
+    return null;
+  }
+  const t = -a / (b - a);
+  const x = p1.x + t * (p2.x - p1.x), y = p1.y + t * (p2.y - p1.y);
+  return axis === "x" ? { x, y: 0 } : { x: 0, y };
+}
+function shoelace(pts) {
+  let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    s += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
+  }
+  return Math.abs(s) / 2;
+}
+
+/* ================================================= 1. Plane Explorer */
+(() => {
+  const cv = $("cv-explorer"); const st = setupPlane(cv);
+  const P = { x: 3, y: 2, color: COLORS.p1(), label: "P" };
+  const quadOf = (x, y) => (x === 0 || y === 0) ? 0 : (x > 0 ? (y > 0 ? 1 : 4) : (y > 0 ? 2 : 3));
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    const q = quadOf(P.x, P.y);
+    if (q) st.quadShade(q);
+    for (let i = 1; i <= 4; i++) st.quadLabel(i);
+    st.seg(P.x, 0, P.x, P.y, getCSS("--muted"), 1.4, [4, 4]);
+    st.seg(0, P.y, P.x, P.y, getCSS("--muted"), 1.4, [4, 4]);
+    st.point(P.x, P.y, P.color, "P", 6);
+    $("ex-pt").textContent = pair(P.x, P.y);
+    $("ex-quad").textContent = q ? "Quadrant " + ["", "I", "II", "III", "IV"][q] : "on an axis (no quadrant)";
+    $("ex-dx").textContent = fmt(Math.abs(P.x)) + " unit" + (Math.abs(P.x) === 1 ? "" : "s");
+    $("ex-dy").textContent = fmt(Math.abs(P.y)) + " unit" + (Math.abs(P.y) === 1 ? "" : "s");
+    $("ex-sign").textContent = q ? "(" + (P.x > 0 ? "+" : "−") + ", " + (P.y > 0 ? "+" : "−") + ")" : "—";
+  }
+  st.clickPlace = (x, y) => { P.x = x; P.y = y; draw(); };
+  st.drag([Object.assign(P, { stepSnap: 0.5, onDrag: draw })]);
+  draw();
+  window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 2. Intersection lab */
+(() => {
+  const cv = $("cv-inter"); const st = setupPlane(cv);
+  const W = { x: -1, y: 3, color: COLORS.p1(), label: "W", stepSnap: 0.5 };
+  const X = { x: 2, y: 0, color: COLORS.p2(), label: "X", stepSnap: 0.5 };
+  const Y = { x: -3, y: -1, color: COLORS.p3(), label: "Y", stepSnap: 0.5 };
+  const Z = { x: 5, y: 3, color: COLORS.p4(), label: "Z", stepSnap: 0.5 };
+  $("inter-reset").onclick = () => {
+    Object.assign(W, { x: -1, y: 3 }); Object.assign(X, { x: 2, y: 0 });
+    Object.assign(Y, { x: -3, y: -1 }); Object.assign(Z, { x: 5, y: 3 }); draw();
+  };
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    st.seg(W.x, W.y, X.x, X.y, W.color, 2.4);
+    st.seg(Y.x, Y.y, Z.x, Z.y, Y.color, 2.4);
+    [W, X, Y, Z].forEach(p => st.point(p.x, p.y, p.color, p.label));
+    const P = segSegIntersect(W, X, Y, Z);
+    if (P) st.point(P.x, P.y, getCSS("--fg"), "P", 5);
+    $("in-P").textContent = P ? pair(P.x, P.y) : "no intersection (segments miss)";
+    const a = segAxisIntersect(W, X, "x"), b = segAxisIntersect(W, X, "y");
+    const c = segAxisIntersect(Y, Z, "x"), d = segAxisIntersect(Y, Z, "y");
+    $("in-wx-x").textContent = a ? pair(a.x, a.y) : "—";
+    $("in-wx-y").textContent = b ? pair(b.x, b.y) : "—";
+    $("in-yz-x").textContent = c ? pair(c.x, c.y) : "—";
+    $("in-yz-y").textContent = d ? pair(d.x, d.y) : "—";
+  }
+  st.drag([W, X, Y, Z].map(p => Object.assign(p, { onDrag: draw })));
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 3. Vertical/Horizontal lines */
+(() => {
+  const cv = $("cv-lines"); const st = setupPlane(cv);
+  let a = 3, b = 2;
+  const V = { x: 3, y: -3, color: COLORS.p2(), label: "", snap: (x, y) => ({ x: a, y }), stepSnap: 0.5 };
+  const H = { x: -4, y: 2, color: COLORS.p1(), label: "", snap: (x, y) => ({ x, y: b }), stepSnap: 0.5 };
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    st.vLine(a, V.color, "x = " + a);
+    st.hLine(b, H.color, "y = " + b);
+    st.point(V.x, V.y, V.color, null, 6);
+    st.point(H.x, H.y, H.color, null, 6);
+    $("ln-v").innerHTML = pair(V.x, V.y) + " &nbsp;→ x stays <b>" + fmt(a) + "</b>";
+    $("ln-h").innerHTML = pair(H.x, H.y) + " &nbsp;→ y stays <b>" + fmt(b) + "</b>";
+  }
+  $("ln-a").oninput = e => { a = +e.target.value; $("ln-a-v").textContent = a; V.x = a; draw(); };
+  $("ln-b").oninput = e => { b = +e.target.value; $("ln-b-v").textContent = b; H.y = b; draw(); };
+  st.drag([Object.assign(V, { onDrag: draw }), Object.assign(H, { onDrag: draw })]);
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 4. Distance lab */
+(() => {
+  const cv = $("cv-dist"); const st = setupPlane(cv);
+  const A = { x: -2, y: 3, color: COLORS.p1(), label: "A", stepSnap: 0.5 };
+  const B = { x: 5, y: 3, color: COLORS.p2(), label: "B", stepSnap: 0.5 };
+  const presets = {
+    h:     [[-2, 3], [5, 3]],
+    v:     [[3, 4], [3, -2]],
+    slant: [[-2, 3], [2, -4]],
+  };
+  document.querySelectorAll("#cv-dist ~ * button, .lab button[data-preset]").forEach(b => {
+    b.onclick = () => {
+      const [p, q] = presets[b.dataset.preset];
+      Object.assign(A, { x: p[0], y: p[1] }); Object.assign(B, { x: q[0], y: q[1] }); draw();
+    };
+  });
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    const horiz = Math.abs(A.y - B.y) < 1e-9, vert = Math.abs(A.x - B.x) < 1e-9;
+    if (horiz || vert) st.seg(A.x, A.y, B.x, B.y, getCSS("--accent"), 3);
+    else { // legs
+      st.seg(A.x, A.y, B.x, A.y, getCSS("--muted"), 1.6, [5, 4]);
+      st.seg(B.x, A.y, B.x, B.y, getCSS("--muted"), 1.6, [5, 4]);
+      st.seg(A.x, A.y, B.x, B.y, COLORS.accent(), 2.2, [2, 3]);
+    }
+    st.point(A.x, A.y, A.color, "A", 6); st.point(B.x, B.y, B.color, "B", 6);
+    $("dl-A").textContent = pair(A.x, A.y); $("dl-B").textContent = pair(B.x, B.y);
+    if (horiz) {
+      $("dl-rel").textContent = "horizontal (same y)";
+      $("dl-work").textContent = "|" + fmt(B.x) + " − (" + fmt(A.x) + ")|";
+      $("dl-len").textContent = fmt(Math.abs(B.x - A.x)) + " units";
+    } else if (vert) {
+      $("dl-rel").textContent = "vertical (same x)";
+      $("dl-work").textContent = "|" + fmt(B.y) + " − (" + fmt(A.y) + ")|";
+      $("dl-len").textContent = fmt(Math.abs(B.y - A.y)) + " units";
+    } else {
+      $("dl-rel").textContent = "slanted — not horizontal/vertical";
+      $("dl-work").textContent = "Δx = " + fmt(B.x - A.x) + ", Δy = " + fmt(B.y - A.y) + " → √(Δx²+Δy²)";
+      $("dl-len").textContent = "≈ " + fmt(Math.hypot(B.x - A.x, B.y - A.y)) + " units (Pythagoras, later)";
+    }
+  }
+  st.drag([Object.assign(A, { onDrag: draw }), Object.assign(B, { onDrag: draw })]);
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 5. Rectangle area */
+(() => {
+  const cv = $("cv-rect"); const st = setupPlane(cv);
+  // E top-left, F bottom-left, G bottom-right, H top-right (axis-aligned)
+  const E = { x: -3, y: 3, color: COLORS.p1(), label: "E", stepSnap: 0.5 };
+  const F = { x: -3, y: -1, color: COLORS.p2(), label: "F", stepSnap: 0.5 };
+  const G = { x: 4, y: -1, color: COLORS.p3(), label: "G", stepSnap: 0.5 };
+  const H = { x: 4, y: 3, color: COLORS.p4(), label: "H", stepSnap: 0.5 };
+  function sync(from) { // keep axis-aligned: dragging E sets x of E,H? simpler: each corner fixes its own x/y pairs
+    // E: (xE, yE); F: (xE, yF); G: (xG, yF); H: (xG, yE)
+    if (from === "E") { F.x = E.x; H.y = E.y; }
+    if (from === "F") { E.x = F.x; G.y = F.y; }
+    if (from === "G") { F.y = G.y; H.x = G.x; }
+    if (from === "H") { E.y = H.y; G.x = H.x; }
+  }
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    const ctx = st.ctx;
+    ctx.fillStyle = getCSS("--accent"); ctx.globalAlpha = 0.10;
+    ctx.fillRect(st.px(Math.min(E.x, G.x)), st.py(Math.max(E.y, F.y)),
+      Math.abs(st.px(G.x) - st.px(E.x)), Math.abs(st.py(F.y) - st.py(E.y)));
+    ctx.globalAlpha = 1;
+    st.seg(E.x, E.y, F.x, F.y, E.color, 2); st.seg(F.x, F.y, G.x, G.y, F.color, 2);
+    st.seg(G.x, G.y, H.x, H.y, G.color, 2); st.seg(H.x, H.y, E.x, E.y, H.color, 2);
+    [E, F, G, H].forEach(p => st.point(p.x, p.y, p.color, p.label));
+    const w = Math.abs(G.x - E.x), h = Math.abs(E.y - F.y);
+    $("rc-pts").textContent = pair(E.x, E.y) + " " + pair(F.x, F.y) + " " + pair(G.x, G.y) + " " + pair(H.x, H.y);
+    $("rc-dim").textContent = fmt(w) + " × " + fmt(h);
+    $("rc-area").textContent = fmt(w * h) + " sq units";
+  }
+  st.drag([
+    Object.assign(E, { onDrag: () => { sync("E"); draw(); } }),
+    Object.assign(F, { onDrag: () => { sync("F"); draw(); } }),
+    Object.assign(G, { onDrag: () => { sync("G"); draw(); } }),
+    Object.assign(H, { onDrag: () => { sync("H"); draw(); } }),
+  ]);
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 6. Right triangle area */
+(() => {
+  const cv = $("cv-tri"); const st = setupPlane(cv);
+  const A = { x: -4, y: 2, color: COLORS.p1(), label: "A", stepSnap: 0.5 };
+  const C = { x: 8, y: -4, color: COLORS.p2(), label: "C", stepSnap: 0.5 };
+  const B = { x: -4, y: -4, color: COLORS.p3(), label: "B", fixed: true };
+  function draw() {
+    B.x = A.x; B.y = C.y; // AB ∥ y-axis, BC ∥ x-axis, right angle at B
+    st.resize(); st.clear(); st.grid();
+    const ctx = st.ctx;
+    ctx.fillStyle = getCSS("--accent"); ctx.globalAlpha = 0.10;
+    ctx.beginPath(); ctx.moveTo(st.px(A.x), st.py(A.y)); ctx.lineTo(st.px(B.x), st.py(B.y)); ctx.lineTo(st.px(C.x), st.py(C.y));
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    st.seg(A.x, A.y, B.x, B.y, COLORS.p3(), 2); st.seg(B.x, B.y, C.x, C.y, COLORS.p3(), 2);
+    st.seg(A.x, A.y, C.x, C.y, COLORS.p1(), 2);
+    st.point(A.x, A.y, A.color, "A", 6); st.point(B.x, B.y, B.color, "B", 5); st.point(C.x, C.y, C.color, "C", 6);
+    const ab = Math.abs(A.y - B.y), bc = Math.abs(C.x - B.x);
+    $("tr-pts").textContent = pair(A.x, A.y) + " " + pair(B.x, B.y) + " " + pair(C.x, C.y);
+    $("tr-legs").textContent = fmt(ab) + " × " + fmt(bc);
+    $("tr-area").textContent = "½ × " + fmt(ab) + " × " + fmt(bc) + " = " + fmt(ab * bc / 2) + " sq units";
+  }
+  st.drag([Object.assign(A, { onDrag: draw }), Object.assign(C, { onDrag: draw })]);
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 7. Trapezium */
+(() => {
+  const cv = $("cv-trap"); const st = setupPlane(cv);
+  let b = 10, a = 5, h = 4;
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    const x0 = -b / 2, x1 = b / 2, y0 = -h / 2, y1 = h / 2;
+    const ax0 = -a / 2, ax1 = a / 2;
+    const ctx = st.ctx;
+    ctx.fillStyle = getCSS("--accent"); ctx.globalAlpha = 0.10;
+    ctx.beginPath();
+    ctx.moveTo(st.px(x0), st.py(y0)); ctx.lineTo(st.px(x1), st.py(y0));
+    ctx.lineTo(st.px(ax1), st.py(y1)); ctx.lineTo(st.px(ax0), st.py(y1));
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    st.seg(x0, y0, x1, y0, COLORS.p1(), 2.4);
+    st.seg(ax0, y1, ax1, y1, COLORS.p2(), 2.4);
+    st.seg(x1, y0, ax1, y1, getCSS("--muted"), 1.8);
+    st.seg(x0, y0, ax0, y1, getCSS("--muted"), 1.8);
+    st.seg(0, y0, 0, y1, COLORS.green(), 1.6, [5, 4]); // height
+    ctx.fillStyle = COLORS.green(); ctx.font = "bold 12px sans-serif";
+    ctx.fillText("h = " + h, st.px(0) + 6, st.py(0) + 4);
+    ctx.fillStyle = COLORS.p1(); ctx.fillText("b = " + b, st.px((x0 + x1) / 2) - 14, st.py(y0) + 16);
+    ctx.fillStyle = COLORS.p2(); ctx.fillText("a = " + a, st.px(0) - 12, st.py(y1) - 8);
+    $("tp-work").textContent = "½ × (" + a + " + " + b + ") × " + h;
+    $("tp-area").textContent = fmt((a + b) / 2 * h) + " sq units";
+  }
+  $("tp-b").oninput = e => { b = +e.target.value; $("tp-b-v").textContent = b; draw(); };
+  $("tp-a").oninput = e => { a = +e.target.value; $("tp-a-v").textContent = a; draw(); };
+  $("tp-h").oninput = e => { h = +e.target.value; $("tp-h-v").textContent = h; draw(); };
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 8. Translation lab */
+(() => {
+  const cv = $("cv-trans"); const st = setupPlane(cv);
+  const P = { x: 2, y: -3, color: COLORS.p1(), label: "P", stepSnap: 0.5 };
+  let a = 4, c = 3;
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    const qx = P.x + a, qy = P.y + c;
+    st.arrow(P.x, P.y, qx, qy, COLORS.accent(), 2.2);
+    st.point(P.x, P.y, P.color, "P", 6);
+    st.point(qx, qy, COLORS.accent(), "P′", 6);
+    $("tr-P").textContent = pair(P.x, P.y);
+    $("tr-P2").textContent = pair(qx, qy);
+    const hx = a === 0 ? "" : (a > 0 ? "right " + a : "left " + (-a));
+    const vy = c === 0 ? "" : (c > 0 ? "up " + c : "down " + (-c));
+    $("tr-rule").textContent = "P(x, y) → (x " + (a >= 0 ? "+ " + a : "− " + (-a)) +
+      ", y " + (c >= 0 ? "+ " + c : "− " + (-c)) + ")";
+    $("tr-P2").title = [hx, vy].filter(Boolean).join(", ") || "no move";
+  }
+  $("tr-a").oninput = e => { a = +e.target.value; $("tr-a-v").textContent = (a >= 0 ? "+" : "") + a; draw(); };
+  $("tr-c").oninput = e => { c = +e.target.value; $("tr-c-v").textContent = (c >= 0 ? "+" : "") + c; draw(); };
+  st.drag([Object.assign(P, { onDrag: draw })]);
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 9. Reflection lab */
+(() => {
+  const cv = $("cv-refl"); const st = setupPlane(cv);
+  const P = { x: 1, y: 2, color: COLORS.p1(), label: "P", stepSnap: 0.5 };
+  let mode = "x", k = 2;
+  function mirrorDesc() {
+    if (mode === "x") return "x-axis  (y = 0)";
+    if (mode === "y") return "y-axis  (x = 0)";
+    if (mode === "hy") return "horizontal line  y = " + k;
+    return "vertical line  x = " + k;
+  }
+  function image() {
+    if (mode === "x") return { x: P.x, y: -P.y, rule: "(x, y) → (x, −y)" };
+    if (mode === "y") return { x: -P.x, y: P.y, rule: "(x, y) → (−x, y)" };
+    if (mode === "hy") return { x: P.x, y: 2 * k - P.y, rule: "(x, y) → (x, 2k − y)" };
+    return { x: 2 * k - P.x, y: P.y, rule: "(x, y) → (2k − x, y)" };
+  }
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    if (mode === "x") st.hLine(0, COLORS.red(), null);
+    if (mode === "y") st.vLine(0, COLORS.red(), null);
+    if (mode === "hy") st.hLine(k, COLORS.red(), "y = " + k);
+    if (mode === "vx") st.vLine(k, COLORS.red(), "x = " + k);
+    const Q = image();
+    st.seg(P.x, P.y, Q.x, Q.y, getCSS("--muted"), 1.4, [4, 4]);
+    st.point(P.x, P.y, P.color, "P", 6);
+    st.point(Q.x, Q.y, COLORS.accent(), "P′", 6);
+    $("rf-P").textContent = pair(P.x, P.y);
+    $("rf-mirror").textContent = mirrorDesc();
+    $("rf-P2").textContent = pair(Q.x, Q.y);
+    $("rf-rule").textContent = Q.rule;
+  }
+  document.querySelectorAll("#refl-modes button").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("#refl-modes button").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on"); mode = btn.dataset.m;
+      $("refl-k-row").style.display = (mode === "hy" || mode === "vx") ? "" : "none";
+      draw();
+    };
+  });
+  $("rf-k").oninput = e => { k = +e.target.value; $("rf-k-v").textContent = k; draw(); };
+  st.drag([Object.assign(P, { onDrag: draw })]);
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ 10. Rotation lab */
+(() => {
+  const cv = $("cv-rot"); const st = setupPlane(cv);
+  const P = { x: 5, y: 4, color: COLORS.p1(), label: "P", stepSnap: 0.5 };
+  let ang = 90, dir = "ccw";
+  function image() {
+    // effective anti-clockwise angle
+    const eff = dir === "ccw" ? ang : 360 - ang;
+    let x = P.x, y = P.y;
+    if (eff === 90) { x = -P.y; y = P.x; }
+    else if (eff === 180) { x = -P.x; y = -P.y; }
+    else if (eff === 270) { x = P.y; y = -P.x; }
+    const rule = eff === 90 ? "(x, y) → (−y, x)" : eff === 180 ? "(x, y) → (−x, −y)" : eff === 270 ? "(x, y) → (y, −x)" : "—";
+    return { x, y, rule, eff };
+  }
+  function draw() {
+    st.resize(); st.clear(); st.grid();
+    const Q = image();
+    const r = Math.hypot(P.x, P.y);
+    const a0 = Math.atan2(P.y, P.x) * 180 / Math.PI;
+    st.arc(0, 0, r * 0.55, a0, dir === "ccw" ? a0 + Q.eff : a0 - Q.eff, COLORS.accent());
+    st.seg(0, 0, P.x, P.y, getCSS("--muted"), 1.4, [4, 4]);
+    st.seg(0, 0, Q.x, Q.y, getCSS("--muted"), 1.4, [4, 4]);
+    st.point(P.x, P.y, P.color, "P", 6);
+    st.point(Q.x, Q.y, COLORS.accent(), "P′", 6);
+    $("rt-P").textContent = pair(P.x, P.y);
+    $("rt-P2").textContent = pair(Q.x, Q.y);
+    $("rt-rule").textContent = Q.rule + (dir === "cw" ? "  (clockwise)" : "");
+    $("rt-len").textContent = fmt(r) + " = " + fmt(Math.hypot(Q.x, Q.y)) + " ✓";
+  }
+  document.querySelectorAll("#rot-ang button").forEach(btn => btn.onclick = () => {
+    document.querySelectorAll("#rot-ang button").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on"); ang = +btn.dataset.a; draw();
+  });
+  document.querySelectorAll("#rot-dir button").forEach(btn => btn.onclick = () => {
+    document.querySelectorAll("#rot-dir button").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on"); dir = btn.dataset.d; draw();
+  });
+  st.drag([Object.assign(P, { onDrag: draw })]);
+  draw(); window.addEventListener("resize", draw);
+})();
+
+/* ============================================ Quiz */
+document.querySelectorAll(".q").forEach(q => {
+  const ok = +q.dataset.ok;
+  q.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      q.querySelectorAll("button").forEach(b => b.classList.remove("picked-ok", "picked-no"));
+      const i = +btn.dataset.i;
+      if (i === ok) { btn.classList.add("picked-ok"); q.className = "q good"; }
+      else { btn.classList.add("picked-no"); q.className = "q bad"; }
+    };
+  });
+});
+</script>
+</body>
+</html>
