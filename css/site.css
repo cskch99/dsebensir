@@ -812,6 +812,59 @@ a:hover { color: var(--blue-500); }
   color: #fff;
 }
 
+/* ---------- Notes preview ---------- */
+
+.note-preview {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+.note-preview figure {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 10px 0;
+  box-shadow: var(--shadow-sm);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.note-preview figure:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.note-preview img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  cursor: zoom-in;
+}
+.note-preview figcaption {
+  padding: 10px 6px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 700px) { .note-preview { grid-template-columns: 1fr; } }
+
+/* ---------- Lightbox ---------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(6, 13, 36, .9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4vh 4vw;
+  cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  box-shadow: var(--shadow-lg);
+}
+
 /* ---------- Reveal animation ---------- */
 
 html.js .reveal {
