@@ -287,6 +287,30 @@ a:hover { color: var(--blue-500); }
 .hero-formula.f1 { top: 12%; right: 6%; font-size: 30px; transform: rotate(6deg); }
 .hero-formula.f2 { bottom: 24%; right: 20%; font-size: 22px; transform: rotate(-4deg); }
 .hero-formula.f3 { top: 30%; left: 4%; font-size: 24px; transform: rotate(-8deg); }
+.hero-formula.f4 { top: 15%; left: 40%; font-size: 22px; transform: rotate(3deg); }
+.hero-formula.f5 { bottom: 12%; left: 34%; font-size: 22px; transform: rotate(-5deg); }
+.hero-formula.f6 { top: 56%; left: 3%; font-size: 22px; transform: rotate(4deg); }
+.hero-formula.f7 { top: 10%; right: 28%; font-size: 20px; transform: rotate(-3deg); }
+.hero-formula.f8 { bottom: 8%; right: 10%; font-size: 24px; transform: rotate(5deg); }
+.hero-formula.f9 { top: 42%; right: 3%; font-size: 21px; transform: rotate(-6deg); }
+.hero-formula.f10 { top: 74%; left: 44%; font-size: 20px; transform: rotate(3deg); }
+.hero-formula.f11 { bottom: 34%; left: 2%; font-size: 20px; transform: rotate(-4deg); }
+.hero-formula.f12 { top: 24%; right: 45%; font-size: 20px; transform: rotate(6deg); }
+.hero-formula.f13 { bottom: 18%; right: 36%; font-size: 20px; transform: rotate(-3deg); }
+
+/* stacked fractions inside hero formulas */
+.hero-formula .frac {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.1;
+  margin: 0 3px;
+}
+.hero-formula .frac > span:first-child {
+  border-bottom: 2px solid currentColor;
+  padding: 0 5px;
+}
 
 .hero-grid {
   display: grid;
