@@ -272,7 +272,7 @@ function draw(){
 
   drawRoadSection(sLo, sHi);
   drawDivider();
-  drawGraphs();
+  drawGraphs(sLo, sHi);
   updateReadouts(sLo, sHi);
 }
 
@@ -391,13 +391,14 @@ function drawDivider(){
   line(10, DIVIDER + 8, CW - 10, DIVIDER + 8);
 }
 
-/* ---------- bottom section: three graphs ---------- */
-function drawGraphs(){
-  const yS = valueRange([sOf(0), sOf(tmax)]);
+/* ---------- bottom section: the two graphs ---------- */
+/* the s–t graph reuses the road's range, which accounts for the parabola's
+   vertex — so dips below s = 0 (u < 0, a > 0) are never clipped */
+function drawGraphs(sLo, sHi){
   const yV = valueRange([vOf(0), vOf(tmax)]);
 
   drawGraph(PANEL_X[0], "Displacement–Time  (s vs t)", "t (s)", "s (m)",
-            0, tmax, yS[0], yS[1], sOf, "#7a4fd6");
+            0, tmax, sLo, sHi, sOf, "#7a4fd6");
   drawGraph(PANEL_X[1], "Velocity–Time  (v vs t)", "t (s)", "v (m/s)",
             0, tmax, yV[0], yV[1], vOf, "#1f9d55");
 }
@@ -406,6 +407,9 @@ function drawGraph(px, title, xlab, ylab, x0, x1, y0, y1, fn, col){
   const X = px + PAD_L, Y = PLOT_Y, W = PANEL_W - PAD_L - PAD_R, H = PLOT_H;
   const tx = tt => X + (tt - x0) / (x1 - x0) * W;
   const ty = vv => Y + H - (vv - y0) / (y1 - y0) * H;
+  // the y-range always contains 0, so the x-axis is drawn at value 0
+  // (math-style) rather than along the bottom of the plot
+  const axisY = ty(0);
 
   // panel card + title
   noStroke(); fill("#ffffff"); rect(px, PANEL_Y, PANEL_W, PANEL_H, 10);
@@ -420,7 +424,7 @@ function drawGraph(px, title, xlab, ylab, x0, x1, y0, y1, fn, col){
   for (let gx = Math.ceil(x0 / xs - 1e-9) * xs; gx <= x1 + 1e-9; gx += xs){
     const x = tx(gx);
     stroke("#e8eef5"); strokeWeight(1); line(x, Y, x, Y + H);
-    noStroke(); fill("#7c8ba0"); text(fmtTick(gx, xs), x, Y + H + 5);
+    noStroke(); fill("#7c8ba0"); text(fmtTick(gx, xs), x, axisY + 5);
   }
   textAlign(RIGHT, CENTER);
   for (let gy = Math.ceil(y0 / ys - 1e-9) * ys; gy <= y1 + 1e-9; gy += ys){
@@ -429,14 +433,9 @@ function drawGraph(px, title, xlab, ylab, x0, x1, y0, y1, fn, col){
     noStroke(); fill("#7c8ba0"); text(fmtTick(gy, ys), X - 6, y);
   }
 
-  // zero line
-  if (y0 < 0 && y1 > 0){
-    stroke("#aebccb"); strokeWeight(1.6); line(X, ty(0), X + W, ty(0));
-  }
-
-  // axes
+  // axes: y-axis at t = 0 (left edge), x-axis at the value-0 line
   stroke("#5c6c80"); strokeWeight(1.6);
-  line(X, Y, X, Y + H); line(X, Y + H, X + W, Y + H);
+  line(X, Y, X, Y + H); line(X, axisY, X + W, axisY);
 
   // axis labels
   fill("#5a6b7f"); textSize(11);
