@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <title>SUVAT — 1D Car Motion Simulator | Interactive Lesson | DSE Ben Sir</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive DSE Physics lesson on uniformly accelerated straight-line motion (SUVAT): set the initial velocity, acceleration and run time, then watch the car and the s–t and v–t graphs build up in real time.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/site.css?v=2">
+  <link rel="shortcut icon" href="img/dseben_logo_light.png">
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <style>
+    /* ---- simulator styles, scoped under .sim so the site chrome keeps its own palette ---- */
+    .sim{
+      --card:#ffffff; --ink:#22303f; --muted:#61748a;
+      --accent:#2f6fd6; --line:#dfe6ef; --green:#1f9d55; --red:#d64545;
+      display:flex; flex-direction:column; align-items:center; gap:14px;
+      padding:26px 16px 48px;
+    }
+    .sim .eq{margin:0; color:var(--muted); font-size:14px; text-align:center}
+    .sim .eq code{background:#e8eef7; border-radius:6px; padding:2px 7px; margin:0 3px; font-size:13px}
+
+    .sim .panel{
+      background:var(--card); border:1px solid var(--line); border-radius:12px;
+      box-shadow:0 2px 10px rgba(34,48,63,.06); padding:14px 18px;
+    }
+    .sim .controls{display:flex; flex-wrap:wrap; gap:16px 26px; align-items:flex-end; max-width:920px}
+    .sim .ctrl{display:flex; flex-direction:column; gap:6px; min-width:190px}
+    .sim .ctrl label{font-size:13px; color:var(--muted)}
+    .sim .ctrl label b{color:var(--ink); font-size:14px}
+    .sim .ctrl input[type=range]{width:200px; accent-color:var(--accent)}
+    .sim .buttons{display:flex; gap:10px; margin-left:auto}
+    .sim button{
+      border:none; border-radius:9px; padding:9px 18px; font-size:14px; font-weight:600;
+      cursor:pointer; transition:filter .15s, transform .05s; color:#fff;
+      font-family:var(--font-body);
+    }
+    .sim button:active{transform:translateY(1px)}
+    .sim #btnStart{background:var(--green)} .sim #btnStart:hover{filter:brightness(1.08)}
+    .sim #btnPause{background:var(--accent)} .sim #btnPause:hover{filter:brightness(1.08)}
+    .sim #btnReset{background:#8b9bb0}    .sim #btnReset:hover{filter:brightness(1.08)}
+
+    .sim .readouts{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:920px}
+    .sim .chip{
+      background:var(--card); border:1px solid var(--line); border-radius:10px;
+      padding:7px 14px; font-size:14px; font-variant-numeric:tabular-nums;
+      box-shadow:0 1px 4px rgba(34,48,63,.05); color:var(--ink);
+    }
+    .sim .chip b{min-width:74px; display:inline-block; text-align:right; font-weight:600}
+    .sim .chip.t b{color:#22303f} .sim .chip.s b{color:#7a4fd6} .sim .chip.u b{color:#0b8aa6}
+    .sim .chip.v b{color:var(--green)} .sim .chip.a b{color:var(--red)}
+    .sim #status{border-left:3px solid var(--accent); color:var(--muted)}
+
+    .sim #canvasWrap{line-height:0}
+    .sim canvas{border-radius:12px; box-shadow:0 3px 14px rgba(34,48,63,.10); max-width:100%; height:auto}
+  </style>
+  <link rel="canonical" href="https://www.dsebensir.com/suvat-car.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DSE Ben Sir">
+  <meta property="og:title" content="SUVAT — 1D Car Motion Simulator | Interactive Lesson | DSE Ben Sir">
+  <meta property="og:description" content="Interactive DSE Physics lesson on uniformly accelerated straight-line motion (SUVAT): set the initial velocity, acceleration and run time, then watch the car and the s–t and v–t graphs build up in real time.">
+  <meta property="og:url" content="https://www.dsebensir.com/suvat-car.html">
+  <meta property="og:image" content="https://www.dsebensir.com/img/lamplight.jpg">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="593">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SUVAT — 1D Car Motion Simulator | Interactive Lesson | DSE Ben Sir">
+  <meta name="twitter:description" content="Interactive DSE Physics lesson on uniformly accelerated straight-line motion (SUVAT): set the initial velocity, acceleration and run time, then watch the car and the s–t and v–t graphs build up in real time.">
+  <meta name="twitter:image" content="https://www.dsebensir.com/img/lamplight.jpg">
+</head>
+
+<body>
+
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+        <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+      </a>
+      <button class="nav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#about">About Ben Sir</a></li>
+          <li><a href="index.html#courses">Courses</a></li>
+          <li><a href="index.html#testimonials">Reviews</a></li>
+          <li class="nav-cta"><a href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="index.html#courses">Courses</a> &nbsp;/&nbsp; <a href="mechanic.html">Mechanics</a> &nbsp;/&nbsp; SUVAT car motion</p>
+      <div class="hero-grid">
+        <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5v-3.1l1.9-4a1.8 1.8 0 0 1 1.6-1.1h9a1.8 1.8 0 0 1 1.6 1.1l1.9 4v3.1"/><path d="M4 13.4h16"/><circle cx="7.8" cy="16.9" r="1.7"/><circle cx="16.2" cy="16.9" r="1.7"/></svg></div>
+        <div>
+          <h1>SUVAT — 1D Car Motion Simulator</h1>
+          <p class="lead">Uniformly accelerated straight-line motion, live: set the initial velocity, acceleration and run time, then watch the car travel while the displacement–time and velocity–time graphs are drawn in real time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sim">
+    <p class="eq"><code>s = u·t + ½·a·t²</code><code>v = u + a·t</code></p>
+
+    <div class="panel controls">
+      <div class="ctrl">
+        <label for="inU">Initial velocity&nbsp; u &nbsp;=&nbsp; <b id="valU">5.0</b> m/s</label>
+        <input type="range" id="inU" min="-20" max="20" step="0.5" value="5">
+      </div>
+      <div class="ctrl">
+        <label for="inA">Acceleration&nbsp; a &nbsp;=&nbsp; <b id="valA">2.0</b> m/s²</label>
+        <input type="range" id="inA" min="-10" max="10" step="0.5" value="2">
+      </div>
+      <div class="ctrl">
+        <label for="inT">Max simulation time&nbsp; t<sub>max</sub> &nbsp;=&nbsp; <b id="valT">10</b> s</label>
+        <input type="range" id="inT" min="2" max="20" step="1" value="10">
+      </div>
+      <div class="buttons">
+        <button id="btnStart">▶ Start</button>
+        <button id="btnPause">⏸ Pause / Resume</button>
+        <button id="btnReset">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <div class="chip t">t&nbsp;<b id="roT">0.00 s</b></div>
+      <div class="chip s">s&nbsp;<b id="roS">0.00 m</b></div>
+      <div class="chip u">u&nbsp;<b id="roU">5.00 m/s</b></div>
+      <div class="chip v">v&nbsp;<b id="roV">5.00 m/s</b></div>
+      <div class="chip a">a&nbsp;<b id="roA">2.00 m/s²</b></div>
+      <div class="chip" id="status">paused</div>
+    </div>
+
+    <main id="canvasWrap"></main>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+            <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+          </a>
+          <p>One-on-one online Physics tutoring for DSE and HKAL students. Personalised notes, daily homework help and proven exam technique.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#about">About Ben Sir</a></li>
+            <li><a href="index.html#courses">Courses</a></li>
+            <li><a href="index.html#testimonials">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="https://wa.me/85291634049" target="_blank" rel="noopener">WhatsApp: +852 9163 4049</a></li>
+            <li><a href="index.html#contact">Ask a free question</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> DSE Ben Sir. All rights reserved.</span>
+        <span>Physics tutoring for DSE &amp; HKAL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script>
+"use strict";
+
+/* ---------- constants ---------- */
+const CW = 900, CH = 650;          // canvas size
+const ROAD_H = 250;                // top section height
+const RY = 178;                    // road surface y
+const ROAD_L = 55, ROAD_R = 845;   // road extent
+const DIVIDER = ROAD_H;            // section divider y
+const PANEL_Y = 266, PANEL_H = 332;
+const PLOT_Y = 296, PLOT_H = 252;
+const PANEL_X = [30, 465], PANEL_W = 405;
+const PAD_L = 56, PAD_R = 18;      // graph padding inside panel
+
+/* ---------- state ---------- */
+let running = false;
+let t = 0;                         // elapsed simulation time (s)
+let u = 5, a = 2, tmax = 10;
+
+const $ = id => document.getElementById(id);
+const sOf = tt => u * tt + 0.5 * a * tt * tt;   // exact displacement
+const vOf = tt => u + a * tt;                   // exact instantaneous velocity
+
+/* ---------- helpers ---------- */
+function niceStep(raw){
+  if (raw <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw - 1e-12) return m * p;
+  return 10 * p;
+}
+function tickDec(step){
+  if (Math.abs(step - Math.round(step)) < 1e-9) return 0;
+  return Math.min(3, Math.ceil(-Math.log10(step)));
+}
+function fmtTick(v, step){
+  if (Math.abs(v) < 1e-12) v = 0;
+  const d = tickDec(step);
+  return v.toFixed(d);
+}
+
+/* displacement min/max over [0, tmax] — parabola, so extremes are at the
+   endpoints or at the vertex t = -u/a when it lies inside the interval. */
+function displacementRange(){
+  const cands = [0, tmax];
+  if (a !== 0){ const tv = -u / a; if (tv > 0 && tv < tmax) cands.push(tv); }
+  let lo = Infinity, hi = -Infinity;
+  for (const tt of cands){ const s = sOf(tt); lo = Math.min(lo, s); hi = Math.max(hi, s); }
+  if (hi - lo < 1e-9){ lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.10;
+  return [lo - pad, hi + pad];
+}
+
+/* y-range for a graph, always containing 0 so the zero line shows */
+function valueRange(vals){
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  if (hi - lo < 1e-9){ lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.12;
+  return [lo - pad, hi + pad];
+}
+
+/* ---------- p5 setup ---------- */
+function setup(){
+  const c = createCanvas(CW, CH);
+  c.parent("canvasWrap");
+  textFont("system-ui, sans-serif");
+  $("btnStart").onclick = () => { if (t >= tmax - 1e-9) t = 0; running = true; };
+  $("btnPause").onclick = () => { running = !running; };
+  $("btnReset").onclick = () => { t = 0; running = false; };
+  for (const [inp, out, dp] of [["inU","valU",1],["inA","valA",1],["inT","valT",0]]){
+    $(inp).addEventListener("input", () => { $(out).textContent = (+$(inp).value).toFixed(dp); });
+  }
+}
+
+/* ---------- main loop ---------- */
+function draw(){
+  u = +$("inU").value; a = +$("inA").value; tmax = +$("inT").value;
+  if (t > tmax) t = tmax;
+
+  if (running){
+    t += deltaTime / 1000;                 // real-time advance
+    if (t >= tmax){ t = tmax; running = false; }
+  }
+
+  background("#f4f7fb");
+  const [sLo, sHi] = displacementRange();
+
+  drawRoadSection(sLo, sHi);
+  drawDivider();
+  drawGraphs();
+  updateReadouts(sLo, sHi);
+}
+
+/* ---------- top section: road & car ---------- */
+function roadMapper(sLo, sHi){
+  const span = sHi - sLo;
+  return s => ROAD_L + (s - sLo) / span * (ROAD_R - ROAD_L);
+}
+
+function drawRoadSection(sLo, sHi){
+  const mx = roadMapper(sLo, sHi);
+  const s  = sOf(t), v = vOf(t);
+  const carX = mx(s);
+
+  // asphalt
+  noStroke(); fill("#57647a");
+  rect(0, RY, CW, 16, 3);
+  // dashed center line
+  stroke("#e9eef5"); strokeWeight(2);
+  for (let x = 8; x < CW; x += 26) line(x, RY + 8, x + 14, RY + 8);
+
+  // distance markers (auto-scaled nice step)
+  const lo = sLo, hi = sHi;
+  const step = niceStep((hi - lo) / 8);
+  textAlign(CENTER, TOP); textSize(12); noStroke(); fill("#5a6b7f");
+  stroke("#93a3b8"); strokeWeight(1.5);
+  for (let m = Math.ceil(lo / step - 1e-9) * step; m <= hi + 1e-9; m += step){
+    const x = mx(m);
+    line(x, RY + 16, x, RY + 23);
+    noStroke(); fill("#5a6b7f");
+    text(fmtTick(m, step), x, RY + 26);
+    stroke("#93a3b8");
+  }
+  noStroke(); fill("#8b9bb0"); textSize(11); textAlign(RIGHT, TOP);
+  text("distance (m)", ROAD_R, RY + 44);
+
+  // title + legend
+  textAlign(LEFT, TOP); textSize(15); textStyle(BOLD); fill("#22303f");
+  text("Road view", 18, 14);
+  textStyle(NORMAL); textSize(12); fill("#61748a");
+  text("car position from s = u·t + ½·a·t²  ·  arrows above car are instantaneous v and a", 18, 36);
+
+  // car (mirrored when moving left)
+  drawCar(carX, v);
+
+  // vectors above the car
+  vecArrow(carX, RY - 62, v, 7, 150, "#1f9d55", "m/s", "v");
+  vecArrow(carX, RY - 98, a, 9, 110, "#d64545", "m/s²", "a");
+}
+
+function drawCar(x, v){
+  push();
+  translate(x, RY);
+  if (v < -1e-9) scale(-1, 1);            // face direction of motion
+  noStroke();
+  fill("#22303f"); circle(-17, -7, 12); circle(17, -7, 12);        // wheels
+  fill("#9fb2c8"); circle(-17, -7, 5);  circle(17, -7, 5);         // hubs
+  fill("#2f6fd6"); rect(-31, -23, 62, 15, 6);                      // body
+  rect(-17, -36, 32, 15, [8, 8, 2, 2]);                            // cabin
+  fill("#cfe4ff"); rect(-13, -33, 11, 10, 2); rect(1, -33, 11, 10, 2); // windows
+  fill("#ffd76e"); circle(29, -18, 4);                             // headlight
+  pop();
+}
+
+function vecArrow(x, y, val, scale, maxLen, col, unit, name){
+  push();
+  stroke(col); fill(col); strokeWeight(3);
+  const mag = Math.abs(val);
+  const label = name + " = " + (Math.abs(val) < 1e-9 ? "0" : val.toFixed(1)) + " " + unit;
+  if (mag < 1e-9){
+    noStroke(); circle(x, y, 7);
+    textStyle(BOLD); textSize(12); textAlign(CENTER, BOTTOM); text(label, x, y - 7);
+    pop(); return;
+  }
+  const L = constrain(mag * scale, 12, maxLen);
+  const d = Math.sign(val), tip = x + d * L;
+  line(x, y, tip - d * 9, y);
+  noStroke(); triangle(tip, y, tip - d * 10, y - 5.5, tip - d * 10, y + 5.5);
+  textStyle(BOLD); textSize(12); textAlign(CENTER, BOTTOM);
+  const lx = constrain(tip + d * 4, 55, CW - 55);
+  text(label, lx, y - 6);
+  pop();
+}
+
+/* ---------- section divider ---------- */
+function drawDivider(){
+  stroke("#d5dee9"); strokeWeight(1.5);
+  line(10, DIVIDER + 8, CW - 10, DIVIDER + 8);
+}
+
+/* ---------- bottom section: three graphs ---------- */
+function drawGraphs(){
+  const yS = valueRange([sOf(0), sOf(tmax)]);
+  const yV = valueRange([vOf(0), vOf(tmax)]);
+
+  drawGraph(PANEL_X[0], "Displacement–Time  (s vs t)", "t (s)", "s (m)",
+            0, tmax, yS[0], yS[1], sOf, "#7a4fd6");
+  drawGraph(PANEL_X[1], "Velocity–Time  (v vs t)", "t (s)", "v (m/s)",
+            0, tmax, yV[0], yV[1], vOf, "#1f9d55");
+}
+
+function drawGraph(px, title, xlab, ylab, x0, x1, y0, y1, fn, col){
+  const X = px + PAD_L, Y = PLOT_Y, W = PANEL_W - PAD_L - PAD_R, H = PLOT_H;
+  const tx = tt => X + (tt - x0) / (x1 - x0) * W;
+  const ty = vv => Y + H - (vv - y0) / (y1 - y0) * H;
+
+  // panel card + title
+  noStroke(); fill("#ffffff"); rect(px, PANEL_Y, PANEL_W, PANEL_H, 10);
+  stroke("#e2e9f2"); strokeWeight(1); noFill(); rect(px + .5, PANEL_Y + .5, PANEL_W - 1, PANEL_H - 1, 10);
+  textAlign(CENTER, TOP); textStyle(BOLD); textSize(13); fill("#22303f");
+  text(title, px + PANEL_W / 2, PANEL_Y + 8);
+  textStyle(NORMAL);
+
+  // grid + ticks
+  const xs = niceStep((x1 - x0) / 4), ys = niceStep((y1 - y0) / 5);
+  textAlign(CENTER, TOP); textSize(10.5);
+  for (let gx = Math.ceil(x0 / xs - 1e-9) * xs; gx <= x1 + 1e-9; gx += xs){
+    const x = tx(gx);
+    stroke("#e8eef5"); strokeWeight(1); line(x, Y, x, Y + H);
+    noStroke(); fill("#7c8ba0"); text(fmtTick(gx, xs), x, Y + H + 5);
+  }
+  textAlign(RIGHT, CENTER);
+  for (let gy = Math.ceil(y0 / ys - 1e-9) * ys; gy <= y1 + 1e-9; gy += ys){
+    const y = ty(gy);
+    stroke("#e8eef5"); strokeWeight(1); line(X, y, X + W, y);
+    noStroke(); fill("#7c8ba0"); text(fmtTick(gy, ys), X - 6, y);
+  }
+
+  // zero line
+  if (y0 < 0 && y1 > 0){
+    stroke("#aebccb"); strokeWeight(1.6); line(X, ty(0), X + W, ty(0));
+  }
+
+  // axes
+  stroke("#5c6c80"); strokeWeight(1.6);
+  line(X, Y, X, Y + H); line(X, Y + H, X + W, Y + H);
+
+  // axis labels
+  fill("#5a6b7f"); textSize(11);
+  textAlign(CENTER, TOP); text(xlab, X + W / 2, Y + H + 20);
+  push(); translate(px + 14, Y + H / 2); rotate(-HALF_PI);
+  textAlign(CENTER, CENTER); text(ylab, 0, 0); pop();
+
+  // curve from t = 0 up to current t (exact kinematics, dense sampling)
+  stroke(col); strokeWeight(2.5); noFill();
+  if (t > 1e-6){
+    const N = Math.max(2, Math.ceil(W * (t / (x1 - x0))));
+    beginShape();
+    for (let i = 0; i <= N; i++){
+      const tt = t * i / N;
+      vertex(tx(tt), ty(constrain(fn(tt), y0, y1)));
+    }
+    endShape();
+  }
+
+  // current-point dot
+  const cx = tx(t), cy = ty(constrain(fn(t), y0, y1));
+  fill(col); stroke("#ffffff"); strokeWeight(2); circle(cx, cy, 10);
+}
+
+/* ---------- readouts ---------- */
+function updateReadouts(sLo, sHi){
+  const s = sOf(t), v = vOf(t);
+  $("roT").textContent = t.toFixed(2) + " s";
+  $("roS").textContent = s.toFixed(2) + " m";
+  $("roU").textContent = u.toFixed(2) + " m/s";
+  $("roV").textContent = v.toFixed(2) + " m/s";
+  $("roA").textContent = a.toFixed(2) + " m/s²";
+  $("status").textContent = running ? "running" : (t >= tmax - 1e-9 ? "finished" : "paused");
+}
+  </script>
+</body>
+</html>
