@@ -179,17 +179,19 @@
 "use strict";
 
 /* ---------- constants ---------- */
-const CW = 1024, CH = 790;         // canvas size
+const CW = 1024, CH = 854;         // canvas size
 const G = 9.81, ACC = -9.81;       // gravity; a is always downward
 const TMAX = 12;                   // fixed run time (s)
-const TOP_Y = 62, BOT_Y = 402;     // vertical extent of the ball's track (doubled, so the throw has room)
-const TRACK_X = 340;               // x of the ball's vertical track
-const RULER_LX = 262, RULER_TX0 = 268, RULER_TX1 = 276;  // height ruler
-const DIVIDER = 420;               // section divider y
-const PANEL_Y = 436, PANEL_H = 336;
-const PLOT_Y = 466, PLOT_H = 252;
-const PANEL_X = [18, 350, 682], PANEL_W = 324;
-const PAD_L = 44, PAD_R = 12;      // graph padding inside panel
+/* two columns: live display on the left, the three graphs stacked on the right */
+const TOP_Y = 68, BOT_Y = 810;     // vertical extent of the ball's track (now full height)
+const TRACK_X = 210;               // x of the ball's vertical track
+const RULER_LX = 52, RULER_TX0 = 58, RULER_TX1 = 66, RULER_UNIT_X = 16;  // height ruler
+const COL_DIV = 364;               // vertical divider between the columns
+const GROUND_R = 356;              // right end of the ground strip
+const PANEL_X0 = 372, PANEL_W = 634;
+const PANEL_Y0 = 14, PANEL_H = 266, PANEL_GAP = 14;
+const PLOT_DY = 28, PLOT_H = 200;  // plot box inside each panel
+const PAD_L = 56, PAD_R = 12;      // graph padding inside panel
 
 /* ---------- state ---------- */
 let running = false;
@@ -267,8 +269,8 @@ function draw(){
   background("#f4f7fb");
   const [sLo, sHi] = displacementRange();
 
+  drawColumnDivider();
   drawSkySection(sLo, sHi);
-  drawDivider();
   drawGraphs(sLo, sHi);
   updateReadouts();
 }
@@ -288,7 +290,8 @@ function drawSkySection(sLo, sHi){
   textAlign(LEFT, TOP); textSize(15); textStyle(BOLD); fill("#22303f");
   text("Sky view", 18, 14);
   textStyle(NORMAL); textSize(12); fill("#61748a");
-  text("ball thrown upward from s = 0  ·  a = −9.81 m/s² always  ·  arrows beside the ball are instantaneous v and a", 18, 36);
+  text("ball thrown upward from s = 0  ·  upward positive", 18, 34);
+  text("a = −9.81 m/s² always  ·  run time fixed at 12 s", 18, 50);
 
   // height ruler (auto-scaled nice step)
   const step = niceStep((sHi - sLo) / 7);
@@ -302,21 +305,21 @@ function drawSkySection(sLo, sHi){
     stroke("#93a3b8");
   }
   fill("#8b9bb0"); textSize(11); textAlign(CENTER, CENTER);
-  push(); translate(240, (TOP_Y + BOT_Y) / 2); rotate(-HALF_PI);
+  push(); translate(RULER_UNIT_X, (TOP_Y + BOT_Y) / 2); rotate(-HALF_PI);
   text("height (m)", 0, 0); pop();
 
   // ground strip at s = 0, with a gap so the ball can pass through
   const gy = my(0);
   noStroke(); fill("#8b9bb0");
   rect(0, gy, TRACK_X - 30, 9, [0, 3, 3, 0]);
-  rect(TRACK_X + 30, gy, CW - (TRACK_X + 30), 9, [3, 0, 0, 3]);
+  rect(TRACK_X + 30, gy, GROUND_R - (TRACK_X + 30), 9, [3, 0, 0, 3]);
   stroke("#93a3b8"); strokeWeight(1.4);
-  for (let x = 6; x < CW - 4; x += 17){
+  for (let x = 6; x < GROUND_R - 4; x += 17){
     if (x > TRACK_X - 34 && x < TRACK_X + 26) continue;   // keep the gap clear
     line(x + 7, gy + 9, x, gy + 17);
   }
   noStroke(); fill("#8b9bb0"); textSize(11); textAlign(RIGHT, BOTTOM);
-  text("launch height  s = 0", CW - 14, gy - 4);
+  text("launch height  s = 0", GROUND_R - 4, gy - 4);
 
   // motion streaks + ball
   drawStreaks(ballY, v);
@@ -326,8 +329,8 @@ function drawSkySection(sLo, sHi){
   // the v arrow is scaled to the run's peak |v|, so it grows smoothly across
   // the whole run instead of freezing at a fixed pixel cap; tips stay on-canvas.
   const vPeak = Math.max(Math.abs(u), Math.abs(u + ACC * TMAX));
-  vecArrowV(TRACK_X - 52, ballY, v, vPeak > 1e-9 ? Math.abs(v) / vPeak * 130 : 0, "#1f9d55", "m/s", "v", -1);
-  vecArrowV(TRACK_X + 52, ballY, ACC, Math.abs(ACC) * 9, "#d64545", "m/s²", "a", 1);
+  vecArrowV(TRACK_X - 48, ballY, v, vPeak > 1e-9 ? Math.abs(v) / vPeak * 130 : 0, "#1f9d55", "m/s", "v", -1);
+  vecArrowV(TRACK_X + 48, ballY, ACC, Math.abs(ACC) * 9, "#d64545", "m/s²", "a", 1);
 }
 
 function drawStreaks(y, v){
@@ -375,29 +378,29 @@ function vecArrowV(x, y, val, len, col, unit, name, side){
   pop();
 }
 
-/* ---------- section divider ---------- */
-function drawDivider(){
+/* ---------- column divider ---------- */
+function drawColumnDivider(){
   stroke("#d5dee9"); strokeWeight(1.5);
-  line(10, DIVIDER + 8, CW - 10, DIVIDER + 8);
+  line(COL_DIV, 14, COL_DIV, CH - 14);
 }
 
-/* ---------- bottom section: the three graphs ---------- */
+/* ---------- right column: the three graphs, stacked ---------- */
 /* the s–t graph reuses the sky view's range, which accounts for the parabola's
    vertex — so the full rise and fall (and s below the launch height) never clip */
 function drawGraphs(sLo, sHi){
   const yV = valueRange([vOf(0), vOf(TMAX)]);
   const yA = valueRange([ACC, ACC]);
-
-  drawGraph(PANEL_X[0], "Displacement–Time  (s vs t)", "t (s)", "s (m)",
-            sLo, sHi, sOf, "#7a4fd6");
-  drawGraph(PANEL_X[1], "Velocity–Time  (v vs t)", "t (s)", "v (m/s)",
-            yV[0], yV[1], vOf, "#1f9d55");
-  drawGraph(PANEL_X[2], "Acceleration–Time  (a vs t)", "t (s)", "a (m/s²)",
-            yA[0], yA[1], aOf, "#d64545");
+  const defs = [
+    ["Displacement–Time  (s vs t)", "s (m)",  sLo, sHi, sOf, "#7a4fd6"],
+    ["Velocity–Time  (v vs t)",     "v (m/s)", yV[0], yV[1], vOf, "#1f9d55"],
+    ["Acceleration–Time  (a vs t)", "a (m/s²)", yA[0], yA[1], aOf, "#d64545"],
+  ];
+  defs.forEach((d, i) => drawGraph(PANEL_X0, PANEL_Y0 + i * (PANEL_H + PANEL_GAP),
+                                   d[0], "t (s)", d[1], d[2], d[3], d[4], d[5]));
 }
 
-function drawGraph(px, title, xlab, ylab, y0, y1, fn, col){
-  const X = px + PAD_L, Y = PLOT_Y, W = PANEL_W - PAD_L - PAD_R, H = PLOT_H;
+function drawGraph(px, py, title, xlab, ylab, y0, y1, fn, col){
+  const X = px + PAD_L, Y = py + PLOT_DY, W = PANEL_W - PAD_L - PAD_R, H = PLOT_H;
   const tx = tt => X + tt / TMAX * W;
   const ty = vv => Y + H - (vv - y0) / (y1 - y0) * H;
   // the y-range always contains 0, so the x-axis is drawn at value 0
@@ -405,10 +408,10 @@ function drawGraph(px, title, xlab, ylab, y0, y1, fn, col){
   const axisY = ty(0);
 
   // panel card + title
-  noStroke(); fill("#ffffff"); rect(px, PANEL_Y, PANEL_W, PANEL_H, 10);
-  stroke("#e2e9f2"); strokeWeight(1); noFill(); rect(px + .5, PANEL_Y + .5, PANEL_W - 1, PANEL_H - 1, 10);
+  noStroke(); fill("#ffffff"); rect(px, py, PANEL_W, PANEL_H, 10);
+  stroke("#e2e9f2"); strokeWeight(1); noFill(); rect(px + .5, py + .5, PANEL_W - 1, PANEL_H - 1, 10);
   textAlign(CENTER, TOP); textStyle(BOLD); textSize(13); fill("#22303f");
-  text(title, px + PANEL_W / 2, PANEL_Y + 8);
+  text(title, px + PANEL_W / 2, py + 8);
   textStyle(NORMAL);
 
   // grid + ticks
@@ -432,8 +435,8 @@ function drawGraph(px, title, xlab, ylab, y0, y1, fn, col){
 
   // axis labels
   fill("#5a6b7f"); textSize(11);
-  textAlign(CENTER, TOP); text(xlab, X + W / 2, Y + H + 18);
-  push(); translate(px + 13, Y + H / 2); rotate(-HALF_PI);
+  textAlign(CENTER, TOP); text(xlab, X + W / 2, Y + H + 14);
+  push(); translate(px + 14, Y + H / 2); rotate(-HALF_PI);
   textAlign(CENTER, CENTER); text(ylab, 0, 0); pop();
 
   // curve from t = 0 up to current t (exact kinematics, dense sampling)
