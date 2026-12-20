@@ -397,8 +397,11 @@
   const rail = new THREE.Mesh(new THREE.BoxGeometry(58, 0.16, 0.55), metalMat);
   rail.position.set(27, -1.35, 0);
   scene.add(rail);
-  const grid = new THREE.GridHelper(66, 66, 0x2c3a5c, 0x1a2338);
-  grid.position.set(27, -1.46, 0);
+  // Floor grid: each square = 5 world units (70 / 14 divisions, lines on multiples
+  // of 5), so the 54-unit bench reads as ~11 coarse blocks instead of 54 fine
+  // 1-unit cells. Purely visual: u, v, D, f and the magnification are unchanged.
+  const grid = new THREE.GridHelper(70, 14, 0x2c3a5c, 0x1a2338);
+  grid.position.set(25, -1.46, 0);
   scene.add(grid);
 
   /* ---------------- light-box housing + illuminated object 'P' at x = 0 ---------------- */
