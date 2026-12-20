@@ -292,6 +292,12 @@
   })();
   const INK_HALF_REF = (GLYPH_INK.asc + GLYPH_INK.desc) / 2; // ink half-height at REF size
   const INK_CY_REF   = (GLYPH_INK.desc - GLYPH_INK.asc) / 2; // ink centre vs anchor (canvas y down)
+  const INK_W_REF = (() => {
+    const g = document.createElement('canvas').getContext('2d');
+    g.font = `700 ${GLYPH_FONT_REF}px Georgia, "Times New Roman", serif`;
+    return g.measureText('P').width;   // advance width at REF size
+  })();
+  const RING_PAD_REF = 16;             // elliptical-ring clearance beyond the ink box (REF size)
   // Ray origin height = the object glyph's ink half-height in world units.
   // Object and image canvases are identical (GLYPH_CANVAS_PX px on a
   // IMG_WORLD plane) and use the same font size, so the projected ink is
@@ -354,6 +360,26 @@
     g.restore();
   }
 
+  // Elliptical ring around the 'P', as drawn on the lit face in Figure 5.1.
+  // Uses the same ink-centring translate as drawGlyph so ring and glyph coincide.
+  function drawRing(g, sizePx, blurPx, alpha) {
+    const s = sizePx / GLYPH_FONT_REF;
+    g.save();
+    g.translate(0, -INK_CY_REF * s);
+    g.strokeStyle = '#ffd75e';
+    g.lineWidth = Math.max(2, 8 * s);
+    if (FILTER_OK) {
+      g.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+      g.globalAlpha = alpha;
+    }
+    g.beginPath();
+    g.ellipse(0, 0, (INK_W_REF / 2 + RING_PAD_REF) * s, (INK_HALF_REF + RING_PAD_REF) * s, 0, 0, Math.PI * 2);
+    g.stroke();
+    if (FILTER_OK) g.filter = 'none';
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
   function makeCanvas(w, h) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
@@ -410,19 +436,15 @@
   housing.position.set(-0.58, 0, 0);
   scene.add(housing);
 
-  const lampGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.06, 1.15),
-    new THREE.MeshBasicMaterial({ color: 0xffe9a8 })
-  );
-  lampGlow.rotation.y = Math.PI / 2;      // normal +X (toward the lens)
-  lampGlow.position.set(-0.045, 0, 0);
-  scene.add(lampGlow);
-
   // Object texture: bright 'P' on transparent background.
   const objCanvas = makeCanvas(256, 256);
   {
     const g = objCanvas.getContext('2d');
-    g.save(); g.translate(128, 128); drawGlyph(g, GLYPH_FONT_PX, 0, 1); g.restore();
+    // Figure 5.1: the lit face shows the 'P' inside an elliptical ring.
+    g.save(); g.translate(128, 128);
+    drawRing(g, GLYPH_FONT_PX, 0, 1);
+    drawGlyph(g, GLYPH_FONT_PX, 0, 1);
+    g.restore();
   }
   const objTex = new THREE.CanvasTexture(objCanvas);
   objTex.colorSpace = THREE.SRGBColorSpace;
@@ -550,6 +572,7 @@
     g.save();
     g.translate(S / 2, S / 2);
     g.scale(1, -1);                       // explicit vertical flip -> "b"-like
+    drawRing(g, glyphPx, blurPx, 0.30);
     drawGlyph(g, glyphPx, blurPx, 0.30);
     g.restore();
     screenTex.needsUpdate = true;
@@ -578,6 +601,7 @@
     g.save();
     g.translate(S / 2, S / 2);
     g.scale(-1, 1);                       // horizontal mirror in texture space
+    drawRing(g, glyphPx, blurPx, 0.95);
     drawGlyph(g, glyphPx, blurPx, 0.95);
     g.restore();
     imgTex.needsUpdate = true;
