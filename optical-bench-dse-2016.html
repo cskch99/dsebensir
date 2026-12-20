@@ -171,7 +171,7 @@
 
         <aside class="bench-panel">
           <h2 class="panel-title">Optical Bench — Figure 5.1</h2>
-          <p class="panel-sub">Convex lens forming a real image on an opaque screen &nbsp;·&nbsp; f = 1.5 (scene units) &nbsp;·&nbsp; optical axis along +X</p>
+          <p class="panel-sub">Convex lens forming a real image on an opaque screen &nbsp;·&nbsp; u = 18, v = 36, D = 54, f = 12 (scene units) &nbsp;·&nbsp; optical axis along +X</p>
 
           <div class="panel-grid">
 
@@ -260,10 +260,11 @@
      STRICT PHYSICS & COORDINATE CONTRACT
      Optical axis along X:  object 'P' at x=0, lens at x=u,
      opaque screen at x=D, so v = D - u.
-     f = 1.5,  1/f = 1/u + 1/v,  D = u^2/(u-f),  D_min = 4f = 6,
+     f = 12,  1/f = 1/u + 1/v,  D = u^2/(u-f),  D_min = 4f = 48,
      m = -v/u,  u1,2 = (D -+ sqrt(D^2 - 4fD)) / 2  (D >= 4f).
+     Lesson setup: u = 18, v = 36, D = 54  (1/18 + 1/36 = 1/12).
      ============================================================ */
-  const F       = 1.5;
+  const F       = 12;
   const SCREEN_WORLD_H = 2.6;       // screen face height (world units)
   const IMG_WORLD       = 0.9;      // image-mesh plane side (matches object plane)
   const IMG_OFFSET      = 0.04;     // image mesh floats this far in front of the screen
@@ -292,12 +293,6 @@
   })();
   const INK_HALF_REF = (GLYPH_INK.asc + GLYPH_INK.desc) / 2; // ink half-height at REF size
   const INK_CY_REF   = (GLYPH_INK.desc - GLYPH_INK.asc) / 2; // ink centre vs anchor (canvas y down)
-  const INK_W_REF = (() => {
-    const g = document.createElement('canvas').getContext('2d');
-    g.font = `700 ${GLYPH_FONT_REF}px Georgia, "Times New Roman", serif`;
-    return g.measureText('P').width;   // advance width at REF size
-  })();
-  const RING_PAD_REF = 16;             // elliptical-ring clearance beyond the ink box (REF size)
   // Ray origin height = the object glyph's ink half-height in world units.
   // Object and image canvases are identical (GLYPH_CANVAS_PX px on a
   // IMG_WORLD plane) and use the same font size, so the projected ink is
@@ -305,9 +300,7 @@
   // m x RAY_H, land precisely on the top / bottom of the projected glyph.
   const RAY_H = INK_HALF_REF * (GLYPH_FONT_PX / GLYPH_FONT_REF) * (IMG_WORLD / GLYPH_CANVAS_PX);
 
-  const state = { D: 10.0, u: 0 };
-  // start at u1 for D = 10 so the scene opens sharply focused
-  state.u = (state.D - Math.sqrt(state.D * state.D - 4 * F * state.D)) / 2;
+  const state = { D: 54.0, u: 18 };   // u = 18, v = 36: 1/18 + 1/36 = 1/12 -> sharp focus
 
   function derived() {
     const { D, u } = state;
@@ -360,26 +353,6 @@
     g.restore();
   }
 
-  // Elliptical ring around the 'P', as drawn on the lit face in Figure 5.1.
-  // Uses the same ink-centring translate as drawGlyph so ring and glyph coincide.
-  function drawRing(g, sizePx, blurPx, alpha) {
-    const s = sizePx / GLYPH_FONT_REF;
-    g.save();
-    g.translate(0, -INK_CY_REF * s);
-    g.strokeStyle = '#ffd75e';
-    g.lineWidth = Math.max(2, 8 * s);
-    if (FILTER_OK) {
-      g.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
-      g.globalAlpha = alpha;
-    }
-    g.beginPath();
-    g.ellipse(0, 0, (INK_W_REF / 2 + RING_PAD_REF) * s, (INK_HALF_REF + RING_PAD_REF) * s, 0, 0, Math.PI * 2);
-    g.stroke();
-    if (FILTER_OK) g.filter = 'none';
-    g.globalAlpha = 1;
-    g.restore();
-  }
-
   function makeCanvas(w, h) {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
@@ -395,19 +368,19 @@
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a1633);   // site navy-900
-  scene.fog = new THREE.Fog(0x0a1633, 34, 80);
+  scene.fog = new THREE.Fog(0x0a1633, 60, 150);
 
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 250);
   // Default: three-quarter view from the LENS side, so the screen face (where the
   // real image lands) is clearly visible on load instead of edge-on.
-  camera.position.set(0.8, 3.6, 11.5);
+  camera.position.set(12, 7, 36);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(8.0, 0, 0);
+  controls.target.set(27.0, 0, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 3;
-  controls.maxDistance = 70;
+  controls.maxDistance = 130;
   controls.maxPolarAngle = Math.PI * 0.55;
 
   /* ---------------- lighting (clean, no shadows needed) ---------------- */
@@ -421,11 +394,11 @@
 
   /* ---------------- optical rail + floor grid ---------------- */
   const metalMat = new THREE.MeshStandardMaterial({ color: 0x39415a, roughness: 0.5, metalness: 0.65 });
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(22.5, 0.16, 0.55), metalMat);
-  rail.position.set(9, -1.35, 0);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(58, 0.16, 0.55), metalMat);
+  rail.position.set(27, -1.35, 0);
   scene.add(rail);
-  const grid = new THREE.GridHelper(46, 46, 0x2c3a5c, 0x1a2338);
-  grid.position.set(9, -1.46, 0);
+  const grid = new THREE.GridHelper(66, 66, 0x2c3a5c, 0x1a2338);
+  grid.position.set(27, -1.46, 0);
   scene.add(grid);
 
   /* ---------------- light-box housing + illuminated object 'P' at x = 0 ---------------- */
@@ -436,13 +409,11 @@
   housing.position.set(-0.58, 0, 0);
   scene.add(housing);
 
-  // Object texture: bright 'P' on transparent background.
+  // Object texture: bright 'P' on transparent background (no ring).
   const objCanvas = makeCanvas(256, 256);
   {
     const g = objCanvas.getContext('2d');
-    // Figure 5.1: the lit face shows the 'P' inside an elliptical ring.
     g.save(); g.translate(128, 128);
-    drawRing(g, GLYPH_FONT_PX, 0, 1);
     drawGlyph(g, GLYPH_FONT_PX, 0, 1);
     g.restore();
   }
@@ -572,7 +543,6 @@
     g.save();
     g.translate(S / 2, S / 2);
     g.scale(1, -1);                       // explicit vertical flip -> "b"-like
-    drawRing(g, glyphPx, blurPx, 0.30);
     drawGlyph(g, glyphPx, blurPx, 0.30);
     g.restore();
     screenTex.needsUpdate = true;
@@ -601,7 +571,6 @@
     g.save();
     g.translate(S / 2, S / 2);
     g.scale(-1, 1);                       // horizontal mirror in texture space
-    drawRing(g, glyphPx, blurPx, 0.95);
     drawGlyph(g, glyphPx, blurPx, 0.95);
     g.restore();
     imgTex.needsUpdate = true;
@@ -781,9 +750,10 @@
     screenGroup.position.x = D;           // screen at x = D
 
     // No visual clamp: the mesh scale is the true |m|, so the gold rays always
-    // converge exactly on the top / bottom of the projected glyph. (For D beyond
-    // ~12.25 near u1 the real image is larger than the screen; it then extends
-    // past the screen edge, as a real oversized image would.)
+    // converge exactly on the top / bottom of the projected glyph. (With this
+    // lesson's u = 18, v = 36 the image is |m| = 2 and fits comfortably on the
+    // screen; an oversized image would simply extend past the screen edge, as a
+    // real oversized image would.)
     const mAbs = Math.abs(d.m);
     imageMesh.scale.set(mAbs, mAbs, 1);
 
@@ -807,7 +777,7 @@
     controls.target.set(tx, ty, tz);
     controls.update();
   }
-  $('viewSide').addEventListener('click', () => setView(9, 5.5, 15.5, 7.5, 0, 0));
+  $('viewSide').addEventListener('click', () => setView(27, 9, 44, 27, 0, 0));
   $('viewObserver').addEventListener('click', () => {
     // stand between lens and screen, facing the screen face (the observing position)
     const cx = Math.max(state.u + 0.6, state.D - 3.0);
