@@ -265,8 +265,16 @@
      Lesson setup: u = 18, v = 36, D = 54  (1/18 + 1/36 = 1/12).
      ============================================================ */
   const F       = 12;
-  const SCREEN_WORLD_H = 2.6;       // screen face height (world units)
-  const IMG_WORLD       = 0.9;      // image-mesh plane side (matches object plane)
+  // The bench is 54 units long, so at natural size the optics are a thin ribbon
+  // in the whole-bench view. KY is a CROSS-AXIS scale: screen, lens, glyph
+  // planes, housing and rail all grow by KY, while X positions (u, v, D, focal
+  // ticks) — the physics — stay unscaled. At KY = 5 the setup fills ~50% of
+  // the stage height in the default view (>= 40% target).
+  const KY = 5;
+  const SCREEN_WORLD_H = 2.6 * KY;  // screen face height (world units)
+  const SCREEN_WORLD_W = 3.0 * KY;  // screen face width (along Z)
+  const GLYPH_PLANE     = 1.8 * KY; // object & image mesh plane side (world units):
+                                    // 'P' and its projected image scale with this
   const IMG_OFFSET      = 0.04;     // image mesh floats this far in front of the screen
   const OBJ_X           = 0.02;     // object plane x (rays start exactly on it)
 
@@ -276,9 +284,9 @@
      metrics with textBaseline 'middle' do NOT centre the ink on the anchor, so
      the glyph's real ink box is measured once here and every size below is
      derived from it. Text metrics scale linearly with the font size. */
-  const GLYPH_FONT_PX   = 170;      // 'P' font size on the object & image canvases
+  const GLYPH_FONT_PX   = 680;      // 'P' font size on the object & image canvases
   const GLYPH_FONT_REF  = 200;      // font size at which the ink box is measured
-  const GLYPH_CANVAS_PX = 256;      // object & image canvases (both 0.9-world planes)
+  const GLYPH_CANVAS_PX = 1024;     // object & image canvases (both GLYPH_PLANE-world planes)
   const GLYPH_INK = (() => {
     const g = document.createElement('canvas').getContext('2d');
     g.font = `700 ${GLYPH_FONT_REF}px Georgia, "Times New Roman", serif`;
@@ -295,10 +303,10 @@
   const INK_CY_REF   = (GLYPH_INK.desc - GLYPH_INK.asc) / 2; // ink centre vs anchor (canvas y down)
   // Ray origin height = the object glyph's ink half-height in world units.
   // Object and image canvases are identical (GLYPH_CANVAS_PX px on a
-  // IMG_WORLD plane) and use the same font size, so the projected ink is
+  // GLYPH_PLANE plane) and use the same font size, so the projected ink is
   // exactly |m| x the object ink: at sharp focus the rays, which converge at
   // m x RAY_H, land precisely on the top / bottom of the projected glyph.
-  const RAY_H = INK_HALF_REF * (GLYPH_FONT_PX / GLYPH_FONT_REF) * (IMG_WORLD / GLYPH_CANVAS_PX);
+  const RAY_H = INK_HALF_REF * (GLYPH_FONT_PX / GLYPH_FONT_REF) * (GLYPH_PLANE / GLYPH_CANVAS_PX);
 
   const state = { D: 54.0, u: 18 };   // u = 18, v = 36: 1/18 + 1/36 = 1/12 -> sharp focus
 
@@ -371,12 +379,14 @@
   scene.fog = new THREE.Fog(0x0a1633, 60, 150);
 
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 250);
-  // Default: three-quarter view from the LENS side, so the screen face (where the
-  // real image lands) is clearly visible on load instead of edge-on.
-  camera.position.set(12, 7, 36);
+  // Default: three-quarter view from the LENS side, pulled back far enough that
+  // the WHOLE bench (object at x = 0 through screen at x = D) is in frame on
+  // load, with the screen face (where the real image lands) still clearly
+  // visible instead of edge-on.
+  camera.position.set(6, 7.5, 44);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(27.0, 0, 0);
+  controls.target.set(25.0, 0, 0);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 3;
@@ -394,36 +404,37 @@
 
   /* ---------------- optical rail + floor grid ---------------- */
   const metalMat = new THREE.MeshStandardMaterial({ color: 0x39415a, roughness: 0.5, metalness: 0.65 });
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(58, 0.16, 0.55), metalMat);
-  rail.position.set(27, -1.35, 0);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(58, 0.16 * KY, 0.55 * KY), metalMat);
+  rail.position.set(27, -1.35 * KY, 0);
   scene.add(rail);
-  // Floor grid: each square = 5 world units (70 / 14 divisions, lines on multiples
-  // of 5), so the 54-unit bench reads as ~11 coarse blocks instead of 54 fine
-  // 1-unit cells. Purely visual: u, v, D, f and the magnification are unchanged.
+  // Floor grid: lines on multiples of 5 along X (70 / 14 divisions), stretched
+  // by KY in Z to match the taller setup. Purely visual: u, v, D, f and the
+  // magnification are unchanged.
   const grid = new THREE.GridHelper(70, 14, 0x2c3a5c, 0x1a2338);
-  grid.position.set(25, -1.46, 0);
+  grid.position.set(25, -1.46 * KY, 0);
+  grid.scale.set(1, 1, KY);
   scene.add(grid);
 
   /* ---------------- light-box housing + illuminated object 'P' at x = 0 ---------------- */
   const housing = new THREE.Mesh(
-    new THREE.BoxGeometry(1.05, 1.4, 1.4),
+    new THREE.BoxGeometry(1.05, 1.4 * KY, 1.4 * KY),
     new THREE.MeshStandardMaterial({ color: 0x232a3d, roughness: 0.5, metalness: 0.4 })
   );
   housing.position.set(-0.58, 0, 0);
   scene.add(housing);
 
   // Object texture: bright 'P' on transparent background (no ring).
-  const objCanvas = makeCanvas(256, 256);
+  const objCanvas = makeCanvas(GLYPH_CANVAS_PX, GLYPH_CANVAS_PX);
   {
     const g = objCanvas.getContext('2d');
-    g.save(); g.translate(128, 128);
+    g.save(); g.translate(GLYPH_CANVAS_PX / 2, GLYPH_CANVAS_PX / 2);
     drawGlyph(g, GLYPH_FONT_PX, 0, 1);
     g.restore();
   }
   const objTex = new THREE.CanvasTexture(objCanvas);
   objTex.colorSpace = THREE.SRGBColorSpace;
   const objectMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.9, 0.9),
+    new THREE.PlaneGeometry(GLYPH_PLANE, GLYPH_PLANE),
     new THREE.MeshBasicMaterial({ map: objTex, transparent: true, side: THREE.DoubleSide })
   );
   objectMesh.rotation.y = Math.PI / 2;    // normal +X: faces the lens (unmirrored from the lens side)
@@ -466,7 +477,7 @@
 
   const objLabel = new TextLabel('#ffe9a8', 0.4);
   objLabel.set("Object 'P'  (x = 0)");
-  objLabel.sprite.position.set(-0.55, 1.1, 0);
+  objLabel.sprite.position.set(-0.55, 1.1 * KY, 0);
   scene.add(objLabel.sprite);
 
   /* ---------------- convex (biconvex) lens group at x = u ---------------- */
@@ -481,7 +492,7 @@
       side: THREE.DoubleSide, depthWrite: false
     })
   );
-  glass.scale.set(0.22, 1, 1);            // flattened sphere -> biconvex lens profile
+  glass.scale.set(0.22, KY, KY);          // flattened sphere -> biconvex lens profile, KY tall
   lensGroup.add(glass);
 
   const rim = new THREE.Mesh(
@@ -489,28 +500,29 @@
     new THREE.MeshStandardMaterial({ color: 0x777f96, roughness: 0.35, metalness: 0.8 })
   );
   rim.rotation.y = Math.PI / 2;           // rim plane perpendicular to the optical axis
+  rim.scale.set(KY, KY, 1);               // ring radius x KY (local x,y are the ring plane)
   lensGroup.add(rim);
 
-  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.12), metalMat);
-  stem.position.set(0, -1.05, 0);
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55 * KY, 0.12 * KY), metalMat);
+  stem.position.set(0, -1.05 * KY, 0);
   lensGroup.add(stem);
 
   const lensLabel = new TextLabel('#cfe4ff', 0.4);
   lensLabel.set('Convex lens (x = u)');
-  lensLabel.sprite.position.set(0, 1.25, 0);
+  lensLabel.sprite.position.set(0, 1.25 * KY, 0);
   lensGroup.add(lensLabel.sprite);
 
   // focal-point ticks F1 (x = u - f) and F2 (x = u + f), carried by the lens group
   for (const s of [-1, 1]) {
     const tickGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(s * F, -1.27, 0),
-      new THREE.Vector3(s * F, -1.02, 0)
+      new THREE.Vector3(s * F, -1.27 * KY, 0),
+      new THREE.Vector3(s * F, -1.02 * KY, 0)
     ]);
     const tick = new THREE.Line(tickGeo, new THREE.LineBasicMaterial({ color: 0xffd54a }));
     lensGroup.add(tick);
     const fl = new TextLabel('#ffd54a', 0.28);
     fl.set(s < 0 ? 'F\u2081' : 'F\u2082');
-    fl.sprite.position.set(s * F, -0.82, 0);
+    fl.sprite.position.set(s * F, -0.82 * KY, 0);
     lensGroup.add(fl.sprite);
   }
 
@@ -542,7 +554,7 @@
     // faint projection and the floating image coincide. For very large |m| the
     // glyph is simply cropped by the canvas, exactly like a real screen crops an
     // oversized image.
-    const glyphPx = GLYPH_FONT_PX * Math.abs(m) * (IMG_WORLD / GLYPH_CANVAS_PX) * (S / SCREEN_WORLD_H);
+    const glyphPx = GLYPH_FONT_PX * Math.abs(m) * (GLYPH_PLANE / GLYPH_CANVAS_PX) * (S / SCREEN_WORLD_H);
     g.save();
     g.translate(S / 2, S / 2);
     g.scale(1, -1);                       // explicit vertical flip -> "b"-like
@@ -552,7 +564,7 @@
   }
 
   /* ---------------- projected-image mesh texture + mesh (rotation.z = PI) ---------------- */
-  const IMG_PX = 256;
+  const IMG_PX = GLYPH_CANVAS_PX;   // same resolution as the object canvas
   const imgCanvas = makeCanvas(IMG_PX, IMG_PX);
   const imgCtx = imgCanvas.getContext('2d');
   const imgTex = new THREE.CanvasTexture(imgCanvas);
@@ -584,7 +596,7 @@
   scene.add(screenGroup);
 
   const screenFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.0, SCREEN_WORLD_H),
+    new THREE.PlaneGeometry(SCREEN_WORLD_W, SCREEN_WORLD_H),
     new THREE.MeshBasicMaterial({
       map: screenTex,
       transparent: true,
@@ -598,7 +610,7 @@
   // Thin frame around the screen edge (the old opaque back slab was removed so
   // the screen can be viewed from both sides).
   const screenFrame = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.PlaneGeometry(3.0, SCREEN_WORLD_H)),
+    new THREE.EdgesGeometry(new THREE.PlaneGeometry(SCREEN_WORLD_W, SCREEN_WORLD_H)),
     new THREE.LineBasicMaterial({ color: 0x8fa0c4 })
   );
   screenFrame.rotation.y = -Math.PI / 2;
@@ -606,13 +618,13 @@
 
   const screenLabel = new TextLabel('#f7f4ea', 0.4);
   screenLabel.set('Opaque screen (x = D)');
-  screenLabel.sprite.position.set(0, 1.72, 0);
+  screenLabel.sprite.position.set(0, 1.72 * KY, 0);
   screenGroup.add(screenLabel.sprite);
 
   // In-scene annotation making the orientation explicit (answer a(ii)).
   const imgNote = new TextLabel('#ffd75e', 0.3);
   imgNote.set('real image \u2014 inverted');
-  imgNote.sprite.position.set(-0.06, -1.68, 0);
+  imgNote.sprite.position.set(-0.06, -1.68 * KY, 0);
   screenGroup.add(imgNote.sprite);
 
   // Projected-image mesh: floats just in front of the screen face.
@@ -622,7 +634,7 @@
   screenGroup.add(imageGroup);
 
   const imageMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(IMG_WORLD, IMG_WORLD),
+    new THREE.PlaneGeometry(GLYPH_PLANE, GLYPH_PLANE),
     // DoubleSide: the projected image is also visible from behind the screen
     // (it will then appear mirror-reversed, as with a real translucent screen).
     new THREE.MeshBasicMaterial({ map: imgTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
@@ -658,19 +670,19 @@
   const eyeTex = new THREE.CanvasTexture(eyeCanvas);
   eyeTex.colorSpace = THREE.SRGBColorSpace;
   const eyeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeTex, transparent: true, depthTest: false }));
-  eyeSprite.scale.set(0.62, 0.62, 1);
-  eyeSprite.position.set(-1.2, 0.95, 1.3);
+  eyeSprite.scale.set(1.5, 1.5, 1);       // scaled for the KY-tall screen assembly
+  eyeSprite.position.set(-1.2, 0.95 * KY, 1.3 * KY);
   eyeSprite.renderOrder = 20;
   screenGroup.add(eyeSprite);
 
   const eyeLabel = new TextLabel('#9fe8c9', 0.3);
   eyeLabel.set("Observer's eye");
-  eyeLabel.sprite.position.set(-1.2, 1.5, 1.3);
+  eyeLabel.sprite.position.set(-1.2, 1.5 * KY, 1.3 * KY);
   screenGroup.add(eyeLabel.sprite);
 
   const sightLine = new THREE.Line(
     new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-1.2, 0.95, 1.3),
+      new THREE.Vector3(-1.2, 0.95 * KY, 1.3 * KY),
       new THREE.Vector3(0, 0, 0)
     ]),
     new THREE.LineBasicMaterial({ color: 0x9fe8c9, transparent: true, opacity: 0.35 })
@@ -710,8 +722,8 @@
     p.needsUpdate = true;
     line.computeLineDistances();          // required for LineDashedMaterial
     const t = ticks.geometry.attributes.position;
-    t.setXYZ(0, x0, y - 0.09, 0); t.setXYZ(1, x0, y + 0.09, 0);
-    t.setXYZ(2, x1, y - 0.09, 0); t.setXYZ(3, x1, y + 0.09, 0);
+    t.setXYZ(0, x0, y - 0.09 * KY, 0); t.setXYZ(1, x0, y + 0.09 * KY, 0);
+    t.setXYZ(2, x1, y - 0.09 * KY, 0); t.setXYZ(3, x1, y + 0.09 * KY, 0);
     t.needsUpdate = true;
   }
 
@@ -763,12 +775,12 @@
     updateRays(u, d.v, D);
 
     // dashed dimension indicators: u (0 -> lens), v (lens -> screen), D (0 -> screen)
-    setDim(dimU, tickU, 0, u, 1.5);
-    setDim(dimV, tickV, u, D, 1.5);
-    setDim(dimD, tickD, 0, D, 1.95);
-    lblU.set(`u = ${u.toFixed(2)}`); lblU.sprite.position.set(u / 2, 1.72, 0);
-    lblV.set(`v = ${d.v.toFixed(2)}`); lblV.sprite.position.set((u + D) / 2, 1.72, 0);
-    lblD.set(`D = ${D.toFixed(2)}`); lblD.sprite.position.set(D / 2, 2.17, 0);
+    setDim(dimU, tickU, 0, u, 1.5 * KY);
+    setDim(dimV, tickV, u, D, 1.5 * KY);
+    setDim(dimD, tickD, 0, D, 1.95 * KY);
+    lblU.set(`u = ${u.toFixed(2)}`); lblU.sprite.position.set(u / 2, 1.72 * KY, 0);
+    lblV.set(`v = ${d.v.toFixed(2)}`); lblV.sprite.position.set((u + D) / 2, 1.72 * KY, 0);
+    lblD.set(`D = ${D.toFixed(2)}`); lblD.sprite.position.set(D / 2, 2.17 * KY, 0);
 
     updateScreenTexture(d.m, d.err);
     updateImageTexture(d.err);
@@ -782,11 +794,15 @@
   }
   $('viewSide').addEventListener('click', () => setView(27, 9, 44, 27, 0, 0));
   $('viewObserver').addEventListener('click', () => {
-    // stand between lens and screen, facing the screen face (the observing position)
-    const cx = Math.max(state.u + 0.6, state.D - 3.0);
-    setView(cx, 1.0, 2.6, state.D, 0, 0);
+    // stand between lens and screen, facing the screen face (the observing
+    // position). Pulled back KY-wise so the whole enlarged image is in frame.
+    const cx = Math.max(state.u + 0.6, state.D - 15);
+    setView(cx, 1.5, 4.5, state.D, 0, 0);
   });
-  $('viewObject').addEventListener('click', () => setView(-2.6, 0.9, 2.4, 0, 0, 0));
+  // Object view: stand on the LENS side (x > 0) looking back at the object, so
+  // the lit 'P' face is seen upright and unmirrored. From the -X side the
+  // light-box housing would stand between the camera and the glyph.
+  $('viewObject').addEventListener('click', () => setView(4.6, 1.5, 4.2, 0, 0, 0));
 
   /* ---------------- resize + render loop ---------------- */
   function resize() {
