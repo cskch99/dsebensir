@@ -209,12 +209,15 @@ const vOf = tt => u + a * tt;                   // exact instantaneous velocity
 function niceStep(raw){
   if (raw <= 0) return 1;
   const p = Math.pow(10, Math.floor(Math.log10(raw)));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw - 1e-12) return m * p;
+  for (const m of [1, 2, 2.5, 3, 5, 10]) if (m * p >= raw - 1e-12) return m * p;
   return 10 * p;
 }
 function tickDec(step){
-  if (Math.abs(step - Math.round(step)) < 1e-9) return 0;
-  return Math.min(3, Math.ceil(-Math.log10(step)));
+  for (let d = 0; d <= 3; d++){
+    const q = step * Math.pow(10, d);
+    if (Math.abs(q - Math.round(q)) < 1e-9) return d;
+  }
+  return 3;
 }
 function fmtTick(v, step){
   if (Math.abs(v) < 1e-12) v = 0;

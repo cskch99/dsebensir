@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <title>SUVAT — Ball Thrown Upward Simulator | Interactive Lesson | DSE Ben Sir</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive DSE Physics lesson on a ball thrown straight up under gravity: set the initial velocity, then watch the ball rise and fall while the s–t, v–t and a–t graphs are drawn in real time.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/site.css?v=2">
+  <link rel="shortcut icon" href="img/dseben_logo_light.png">
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+  <style>
+    /* ---- simulator styles, scoped under .sim so the site chrome keeps its own palette ---- */
+    .sim{
+      --card:#ffffff; --ink:#22303f; --muted:#61748a;
+      --accent:#2f6fd6; --line:#dfe6ef; --green:#1f9d55; --red:#d64545;
+      display:flex; flex-direction:column; align-items:center; gap:14px;
+      padding:26px 16px 48px;
+    }
+    .sim .eq{margin:0; color:var(--muted); font-size:14px; text-align:center}
+    .sim .eq code{background:#e8eef7; border-radius:6px; padding:2px 7px; margin:0 3px; font-size:13px}
+
+    .sim .panel{
+      background:var(--card); border:1px solid var(--line); border-radius:12px;
+      box-shadow:0 2px 10px rgba(34,48,63,.06); padding:14px 18px;
+    }
+    .sim .controls{display:flex; flex-wrap:wrap; gap:16px 26px; align-items:flex-end; max-width:920px}
+    .sim .ctrl{display:flex; flex-direction:column; gap:6px; min-width:210px}
+    .sim .ctrl label{font-size:13px; color:var(--muted)}
+    .sim .ctrl label b{color:var(--ink); font-size:14px}
+    .sim .ctrl input[type=range]{width:220px; accent-color:var(--accent)}
+    .sim .ctrl small{font-size:11.5px; color:var(--muted)}
+    .sim .buttons{display:flex; gap:10px; margin-left:auto}
+    .sim button{
+      border:none; border-radius:9px; padding:9px 18px; font-size:14px; font-weight:600;
+      cursor:pointer; transition:filter .15s, transform .05s; color:#fff;
+      font-family:var(--font-body);
+    }
+    .sim button:active{transform:translateY(1px)}
+    .sim #btnStart{background:var(--green)} .sim #btnStart:hover{filter:brightness(1.08)}
+    .sim #btnPause{background:var(--accent)} .sim #btnPause:hover{filter:brightness(1.08)}
+    .sim #btnReset{background:#8b9bb0}    .sim #btnReset:hover{filter:brightness(1.08)}
+
+    .sim .readouts{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:920px}
+    .sim .chip{
+      background:var(--card); border:1px solid var(--line); border-radius:10px;
+      padding:7px 14px; font-size:14px; font-variant-numeric:tabular-nums;
+      box-shadow:0 1px 4px rgba(34,48,63,.05); color:var(--ink);
+    }
+    .sim .chip b{min-width:74px; display:inline-block; text-align:right; font-weight:600}
+    .sim .chip.t b{color:#22303f} .sim .chip.s b{color:#7a4fd6} .sim .chip.u b{color:#0b8aa6}
+    .sim .chip.v b{color:var(--green)} .sim .chip.a b{color:var(--red)}
+    .sim #status{border-left:3px solid var(--accent); color:var(--muted)}
+
+    .sim #canvasWrap{line-height:0}
+    .sim canvas{border-radius:12px; box-shadow:0 3px 14px rgba(34,48,63,.10); max-width:100%; height:auto}
+  </style>
+  <link rel="canonical" href="https://www.dsebensir.com/suvat-throw-upward.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DSE Ben Sir">
+  <meta property="og:title" content="SUVAT — Ball Thrown Upward Simulator | Interactive Lesson | DSE Ben Sir">
+  <meta property="og:description" content="Interactive DSE Physics lesson on a ball thrown straight up under gravity: set the initial velocity, then watch the ball rise and fall while the s–t, v–t and a–t graphs are drawn in real time.">
+  <meta property="og:url" content="https://www.dsebensir.com/suvat-throw-upward.html">
+  <meta property="og:image" content="https://www.dsebensir.com/img/lamplight.jpg">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="593">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SUVAT — Ball Thrown Upward Simulator | Interactive Lesson | DSE Ben Sir">
+  <meta name="twitter:description" content="Interactive DSE Physics lesson on a ball thrown straight up under gravity: set the initial velocity, then watch the ball rise and fall while the s–t, v–t and a–t graphs are drawn in real time.">
+  <meta name="twitter:image" content="https://www.dsebensir.com/img/lamplight.jpg">
+</head>
+
+<body>
+
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+        <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+      </a>
+      <button class="nav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#about">About Ben Sir</a></li>
+          <li><a href="index.html#courses">Courses</a></li>
+          <li><a href="index.html#testimonials">Reviews</a></li>
+          <li class="nav-cta"><a href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="index.html#courses">Courses</a> &nbsp;/&nbsp; <a href="mechanic.html">Mechanics</a> &nbsp;/&nbsp; SUVAT ball thrown upward</p>
+      <div class="hero-grid">
+        <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="17.2" r="3.1"/><path d="M12 12.4V3.6"/><path d="M8.6 7 12 3.6 15.4 7"/></svg></div>
+        <div>
+          <h1>SUVAT — Ball Thrown Upward Simulator</h1>
+          <p class="lead">A ball thrown straight up under gravity: set the initial velocity — acceleration is always −9.81 m/s² — then watch the ball rise and fall while the displacement–time, velocity–time and acceleration–time graphs are drawn in real time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sim">
+    <p class="eq"><code>v = u − 9.81·t</code><code>s = u·t − 4.905·t²</code><code>a = −9.81 m/s² (always)</code></p>
+
+    <div class="panel controls">
+      <div class="ctrl">
+        <label for="inU">Initial velocity&nbsp; u &nbsp;=&nbsp; <b id="valU">20.0</b> m/s</label>
+        <input type="range" id="inU" min="-10" max="50" step="0.5" value="20">
+        <small>upward is positive · run time fixed at 12 s</small>
+      </div>
+      <div class="buttons">
+        <button id="btnStart">▶ Start</button>
+        <button id="btnPause">⏸ Pause / Resume</button>
+        <button id="btnReset">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="readouts">
+      <div class="chip t">t&nbsp;<b id="roT">0.00 s</b></div>
+      <div class="chip s">s&nbsp;<b id="roS">0.00 m</b></div>
+      <div class="chip u">u&nbsp;<b id="roU">20.00 m/s</b></div>
+      <div class="chip v">v&nbsp;<b id="roV">20.00 m/s</b></div>
+      <div class="chip a">a&nbsp;<b id="roA">−9.81 m/s²</b></div>
+      <div class="chip" id="status">paused</div>
+    </div>
+
+    <main id="canvasWrap"></main>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+            <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+          </a>
+          <p>One-on-one online Physics tutoring for DSE and HKAL students. Personalised notes, daily homework help and proven exam technique.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#about">About Ben Sir</a></li>
+            <li><a href="index.html#courses">Courses</a></li>
+            <li><a href="index.html#testimonials">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="https://wa.me/85291634049" target="_blank" rel="noopener">WhatsApp: +852 9163 4049</a></li>
+            <li><a href="index.html#contact">Ask a free question</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> DSE Ben Sir. All rights reserved.</span>
+        <span>Physics tutoring for DSE &amp; HKAL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script>
+"use strict";
+
+/* ---------- constants ---------- */
+const CW = 1024, CH = 620;         // canvas size
+const G = 9.81, ACC = -9.81;       // gravity; a is always downward
+const TMAX = 12;                   // fixed run time (s)
+const TOP_Y = 62, BOT_Y = 232;     // vertical extent of the ball's track
+const TRACK_X = 340;               // x of the ball's vertical track
+const RULER_LX = 262, RULER_TX0 = 268, RULER_TX1 = 276;  // height ruler
+const DIVIDER = 250;               // section divider y
+const PANEL_Y = 266, PANEL_H = 336;
+const PLOT_Y = 296, PLOT_H = 252;
+const PANEL_X = [18, 350, 682], PANEL_W = 324;
+const PAD_L = 44, PAD_R = 12;      // graph padding inside panel
+
+/* ---------- state ---------- */
+let running = false;
+let t = 0;                         // elapsed simulation time (s)
+let u = 20;                        // initial velocity (m/s, upward +)
+
+const $ = id => document.getElementById(id);
+const sOf = tt => u * tt - 0.5 * G * tt * tt;   // exact displacement from launch point
+const vOf = tt => u + ACC * tt;                 // exact instantaneous velocity
+const aOf = () => ACC;                          // always -9.81 m/s²
+
+/* ---------- helpers ---------- */
+function niceStep(raw){
+  if (raw <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  for (const m of [1, 2, 2.5, 3, 5, 10]) if (m * p >= raw - 1e-12) return m * p;
+  return 10 * p;
+}
+function tickDec(step){
+  for (let d = 0; d <= 3; d++){
+    const q = step * Math.pow(10, d);
+    if (Math.abs(q - Math.round(q)) < 1e-9) return d;
+  }
+  return 3;
+}
+function fmtTick(v, step){
+  if (Math.abs(v) < 1e-12) v = 0;
+  const d = tickDec(step);
+  return v.toFixed(d);
+}
+
+/* displacement min/max over [0, TMAX] — parabola, so extremes are at the
+   endpoints or at the vertex t = u/g (the highest point) when inside. */
+function displacementRange(){
+  const cands = [0, TMAX];
+  const tv = u / G;
+  if (tv > 0 && tv < TMAX) cands.push(tv);
+  let lo = Infinity, hi = -Infinity;
+  for (const tt of cands){ const s = sOf(tt); lo = Math.min(lo, s); hi = Math.max(hi, s); }
+  if (hi - lo < 1e-9){ lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.10;
+  return [lo - pad, hi + pad];
+}
+
+/* y-range for a graph, always containing 0 so the x-axis (at value 0) shows */
+function valueRange(vals){
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
+  if (hi - lo < 1e-9){ lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.12;
+  return [lo - pad, hi + pad];
+}
+
+/* ---------- p5 setup ---------- */
+function setup(){
+  const c = createCanvas(CW, CH);
+  c.parent("canvasWrap");
+  textFont("system-ui, sans-serif");
+  $("btnStart").onclick = () => { if (t >= TMAX - 1e-9) t = 0; running = true; };
+  $("btnPause").onclick = () => { running = !running; };
+  $("btnReset").onclick = () => { t = 0; running = false; };
+  $("inU").addEventListener("input", () => { $("valU").textContent = (+$("inU").value).toFixed(1); });
+}
+
+/* ---------- main loop ---------- */
+function draw(){
+  u = +$("inU").value;
+  if (t > TMAX) t = TMAX;
+
+  if (running){
+    const dt = deltaTime / 1000;           // real-time advance
+    t += dt;
+    if (t >= TMAX){ t = TMAX; running = false; }
+  }
+
+  background("#f4f7fb");
+  const [sLo, sHi] = displacementRange();
+
+  drawSkySection(sLo, sHi);
+  drawDivider();
+  drawGraphs(sLo, sHi);
+  updateReadouts();
+}
+
+/* ---------- top section: sky view — ball on a vertical track ---------- */
+function skyMapper(sLo, sHi){
+  const span = sHi - sLo;
+  return s => TOP_Y + (sHi - s) / span * (BOT_Y - TOP_Y);
+}
+
+function drawSkySection(sLo, sHi){
+  const my = skyMapper(sLo, sHi);
+  const s = sOf(t), v = vOf(t);
+  const ballY = my(s);
+
+  // title + subtitle
+  textAlign(LEFT, TOP); textSize(15); textStyle(BOLD); fill("#22303f");
+  text("Sky view", 18, 14);
+  textStyle(NORMAL); textSize(12); fill("#61748a");
+  text("ball thrown upward from s = 0  ·  a = −9.81 m/s² always  ·  arrows beside the ball are instantaneous v and a", 18, 36);
+
+  // height ruler (auto-scaled nice step)
+  const step = niceStep((sHi - sLo) / 7);
+  textAlign(RIGHT, CENTER); textSize(10.5);
+  stroke("#93a3b8"); strokeWeight(1.5);
+  for (let m = Math.ceil(sLo / step - 1e-9) * step; m <= sHi + 1e-9; m += step){
+    const y = my(m);
+    line(RULER_TX0, y, RULER_TX1, y);
+    noStroke(); fill("#5a6b7f");
+    text(fmtTick(m, step), RULER_LX, y);
+    stroke("#93a3b8");
+  }
+  fill("#8b9bb0"); textSize(11); textAlign(CENTER, CENTER);
+  push(); translate(240, (TOP_Y + BOT_Y) / 2); rotate(-HALF_PI);
+  text("height (m)", 0, 0); pop();
+
+  // ground strip at s = 0, with a gap so the ball can pass through
+  const gy = my(0);
+  noStroke(); fill("#8b9bb0");
+  rect(0, gy, TRACK_X - 30, 9, [0, 3, 3, 0]);
+  rect(TRACK_X + 30, gy, CW - (TRACK_X + 30), 9, [3, 0, 0, 3]);
+  stroke("#93a3b8"); strokeWeight(1.4);
+  for (let x = 6; x < CW - 4; x += 17){
+    if (x > TRACK_X - 34 && x < TRACK_X + 26) continue;   // keep the gap clear
+    line(x + 7, gy + 9, x, gy + 17);
+  }
+  noStroke(); fill("#8b9bb0"); textSize(11); textAlign(RIGHT, BOTTOM);
+  text("launch height  s = 0", CW - 14, gy - 4);
+
+  // motion streaks + ball
+  drawStreaks(ballY, v);
+  drawBall(TRACK_X, ballY);
+
+  // vectors beside the ball: v on the left, a on the right.
+  // the v arrow is scaled to the run's peak |v|, so it grows smoothly across
+  // the whole run instead of freezing at a fixed pixel cap; tips stay on-canvas.
+  const vPeak = Math.max(Math.abs(u), Math.abs(u + ACC * TMAX));
+  vecArrowV(TRACK_X - 52, ballY, v, vPeak > 1e-9 ? Math.abs(v) / vPeak * 130 : 0, "#1f9d55", "m/s", "v", -1);
+  vecArrowV(TRACK_X + 52, ballY, ACC, Math.abs(ACC) * 9, "#d64545", "m/s²", "a", 1);
+}
+
+function drawStreaks(y, v){
+  const mag = Math.abs(v);
+  if (mag < 3) return;                       // too slow to streak
+  const dir = v > 0 ? 1 : -1;                // screen direction: opposite the motion
+  let L = Math.min(mag * 1.5, 44);           // streak length grows with speed
+  const y0 = y + dir * 16;                   // just past the ball's edge
+  // keep the streaks inside the track area
+  const room = dir > 0 ? BOT_Y + 14 - y0 : y0 - (TOP_Y - 14);
+  L = Math.min(L, Math.max(0, room));
+  if (L < 6) return;
+  stroke(143, 163, 189, 150); strokeWeight(2.2);
+  line(TRACK_X - 24, y0, TRACK_X - 24, y0 + dir * L);
+  line(TRACK_X + 24, y0 + dir * 5, TRACK_X + 24, y0 + dir * 5 + dir * L * 0.72);
+  strokeWeight(1.9);
+  line(TRACK_X - 24, y0 + dir * 9, TRACK_X - 24, y0 + dir * 9 + dir * L * 0.85);
+}
+
+function drawBall(x, y){
+  fill("#e2574c"); stroke("#c0443a"); strokeWeight(1.5); circle(x, y, 24);
+  noStroke(); fill(255, 255, 255, 150); circle(x - 4, y - 5, 7);   // glossy highlight
+}
+
+function vecArrowV(x, y, val, len, col, unit, name, side){
+  push();
+  stroke(col); fill(col); strokeWeight(3);
+  const mag = Math.abs(val);
+  const label = name + " = " + (mag < 1e-9 ? "0" : val.toFixed(1)) + " " + unit;
+  if (mag < 1e-9){
+    noStroke(); circle(x, y, 7);
+    textStyle(BOLD); textSize(12);
+    textAlign(side < 0 ? RIGHT : LEFT, CENTER); text(label, x + side * 10, y);
+    pop(); return;
+  }
+  const d = Math.sign(val);
+  const tipY = constrain(y + d * len, TOP_Y - 8, BOT_Y + 20);   // keep the tip on-canvas
+  line(x, y, x, tipY - d * 9);
+  noStroke(); triangle(x, tipY, x - 5.5, tipY - d * 10, x + 5.5, tipY - d * 10);
+  textStyle(BOLD); textSize(12);
+  textAlign(side < 0 ? RIGHT : LEFT, CENTER);
+  text(label, x + side * 8, constrain(tipY - d * 12, TOP_Y + 2, BOT_Y + 16));
+  pop();
+}
+
+/* ---------- section divider ---------- */
+function drawDivider(){
+  stroke("#d5dee9"); strokeWeight(1.5);
+  line(10, DIVIDER + 8, CW - 10, DIVIDER + 8);
+}
+
+/* ---------- bottom section: the three graphs ---------- */
+/* the s–t graph reuses the sky view's range, which accounts for the parabola's
+   vertex — so the full rise and fall (and s below the launch height) never clip */
+function drawGraphs(sLo, sHi){
+  const yV = valueRange([vOf(0), vOf(TMAX)]);
+  const yA = valueRange([ACC, ACC]);
+
+  drawGraph(PANEL_X[0], "Displacement–Time  (s vs t)", "t (s)", "s (m)",
+            sLo, sHi, sOf, "#7a4fd6");
+  drawGraph(PANEL_X[1], "Velocity–Time  (v vs t)", "t (s)", "v (m/s)",
+            yV[0], yV[1], vOf, "#1f9d55");
+  drawGraph(PANEL_X[2], "Acceleration–Time  (a vs t)", "t (s)", "a (m/s²)",
+            yA[0], yA[1], aOf, "#d64545");
+}
+
+function drawGraph(px, title, xlab, ylab, y0, y1, fn, col){
+  const X = px + PAD_L, Y = PLOT_Y, W = PANEL_W - PAD_L - PAD_R, H = PLOT_H;
+  const tx = tt => X + tt / TMAX * W;
+  const ty = vv => Y + H - (vv - y0) / (y1 - y0) * H;
+  // the y-range always contains 0, so the x-axis is drawn at value 0
+  // (math-style) rather than along the bottom of the plot
+  const axisY = ty(0);
+
+  // panel card + title
+  noStroke(); fill("#ffffff"); rect(px, PANEL_Y, PANEL_W, PANEL_H, 10);
+  stroke("#e2e9f2"); strokeWeight(1); noFill(); rect(px + .5, PANEL_Y + .5, PANEL_W - 1, PANEL_H - 1, 10);
+  textAlign(CENTER, TOP); textStyle(BOLD); textSize(13); fill("#22303f");
+  text(title, px + PANEL_W / 2, PANEL_Y + 8);
+  textStyle(NORMAL);
+
+  // grid + ticks
+  const xs = niceStep(TMAX / 4), ys = niceStep((y1 - y0) / 5);
+  textAlign(CENTER, TOP); textSize(10.5);
+  for (let gx = 0; gx <= TMAX + 1e-9; gx += xs){
+    const x = tx(gx);
+    stroke("#e8eef5"); strokeWeight(1); line(x, Y, x, Y + H);
+    noStroke(); fill("#7c8ba0"); text(fmtTick(gx, xs), x, axisY + 5);
+  }
+  textAlign(RIGHT, CENTER);
+  for (let gy = Math.ceil(y0 / ys - 1e-9) * ys; gy <= y1 + 1e-9; gy += ys){
+    const y = ty(gy);
+    stroke("#e8eef5"); strokeWeight(1); line(X, y, X + W, y);
+    noStroke(); fill("#7c8ba0"); text(fmtTick(gy, ys), X - 6, y);
+  }
+
+  // axes: y-axis at t = 0 (left edge), x-axis at the value-0 line
+  stroke("#5c6c80"); strokeWeight(1.6);
+  line(X, Y, X, Y + H); line(X, axisY, X + W, axisY);
+
+  // axis labels
+  fill("#5a6b7f"); textSize(11);
+  textAlign(CENTER, TOP); text(xlab, X + W / 2, Y + H + 18);
+  push(); translate(px + 13, Y + H / 2); rotate(-HALF_PI);
+  textAlign(CENTER, CENTER); text(ylab, 0, 0); pop();
+
+  // curve from t = 0 up to current t (exact kinematics, dense sampling)
+  stroke(col); strokeWeight(2.5); noFill();
+  if (t > 1e-6){
+    const N = Math.max(2, Math.ceil(W * (t / TMAX)));
+    beginShape();
+    for (let i = 0; i <= N; i++){
+      const tt = t * i / N;
+      vertex(tx(tt), ty(constrain(fn(tt), y0, y1)));
+    }
+    endShape();
+  }
+
+  // current-point dot
+  const cx = tx(t), cy = ty(constrain(fn(t), y0, y1));
+  fill(col); stroke("#ffffff"); strokeWeight(2); circle(cx, cy, 10);
+}
+
+/* ---------- readouts ---------- */
+function updateReadouts(){
+  const s = sOf(t), v = vOf(t);
+  $("roT").textContent = t.toFixed(2) + " s";
+  $("roS").textContent = s.toFixed(2) + " m";
+  $("roU").textContent = u.toFixed(2) + " m/s";
+  $("roV").textContent = v.toFixed(2) + " m/s";
+  $("roA").textContent = ACC.toFixed(2) + " m/s²";
+  $("status").textContent = running ? "running" : (t >= TMAX - 1e-9 ? "finished" : "paused");
+}
+  </script>
+</body>
+</html>
