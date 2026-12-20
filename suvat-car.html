@@ -198,6 +198,7 @@ const PAD_L = 56, PAD_R = 18;      // graph padding inside panel
 /* ---------- state ---------- */
 let running = false;
 let t = 0;                         // elapsed simulation time (s)
+let wheelAng = 0;                  // accumulated wheel rotation (rad)
 let u = 5, a = 2, tmax = 10;
 
 const $ = id => document.getElementById(id);
@@ -248,7 +249,7 @@ function setup(){
   textFont("system-ui, sans-serif");
   $("btnStart").onclick = () => { if (t >= tmax - 1e-9) t = 0; running = true; };
   $("btnPause").onclick = () => { running = !running; };
-  $("btnReset").onclick = () => { t = 0; running = false; };
+  $("btnReset").onclick = () => { t = 0; wheelAng = 0; running = false; };
   for (const [inp, out, dp] of [["inU","valU",1],["inA","valA",1],["inT","valT",0]]){
     $(inp).addEventListener("input", () => { $(out).textContent = (+$(inp).value).toFixed(dp); });
   }
@@ -260,7 +261,9 @@ function draw(){
   if (t > tmax) t = tmax;
 
   if (running){
-    t += deltaTime / 1000;                 // real-time advance
+    const dt = deltaTime / 1000;           // real-time advance
+    t += dt;
+    wheelAng += vOf(t) * dt * 0.5;         // wheel spin: 0.5 rad per metre rolled
     if (t >= tmax){ t = tmax; running = false; }
   }
 
@@ -313,19 +316,45 @@ function drawRoadSection(sLo, sHi){
   text("car position from s = u·t + ½·a·t²  ·  arrows above car are instantaneous v and a", 18, 36);
 
   // car (mirrored when moving left)
-  drawCar(carX, v);
+  drawStreaks(carX, v);
+  drawCar(carX, v, wheelAng);
 
   // vectors above the car
-  vecArrow(carX, RY - 62, v, 7, 150, "#1f9d55", "m/s", "v");
-  vecArrow(carX, RY - 98, a, 9, 110, "#d64545", "m/s²", "a");
+  // the v arrow is scaled to the run's peak |v|, so it grows smoothly across
+  // the whole run instead of freezing at a fixed pixel cap
+  const vPeak = Math.max(Math.abs(u), Math.abs(u + a * tmax));
+  vecArrow(carX, RY - 62, v, vPeak > 1e-9 ? Math.abs(v) / vPeak * 150 : 0, "#1f9d55", "m/s", "v");
+  vecArrow(carX, RY - 98, a, Math.abs(a) * 9, "#d64545", "m/s²", "a");
 }
 
-function drawCar(x, v){
+function drawStreaks(x, v){
+  const mag = Math.abs(v);
+  if (mag < 2) return;                       // too slow to streak
+  const L = Math.min(mag * 1.8, 52);         // streak length grows with speed
+  const dir = v < 0 ? 1 : -1;                // behind the car
+  const x0 = x + dir * 36;                   // just past the car's tail
+  stroke(143, 163, 189, 150); strokeWeight(2.4);
+  line(x0, RY - 5, x0 + dir * L, RY - 5);
+  strokeWeight(2);
+  line(x0 + dir * 6, RY - 13, x0 + dir * 6 + dir * L * 0.7, RY - 13);
+  line(x0 + dir * 3, RY - 21, x0 + dir * 3 + dir * L * 0.85, RY - 21);
+}
+
+function drawCar(x, v, wa){
   push();
   translate(x, RY);
-  if (v < -1e-9) scale(-1, 1);            // face direction of motion
+  const flip = v < -1e-9;                 // face direction of motion
+  if (flip) scale(-1, 1);
   noStroke();
   fill("#22303f"); circle(-17, -7, 12); circle(17, -7, 12);        // wheels
+  const sa = flip ? -wa : wa;             // screen spin = wa in both frames
+  stroke("#9fb2c8"); strokeWeight(1.6);
+  for (const wx of [-17, 17]){
+    push(); translate(wx, -7); rotate(sa);
+    line(-4.6, 0, 4.6, 0); line(0, -4.6, 0, 4.6);
+    pop();
+  }
+  noStroke();
   fill("#9fb2c8"); circle(-17, -7, 5);  circle(17, -7, 5);         // hubs
   fill("#2f6fd6"); rect(-31, -23, 62, 15, 6);                      // body
   rect(-17, -36, 32, 15, [8, 8, 2, 2]);                            // cabin
@@ -334,7 +363,7 @@ function drawCar(x, v){
   pop();
 }
 
-function vecArrow(x, y, val, scale, maxLen, col, unit, name){
+function vecArrow(x, y, val, len, col, unit, name){
   push();
   stroke(col); fill(col); strokeWeight(3);
   const mag = Math.abs(val);
@@ -344,8 +373,10 @@ function vecArrow(x, y, val, scale, maxLen, col, unit, name){
     textStyle(BOLD); textSize(12); textAlign(CENTER, BOTTOM); text(label, x, y - 7);
     pop(); return;
   }
-  const L = constrain(mag * scale, 12, maxLen);
-  const d = Math.sign(val), tip = x + d * L;
+  const d = Math.sign(val);
+  const room = d > 0 ? CW - 6 - x : x + 6;  // keep the arrow tip on-canvas
+  const L = Math.min(Math.max(len, 12), Math.max(room, 12));
+  const tip = x + d * L;
   line(x, y, tip - d * 9, y);
   noStroke(); triangle(tip, y, tip - d * 10, y - 5.5, tip - d * 10, y + 5.5);
   textStyle(BOLD); textSize(12); textAlign(CENTER, BOTTOM);
