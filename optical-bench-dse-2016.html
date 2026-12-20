@@ -5,7 +5,7 @@
   <title>Optical Bench — DSE 2016 Question | Interactive Lesson | DSE Ben Sir</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive 3D lesson for the 2016 DSE optical-bench question: a convex lens forms a real image on an opaque screen. Move the lens, snap to the two sharp-focus positions, and explore magnification and image inversion.">
+  <meta name="description" content="Interactive 3D lesson for the 2016 DSE optical-bench question: a convex lens forms a real image on an opaque screen at the default sharp-focus setting. Orbit the bench, switch to the observer view, and see why the image is inverted.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,10 +38,6 @@
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 16px;
       align-items: stretch;
-    }
-    @media (min-width: 1024px) {
-      /* wide graph gets its own full-width row */
-      .panel-grid .graph-card { grid-column: 1 / -1; }
     }
     .bench-stage {
       position: relative;
@@ -99,17 +95,6 @@
       margin-right: 4px;
     }
 
-    .ctl { margin: 12px 0; }
-    .ctl label {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 600;
-      font-size: 14px;
-      margin-bottom: 5px;
-      color: var(--ink);
-    }
-    .ctl output { color: var(--amber-500); font-variant-numeric: tabular-nums; font-weight: 700; }
-    input[type=range] { width: 100%; accent-color: var(--blue-500); }
     .hint { color: var(--muted); font-size: 12.5px; margin-top: 5px; line-height: 1.45; }
 
     .btnrow { display: flex; gap: 8px; margin: 12px 0; }
@@ -127,47 +112,6 @@
       transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
     .ob-btn:hover { border-color: var(--blue-400); color: var(--blue-600); background: #f3f7ff; }
-    .ob-btn.primary { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
-    .ob-btn.primary:hover { background: var(--blue-500); border-color: var(--blue-500); color: #fff; }
-
-    table.readout { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    table.readout td {
-      padding: 5px 2px;
-      border-bottom: 1px solid var(--line);
-      font-size: 13.5px;
-      color: #344054;
-    }
-    table.readout td:last-child {
-      text-align: right;
-      color: var(--navy-900);
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-    }
-    #rState { font-weight: 700; }
-
-    #graph {
-      width: 100%;
-      display: block;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: #fff;
-    }
-    .legend {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 8px;
-    }
-    .dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: -1px;
-    }
 
     @media (max-width: 980px) {
       .bench-stage { height: 62vh; min-height: 420px; }
@@ -215,7 +159,7 @@
         <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M2 12h20"/><circle cx="5.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r=".9" fill="currentColor" stroke="none"/></svg></div>
         <div>
           <h1>Optical Bench — Convex Lens Real Image</h1>
-          <p class="lead">The 2016 DSE optical-bench question as an interactive 3D experiment: a convex lens projects a real image onto an opaque screen. Move the lens and screen, snap to the two sharp-focus positions, and see why the image is inverted.</p>
+          <p class="lead">The 2016 DSE optical-bench question as an interactive 3D experiment: a convex lens projects a real image onto an opaque screen at its default sharp-focus setting. Orbit around the bench, switch to the observer view, and see why the image is inverted.</p>
         </div>
       </div>
     </div>
@@ -238,32 +182,6 @@
           </section>
 
           <section class="ob-card">
-            <h2>(b) Bench controls</h2>
-            <div class="ctl">
-              <label>Screen distance D <output id="dVal"></output></label>
-              <input type="range" id="dSlider" min="6" max="18" step="0.05" value="10" />
-              <div class="hint">Range [6.0, 18.0] &nbsp;·&nbsp; minimum for a real image: D<sub>min</sub> = 4f = 6.0 (at u = v = 2f = 3.0)</div>
-            </div>
-            <div class="ctl">
-              <label>Lens position u <output id="uVal"></output></label>
-              <input type="range" id="uSlider" min="1.6" max="9.8" step="0.01" value="1.84" />
-              <div class="hint">Range [f + 0.1, D &minus; 0.2] &nbsp;·&nbsp; out-of-focus light is blurred on the screen</div>
-            </div>
-            <div class="btnrow">
-              <button id="snap1" class="ob-btn primary" title="u1 = (D - sqrt(D^2 - 4fD))/2">Snap to Sharp Focus — u&#8321;</button>
-              <button id="snap2" class="ob-btn primary" title="u2 = (D + sqrt(D^2 - 4fD))/2">Snap to Sharp Focus — u&#8322;</button>
-            </div>
-            <table class="readout">
-              <tr><td>v = D &minus; u</td><td id="rV"></td></tr>
-              <tr><td>m = &minus;v/u &nbsp;(negative = inverted)</td><td id="rM"></td></tr>
-              <tr><td>u&#8321; = (D &minus; &radic;&Delta;)/2</td><td id="rU1"></td></tr>
-              <tr><td>u&#8322; = (D + &radic;&Delta;)/2</td><td id="rU2"></td></tr>
-              <tr><td>focus error |1/u + 1/v &minus; 1/f|</td><td id="rErr"></td></tr>
-              <tr><td>image state</td><td id="rState"></td></tr>
-            </table>
-          </section>
-
-          <section class="ob-card">
             <h2>Camera views</h2>
             <div class="btnrow">
               <button id="viewSide" class="ob-btn">Side view</button>
@@ -271,17 +189,6 @@
               <button id="viewObject" class="ob-btn">Object view</button>
             </div>
             <div class="hint"><b>Observer view</b> puts the eye between lens and screen, facing the screen face &mdash; the projected image appears <b>inverted</b> (rendered as the vertically flipped, &ldquo;b&rdquo;-like variant). <b>Object view</b> shows the upright object for comparison. The screen is <b>half-transparent</b>: the image is visible from both sides &mdash; from behind it appears mirror-reversed (as with a real translucent screen).</div>
-          </section>
-
-          <section class="ob-card graph-card">
-            <h2>D&ndash;u graph</h2>
-            <canvas id="graph" aria-label="Graph of screen distance D versus lens position u"></canvas>
-            <div class="legend">
-              <span><span class="dot" style="background:#2f6bff"></span>D = u&sup2; / (u &minus; f)</span>
-              <span><span class="dot" style="background:#16a34a"></span>Sharp-focus u&#8321;, u&#8322;</span>
-              <span><span class="dot" style="background:#d92d20"></span>Minimum (2f, 4f)</span>
-              <span><span class="dot" style="background:#f59e0b"></span>Current (u, D)</span>
-            </div>
           </section>
 
           </div>
@@ -357,8 +264,6 @@
      m = -v/u,  u1,2 = (D -+ sqrt(D^2 - 4fD)) / 2  (D >= 4f).
      ============================================================ */
   const F       = 1.5;
-  const D_MIN   = 4 * F;            // 6.0
-  const U_LO    = F + 0.1;          // lens slider lower bound
   const SCREEN_WORLD_H = 2.6;       // screen face height (world units)
   const IMG_WORLD       = 0.9;      // image-mesh plane side (matches object plane)
   const IMG_OFFSET      = 0.04;     // image mesh floats this far in front of the screen
@@ -412,11 +317,6 @@
 
   /* ---------------- DOM ---------------- */
   const $ = (id) => document.getElementById(id);
-  const dSlider = $('dSlider'), uSlider = $('uSlider');
-  const dVal = $('dVal'), uVal = $('uVal');
-  const rV = $('rV'), rM = $('rM'), rU1 = $('rU1'), rU2 = $('rU2'),
-        rErr = $('rErr'), rState = $('rState');
-  const graphCanvas = $('graph');
 
   /* ---------------- canvas helpers (no external images) ---------------- */
   const FILTER_OK = (() => {
@@ -848,114 +748,6 @@
     }
     p.needsUpdate = true;
   }
-
-  /* ---------------- 2D graph: D vs u (site light theme) ---------------- */
-  function drawGraph() {
-    const dpr = Math.min(window.devicePixelRatio, 2);
-    const cssW = graphCanvas.clientWidth || 348, cssH = 300;
-    if (graphCanvas.width !== Math.round(cssW * dpr)) {
-      graphCanvas.width = Math.round(cssW * dpr);
-      graphCanvas.height = Math.round(cssH * dpr);
-    }
-    graphCanvas.style.height = cssH + 'px';
-    const g = graphCanvas.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#ffffff';
-    g.fillRect(0, 0, cssW, cssH);
-
-    const L = 46, R = 12, T = 18, B = 36;
-    const uMin = 1.5, uMax = 17.5, dMin = 0, dMax = 19.5;
-    const X = (u) => L + (u - uMin) / (uMax - uMin) * (cssW - L - R);
-    const Y = (D) => cssH - B - (D - dMin) / (dMax - dMin) * (cssH - T - B);
-
-    // grid + tick labels
-    g.font = '11px Inter, "Segoe UI", Arial, sans-serif';
-    g.lineWidth = 1;
-    for (let u = 2; u <= 16; u += 2) {
-      g.strokeStyle = '#e8edf6';
-      g.beginPath(); g.moveTo(X(u), T); g.lineTo(X(u), cssH - B); g.stroke();
-      g.fillStyle = '#667085'; g.textAlign = 'center';
-      g.fillText(String(u), X(u), cssH - B + 14);
-    }
-    for (let D = 0; D <= 18; D += 3) {
-      g.strokeStyle = '#e8edf6';
-      g.beginPath(); g.moveTo(L, Y(D)); g.lineTo(cssW - R, Y(D)); g.stroke();
-      g.fillStyle = '#667085'; g.textAlign = 'right';
-      g.fillText(String(D), L - 6, Y(D) + 4);
-    }
-    // axes
-    g.strokeStyle = '#98a2b3';
-    g.beginPath(); g.moveTo(L, T); g.lineTo(L, cssH - B); g.lineTo(cssW - R, cssH - B); g.stroke();
-    g.fillStyle = '#475467';
-    g.textAlign = 'right'; g.fillText('u', cssW - R, cssH - 8);
-    g.textAlign = 'left';  g.fillText('D', 10, 14);
-    g.textAlign = 'left';  g.fillStyle = '#2f6bff';
-    g.fillText('D = u\u00B2 / (u \u2212 f)', L + 8, T + 2);
-
-    // curve D = u^2/(u - f)
-    g.strokeStyle = '#2f6bff';
-    g.lineWidth = 2;
-    g.beginPath();
-    let started = false;
-    for (let u = 1.55; u <= 17.4; u += 0.02) {
-      const Dv = (u * u) / (u - F);
-      if (Dv > dMax) break;
-      const x = X(u), y = Y(Dv);
-      if (!started) { g.moveTo(x, y); started = true; } else g.lineTo(x, y);
-    }
-    g.stroke();
-
-    const d = derived();
-
-    // sharp-focus roots for the current D
-    g.strokeStyle = '#16a34a';
-    g.lineWidth = 1.6;
-    for (const ur of [d.u1, d.u2]) {
-      if (ur >= uMin && ur <= uMax && state.D <= dMax) {
-        g.beginPath(); g.arc(X(ur), Y(state.D), 4.5, 0, Math.PI * 2); g.stroke();
-      }
-    }
-
-    // minimum marker (2f, 4f) = (3, 6)
-    g.fillStyle = '#d92d20';
-    g.beginPath(); g.arc(X(2 * F), Y(4 * F), 5, 0, Math.PI * 2); g.fill();
-    g.font = '600 11px Inter, "Segoe UI", Arial, sans-serif';
-    g.textAlign = 'left';
-    g.fillText('min (2f, 4f) = (3, 6)', X(2 * F) + 8, Y(4 * F) + 14);
-
-    // live dot for current (u, D) with dashed guides
-    const cx = X(state.u), cy = Y(state.D);
-    g.strokeStyle = 'rgba(245, 158, 11, .45)';
-    g.lineWidth = 1;
-    g.setLineDash([4, 4]);
-    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cssH - B); g.moveTo(cx, cy); g.lineTo(L, cy); g.stroke();
-    g.setLineDash([]);
-    g.fillStyle = '#f59e0b';
-    g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.stroke();
-  }
-
-  /* ---------------- readouts ---------------- */
-  function updateReadouts(d) {
-    dVal.textContent = state.D.toFixed(2);
-    uVal.textContent = state.u.toFixed(2);
-    rV.textContent = d.v.toFixed(3);
-    rM.textContent = d.m.toFixed(3);
-    rU1.textContent = d.u1.toFixed(3);
-    rU2.textContent = d.u2.toFixed(3);
-    rErr.textContent = d.err.toFixed(4);
-    if (d.err < 0.01) {
-      rState.textContent = 'SHARP focus';
-      rState.style.color = 'var(--green-600)';
-    } else if (d.err < 0.08) {
-      rState.textContent = 'slightly out of focus';
-      rState.style.color = 'var(--amber-500)';
-    } else {
-      rState.textContent = 'out of focus — blurred';
-      rState.style.color = '#d92d20';
-    }
-  }
-
   /* ---------------- master update ---------------- */
   function updateAll() {
     const { D, u } = state;
@@ -983,37 +775,7 @@
 
     updateScreenTexture(d.m, d.err);
     updateImageTexture(d.err);
-    updateReadouts(d);
-    drawGraph();
   }
-
-  /* ---------------- controls wiring ---------------- */
-  dSlider.addEventListener('input', () => {
-    state.D = parseFloat(dSlider.value);
-    const lo = U_LO, hi = state.D - 0.2;
-    if (state.u < lo) state.u = lo;
-    if (state.u > hi) state.u = hi;
-    uSlider.min = String(lo);
-    uSlider.max = String(hi);
-    uSlider.value = String(state.u);
-    updateAll();
-  });
-
-  uSlider.addEventListener('input', () => {
-    state.u = parseFloat(uSlider.value);
-    updateAll();
-  });
-
-  $('snap1').addEventListener('click', () => {
-    state.u = derived().u1;               // u1 = (D - sqrt(D^2 - 4fD)) / 2
-    uSlider.value = String(state.u);
-    updateAll();
-  });
-  $('snap2').addEventListener('click', () => {
-    state.u = derived().u2;               // u2 = (D + sqrt(D^2 - 4fD)) / 2
-    uSlider.value = String(state.u);
-    updateAll();
-  });
 
   /* ---------------- camera view presets ---------------- */
   function setView(px, py, pz, tx, ty, tz) {
@@ -1042,12 +804,6 @@
     new ResizeObserver(resize).observe(viewport);
   }
   resize();
-
-  // initialize sliders from state
-  uSlider.min = String(U_LO);
-  uSlider.max = String(state.D - 0.2);
-  uSlider.value = String(state.u);
-  dSlider.value = String(state.D);
 
   updateAll();
   renderer.setAnimationLoop(() => {
