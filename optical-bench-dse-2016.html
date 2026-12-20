@@ -416,11 +416,14 @@
   scene.add(grid);
 
   /* ---------------- light-box housing + illuminated object 'P' at x = 0 ---------------- */
+  // White lamp-house box, deep along the optical axis (X). The front face stays
+  // at x = -0.055, just behind the 'P' plane, so the extra depth grows backwards.
+  const HOUSING_D = 2.4;
   const housing = new THREE.Mesh(
-    new THREE.BoxGeometry(1.05, 1.4 * KY, 1.4 * KY),
-    new THREE.MeshStandardMaterial({ color: 0x232a3d, roughness: 0.5, metalness: 0.4 })
+    new THREE.BoxGeometry(HOUSING_D, 1.4 * KY, 1.4 * KY),
+    new THREE.MeshStandardMaterial({ color: 0xf4f6f9, roughness: 0.6, metalness: 0.05 })
   );
-  housing.position.set(-0.58, 0, 0);
+  housing.position.set(-0.055 - HOUSING_D / 2, 0, 0);
   scene.add(housing);
 
   // Object texture: bright 'P' on transparent background (no ring).
@@ -435,7 +438,9 @@
   objTex.colorSpace = THREE.SRGBColorSpace;
   const objectMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(GLYPH_PLANE, GLYPH_PLANE),
-    new THREE.MeshBasicMaterial({ map: objTex, transparent: true, side: THREE.DoubleSide })
+    // toneMapped: false — the glyph is lit ink (a light source), so it keeps its
+    // full brightness instead of being compressed by ACES against the white box.
+    new THREE.MeshBasicMaterial({ map: objTex, transparent: true, side: THREE.DoubleSide, toneMapped: false })
   );
   objectMesh.rotation.y = Math.PI / 2;    // normal +X: faces the lens (unmirrored from the lens side)
   objectMesh.position.set(0.02, 0, 0);
@@ -637,7 +642,7 @@
     new THREE.PlaneGeometry(GLYPH_PLANE, GLYPH_PLANE),
     // DoubleSide: the projected image is also visible from behind the screen
     // (it will then appear mirror-reversed, as with a real translucent screen).
-    new THREE.MeshBasicMaterial({ map: imgTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ map: imgTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
   );
   // Spec-required explicit mesh rotation (not an accidental UV flip). Combined
   // with the horizontally mirrored texture (see updateImageTexture), the net
@@ -710,9 +715,10 @@
   }
   const dimU = makeDashedLine(), dimV = makeDashedLine(), dimD = makeDashedLine();
   const tickU = makeTickLine(), tickV = makeTickLine(), tickD = makeTickLine();
-  const lblU = new TextLabel('#cfe4ff', 0.36);
-  const lblV = new TextLabel('#cfe4ff', 0.36);
-  const lblD = new TextLabel('#cfe4ff', 0.36);
+  // Dimension readouts (u, v, D): large enough to read in the whole-bench view.
+  const lblU = new TextLabel('#cfe4ff', 1.0);
+  const lblV = new TextLabel('#cfe4ff', 1.0);
+  const lblD = new TextLabel('#cfe4ff', 1.0);
   scene.add(lblU.sprite, lblV.sprite, lblD.sprite);
 
   function setDim(line, ticks, x0, x1, y) {
