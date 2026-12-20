@@ -21,7 +21,7 @@
     /* bench layout: control panel + 3D stage */
     .bench {
       display: grid;
-      grid-template-columns: 384px minmax(0, 1fr);
+      grid-template-columns: 1fr;   /* controls on top, stage below */
       gap: 22px;
       align-items: start;
     }
@@ -31,12 +31,21 @@
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-md);
       padding: 20px;
-      max-height: 820px;
-      overflow-y: auto;
+    }
+    /* control cards flow in a responsive grid above the stage */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (min-width: 1024px) {
+      /* wide graph gets its own full-width row */
+      .panel-grid .graph-card { grid-column: 1 / -1; }
     }
     .bench-stage {
       position: relative;
-      height: 820px;
+      height: 700px;
       border-radius: var(--radius-lg);
       overflow: hidden;
       background: linear-gradient(160deg, #0a1633, #102148);
@@ -68,7 +77,6 @@
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 16px 18px;
-      margin-bottom: 14px;
     }
     .ob-card h2 {
       font-family: var(--font-head);
@@ -162,8 +170,6 @@
     }
 
     @media (max-width: 980px) {
-      .bench { grid-template-columns: 1fr; }
-      .bench-panel { max-height: none; }
       .bench-stage { height: 62vh; min-height: 420px; }
     }
   </style>
@@ -223,6 +229,8 @@
           <h2 class="panel-title">Optical Bench — Figure 5.1</h2>
           <p class="panel-sub">Convex lens forming a real image on an opaque screen &nbsp;·&nbsp; f = 1.5 (scene units) &nbsp;·&nbsp; optical axis along +X</p>
 
+          <div class="panel-grid">
+
           <section class="ob-card">
             <h2>(a) Answers</h2>
             <p><span class="tag">(a)(i)</span> <b>Convex (converging) lens</b> — a real image can be focused onto an opaque screen.</p>
@@ -265,7 +273,7 @@
             <div class="hint"><b>Observer view</b> puts the eye between lens and screen, facing the screen face &mdash; the projected image appears <b>inverted</b> (rendered as the vertically flipped, &ldquo;b&rdquo;-like variant). <b>Object view</b> shows the upright object for comparison. The screen is <b>half-transparent</b>: the image is visible from both sides &mdash; from behind it appears mirror-reversed (as with a real translucent screen).</div>
           </section>
 
-          <section class="ob-card">
+          <section class="ob-card graph-card">
             <h2>D&ndash;u graph</h2>
             <canvas id="graph" aria-label="Graph of screen distance D versus lens position u"></canvas>
             <div class="legend">
@@ -275,6 +283,8 @@
               <span><span class="dot" style="background:#f59e0b"></span>Current (u, D)</span>
             </div>
           </section>
+
+          </div>
 
         </aside>
 
