@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <title>Optical Bench — DSE 2016 Question | Interactive Lesson | DSE Ben Sir</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive 3D lesson for the 2016 DSE optical-bench question: a convex lens forms a real image on an opaque screen. Move the lens, snap to the two sharp-focus positions, and explore magnification and image inversion.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/site.css?v=2">
+  <link rel="shortcut icon" href="img/dseben_logo_light.png">
+  <script>document.documentElement.classList.add("js");</script>
+
+  <style>
+    /* ---- lesson-specific styles (built on the site design system) ---- */
+
+    /* bench layout: control panel + 3D stage */
+    .bench {
+      display: grid;
+      grid-template-columns: 384px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .bench-panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      max-height: 820px;
+      overflow-y: auto;
+    }
+    .bench-stage {
+      position: relative;
+      height: 820px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(160deg, #0a1633, #102148);
+      border: 1px solid rgba(143, 181, 255, .22);
+      box-shadow: var(--shadow-md);
+    }
+    #viewport { position: absolute; inset: 0; }
+    #viewport canvas { display: block; }
+    .bench-hint {
+      position: absolute;
+      left: 16px;
+      bottom: 12px;
+      margin: 0;
+      color: rgba(219, 231, 255, .72);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .panel-title {
+      font-family: var(--font-head);
+      font-size: 19px;
+      color: var(--ink);
+      margin: 2px 0 4px;
+    }
+    .panel-sub { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
+
+    .ob-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .ob-card h2 {
+      font-family: var(--font-head);
+      font-size: 13.5px;
+      margin: 0 0 10px;
+      color: var(--blue-600);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+    .ob-card p { margin: 8px 0; font-size: 14.5px; color: #344054; }
+    .ob-card b, .ob-card strong { color: var(--navy-900); }
+    .tag {
+      display: inline-block;
+      background: var(--sky-100);
+      color: var(--blue-600);
+      border-radius: 999px;
+      padding: 1px 9px;
+      font-weight: 700;
+      font-size: 12px;
+      margin-right: 4px;
+    }
+
+    .ctl { margin: 12px 0; }
+    .ctl label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+    .ctl output { color: var(--amber-500); font-variant-numeric: tabular-nums; font-weight: 700; }
+    input[type=range] { width: 100%; accent-color: var(--blue-500); }
+    .hint { color: var(--muted); font-size: 12.5px; margin-top: 5px; line-height: 1.45; }
+
+    .btnrow { display: flex; gap: 8px; margin: 12px 0; }
+    .ob-btn {
+      flex: 1;
+      background: #fff;
+      color: var(--navy-900);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 8px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .ob-btn:hover { border-color: var(--blue-400); color: var(--blue-600); background: #f3f7ff; }
+    .ob-btn.primary { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+    .ob-btn.primary:hover { background: var(--blue-500); border-color: var(--blue-500); color: #fff; }
+
+    table.readout { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    table.readout td {
+      padding: 5px 2px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      color: #344054;
+    }
+    table.readout td:last-child {
+      text-align: right;
+      color: var(--navy-900);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    #rState { font-weight: 700; }
+
+    #graph {
+      width: 100%;
+      display: block;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+
+    @media (max-width: 980px) {
+      .bench { grid-template-columns: 1fr; }
+      .bench-panel { max-height: none; }
+      .bench-stage { height: 62vh; min-height: 420px; }
+    }
+  </style>
+
+  <!-- ES module import map: Three.js r160 + addons from CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+        <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+      </a>
+      <button class="nav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#about">About Ben Sir</a></li>
+          <li><a href="index.html#courses">Courses</a></li>
+          <li><a href="index.html#testimonials">Reviews</a></li>
+          <li class="nav-cta"><a href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="index.html#courses">Courses</a> &nbsp;/&nbsp; <a href="wave.html">Waves</a> &nbsp;/&nbsp; Optical bench</p>
+      <div class="hero-grid">
+        <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="3.8" ry="8.5"/><path d="M2 12h20"/><circle cx="5.5" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r=".9" fill="currentColor" stroke="none"/></svg></div>
+        <div>
+          <h1>Optical Bench — Convex Lens Real Image</h1>
+          <p class="lead">The 2016 DSE optical-bench question as an interactive 3D experiment: a convex lens projects a real image onto an opaque screen. Move the lens and screen, snap to the two sharp-focus positions, and see why the image is inverted.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="bench reveal">
+
+        <aside class="bench-panel">
+          <h2 class="panel-title">Optical Bench — Figure 5.1</h2>
+          <p class="panel-sub">Convex lens forming a real image on an opaque screen &nbsp;·&nbsp; f = 1.5 (scene units) &nbsp;·&nbsp; optical axis along +X</p>
+
+          <section class="ob-card">
+            <h2>(a) Answers</h2>
+            <p><span class="tag">(a)(i)</span> <b>Convex (converging) lens</b> — a real image can be focused onto an opaque screen.</p>
+            <p><span class="tag">(a)(ii)</span> The image on the screen is <b>rotated 180&deg;</b> (both vertically and horizontally inverted) compared to the object &ldquo;P&rdquo;.</p>
+          </section>
+
+          <section class="ob-card">
+            <h2>(b) Bench controls</h2>
+            <div class="ctl">
+              <label>Screen distance D <output id="dVal"></output></label>
+              <input type="range" id="dSlider" min="6" max="18" step="0.05" value="10" />
+              <div class="hint">Range [6.0, 18.0] &nbsp;·&nbsp; minimum for a real image: D<sub>min</sub> = 4f = 6.0 (at u = v = 2f = 3.0)</div>
+            </div>
+            <div class="ctl">
+              <label>Lens position u <output id="uVal"></output></label>
+              <input type="range" id="uSlider" min="1.6" max="9.8" step="0.01" value="1.84" />
+              <div class="hint">Range [f + 0.1, D &minus; 0.2] &nbsp;·&nbsp; out-of-focus light is blurred on the screen</div>
+            </div>
+            <div class="btnrow">
+              <button id="snap1" class="ob-btn primary" title="u1 = (D - sqrt(D^2 - 4fD))/2">Snap to Sharp Focus — u&#8321;</button>
+              <button id="snap2" class="ob-btn primary" title="u2 = (D + sqrt(D^2 - 4fD))/2">Snap to Sharp Focus — u&#8322;</button>
+            </div>
+            <table class="readout">
+              <tr><td>v = D &minus; u</td><td id="rV"></td></tr>
+              <tr><td>m = &minus;v/u &nbsp;(negative = inverted)</td><td id="rM"></td></tr>
+              <tr><td>u&#8321; = (D &minus; &radic;&Delta;)/2</td><td id="rU1"></td></tr>
+              <tr><td>u&#8322; = (D + &radic;&Delta;)/2</td><td id="rU2"></td></tr>
+              <tr><td>focus error |1/u + 1/v &minus; 1/f|</td><td id="rErr"></td></tr>
+              <tr><td>image state</td><td id="rState"></td></tr>
+            </table>
+          </section>
+
+          <section class="ob-card">
+            <h2>Camera views</h2>
+            <div class="btnrow">
+              <button id="viewSide" class="ob-btn">Side view</button>
+              <button id="viewObserver" class="ob-btn">Observer view</button>
+              <button id="viewObject" class="ob-btn">Object view</button>
+            </div>
+            <div class="hint"><b>Observer view</b> puts the eye between lens and screen, facing the screen face &mdash; the projected image appears <b>inverted</b> (rendered as the vertically flipped, &ldquo;b&rdquo;-like variant). <b>Object view</b> shows the upright object for comparison. The screen is <b>half-transparent</b>: the image is visible from both sides &mdash; from behind it appears mirror-reversed (as with a real translucent screen).</div>
+          </section>
+
+          <section class="ob-card">
+            <h2>D&ndash;u graph</h2>
+            <canvas id="graph" aria-label="Graph of screen distance D versus lens position u"></canvas>
+            <div class="legend">
+              <span><span class="dot" style="background:#2f6bff"></span>D = u&sup2; / (u &minus; f)</span>
+              <span><span class="dot" style="background:#16a34a"></span>Sharp-focus u&#8321;, u&#8322;</span>
+              <span><span class="dot" style="background:#d92d20"></span>Minimum (2f, 4f)</span>
+              <span><span class="dot" style="background:#f59e0b"></span>Current (u, D)</span>
+            </div>
+          </section>
+
+        </aside>
+
+        <div class="bench-stage">
+          <div id="viewport"></div>
+          <p class="bench-hint">Drag to orbit &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; right-drag to pan</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Want to master optics step by step?</h2>
+          <p>Book a one-on-one Zoom session with Ben Sir — or ask a free question on WhatsApp.</p>
+        </div>
+        <a class="btn btn-whatsapp" href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Chat with Ben Sir</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+            <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+          </a>
+          <p>One-on-one online Physics tutoring for DSE and HKAL students. Personalised notes, daily homework help and proven exam technique.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#about">About Ben Sir</a></li>
+            <li><a href="index.html#courses">Courses</a></li>
+            <li><a href="index.html#testimonials">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="https://wa.me/85291634049" target="_blank" rel="noopener">WhatsApp: +852 9163 4049</a></li>
+            <li><a href="index.html#contact">Ask a free question</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> DSE Ben Sir. All rights reserved.</span>
+        <span>Physics tutoring for DSE &amp; HKAL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+  /* ============================================================
+     STRICT PHYSICS & COORDINATE CONTRACT
+     Optical axis along X:  object 'P' at x=0, lens at x=u,
+     opaque screen at x=D, so v = D - u.
+     f = 1.5,  1/f = 1/u + 1/v,  D = u^2/(u-f),  D_min = 4f = 6,
+     m = -v/u,  u1,2 = (D -+ sqrt(D^2 - 4fD)) / 2  (D >= 4f).
+     ============================================================ */
+  const F       = 1.5;
+  const D_MIN   = 4 * F;            // 6.0
+  const U_LO    = F + 0.1;          // lens slider lower bound
+  const SCREEN_WORLD_H = 2.6;       // screen face height (world units)
+  const IMG_WORLD       = 0.9;      // image-mesh plane side (matches object plane)
+  const IMG_OFFSET      = 0.04;     // image mesh floats this far in front of the screen
+  const OBJ_X           = 0.02;     // object plane x (rays start exactly on it)
+
+  /* ---- glyph ink geometry (measured, never guessed) ------------------------
+     The object 'P', the projected image and the gold rays must line up exactly:
+     the rays start on the object's ink and end on the image's ink. Canvas text
+     metrics with textBaseline 'middle' do NOT centre the ink on the anchor, so
+     the glyph's real ink box is measured once here and every size below is
+     derived from it. Text metrics scale linearly with the font size. */
+  const GLYPH_FONT_PX   = 170;      // 'P' font size on the object & image canvases
+  const GLYPH_FONT_REF  = 200;      // font size at which the ink box is measured
+  const GLYPH_CANVAS_PX = 256;      // object & image canvases (both 0.9-world planes)
+  const GLYPH_INK = (() => {
+    const g = document.createElement('canvas').getContext('2d');
+    g.font = `700 ${GLYPH_FONT_REF}px Georgia, "Times New Roman", serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const m = g.measureText('P');
+    const asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+    if (Number.isFinite(asc) && Number.isFinite(desc) && asc + desc > 0.1 * GLYPH_FONT_REF) {
+      return { asc, desc };
+    }
+    return { asc: 0.40 * GLYPH_FONT_REF, desc: 0.30 * GLYPH_FONT_REF }; // fallback estimate
+  })();
+  const INK_HALF_REF = (GLYPH_INK.asc + GLYPH_INK.desc) / 2; // ink half-height at REF size
+  const INK_CY_REF   = (GLYPH_INK.desc - GLYPH_INK.asc) / 2; // ink centre vs anchor (canvas y down)
+  // Ray origin height = the object glyph's ink half-height in world units.
+  // Object and image canvases are identical (GLYPH_CANVAS_PX px on a
+  // IMG_WORLD plane) and use the same font size, so the projected ink is
+  // exactly |m| x the object ink: at sharp focus the rays, which converge at
+  // m x RAY_H, land precisely on the top / bottom of the projected glyph.
+  const RAY_H = INK_HALF_REF * (GLYPH_FONT_PX / GLYPH_FONT_REF) * (IMG_WORLD / GLYPH_CANVAS_PX);
+
+  const state = { D: 10.0, u: 0 };
+  // start at u1 for D = 10 so the scene opens sharply focused
+  state.u = (state.D - Math.sqrt(state.D * state.D - 4 * F * state.D)) / 2;
+
+  function derived() {
+    const { D, u } = state;
+    const v  = D - u;                       // v = D - u
+    const m  = -v / u;                      // magnification (negative = inverted)
+    const delta = D * D - 4 * F * D;        // discriminant
+    const sq    = Math.sqrt(Math.max(0, delta));
+    const u1 = (D - sq) / 2;
+    const u2 = (D + sq) / 2;
+    const err = Math.abs(1 / u + 1 / v - 1 / F);   // focus error
+    return { v, m, u1, u2, err };
+  }
+
+  /* ---------------- DOM ---------------- */
+  const $ = (id) => document.getElementById(id);
+  const dSlider = $('dSlider'), uSlider = $('uSlider');
+  const dVal = $('dVal'), uVal = $('uVal');
+  const rV = $('rV'), rM = $('rM'), rU1 = $('rU1'), rU2 = $('rU2'),
+        rErr = $('rErr'), rState = $('rState');
+  const graphCanvas = $('graph');
+
+  /* ---------------- canvas helpers (no external images) ---------------- */
+  const FILTER_OK = (() => {
+    const c = document.createElement('canvas').getContext('2d');
+    return typeof c.filter === 'string';
+  })();
+
+  // Draws an upright 'P' centered at the current transform origin.
+  // Blur emulates the circle of confusion when the lens is out of focus.
+  function drawGlyph(g, sizePx, blurPx, alpha) {
+    g.save();
+    g.font = `700 ${sizePx}px Georgia, "Times New Roman", serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    // Centre the glyph's INK box (not its em box) on the origin - see GLYPH_INK
+    // above. Without this the 'P' sits slightly high and the ray endpoints miss
+    // the glyph extremes.
+    g.translate(0, -INK_CY_REF * (sizePx / GLYPH_FONT_REF));
+    g.fillStyle = '#ffd75e';
+    if (FILTER_OK) {
+      g.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+      g.globalAlpha = alpha;
+      g.fillText('P', 0, 0);
+      g.filter = 'none';
+    } else {
+      // Fallback blur: several offset, low-alpha copies.
+      const n = 12, r = blurPx * 0.9;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        g.globalAlpha = alpha / (i * 0.7 + 1);
+        g.fillText('P', Math.cos(a) * r, Math.sin(a) * r);
+      }
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+
+  /* ---------------- renderer / scene / camera ---------------- */
+  const viewport = $('viewport');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  viewport.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a1633);   // site navy-900
+  scene.fog = new THREE.Fog(0x0a1633, 34, 80);
+
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 250);
+  // Default: three-quarter view from the LENS side, so the screen face (where the
+  // real image lands) is clearly visible on load instead of edge-on.
+  camera.position.set(0.8, 3.6, 11.5);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(8.0, 0, 0);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 3;
+  controls.maxDistance = 70;
+  controls.maxPolarAngle = Math.PI * 0.55;
+
+  /* ---------------- lighting (clean, no shadows needed) ---------------- */
+  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x2a2620, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 1.7);
+  key.position.set(6, 10, 8);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x88aaff, 0.5);
+  fill.position.set(-8, 4, -6);
+  scene.add(fill);
+
+  /* ---------------- optical rail + floor grid ---------------- */
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x39415a, roughness: 0.5, metalness: 0.65 });
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(22.5, 0.16, 0.55), metalMat);
+  rail.position.set(9, -1.35, 0);
+  scene.add(rail);
+  const grid = new THREE.GridHelper(46, 46, 0x2c3a5c, 0x1a2338);
+  grid.position.set(9, -1.46, 0);
+  scene.add(grid);
+
+  /* ---------------- light-box housing + illuminated object 'P' at x = 0 ---------------- */
+  const housing = new THREE.Mesh(
+    new THREE.BoxGeometry(1.05, 1.4, 1.4),
+    new THREE.MeshStandardMaterial({ color: 0x232a3d, roughness: 0.5, metalness: 0.4 })
+  );
+  housing.position.set(-0.58, 0, 0);
+  scene.add(housing);
+
+  const lampGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.06, 1.15),
+    new THREE.MeshBasicMaterial({ color: 0xffe9a8 })
+  );
+  lampGlow.rotation.y = Math.PI / 2;      // normal +X (toward the lens)
+  lampGlow.position.set(-0.045, 0, 0);
+  scene.add(lampGlow);
+
+  // Object texture: bright 'P' on transparent background.
+  const objCanvas = makeCanvas(256, 256);
+  {
+    const g = objCanvas.getContext('2d');
+    g.save(); g.translate(128, 128); drawGlyph(g, GLYPH_FONT_PX, 0, 1); g.restore();
+  }
+  const objTex = new THREE.CanvasTexture(objCanvas);
+  objTex.colorSpace = THREE.SRGBColorSpace;
+  const objectMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.9, 0.9),
+    new THREE.MeshBasicMaterial({ map: objTex, transparent: true, side: THREE.DoubleSide })
+  );
+  objectMesh.rotation.y = Math.PI / 2;    // normal +X: faces the lens (unmirrored from the lens side)
+  objectMesh.position.set(0.02, 0, 0);
+  scene.add(objectMesh);
+
+  /* ---------------- text-label sprites (canvas based, no external assets) ---------------- */
+  class TextLabel {
+    constructor(color = '#e8eeff', worldH = 0.42) {
+      this.canvas = makeCanvas(8, 8);
+      this.ctx = this.canvas.getContext('2d');
+      this.tex = new THREE.CanvasTexture(this.canvas);
+      this.tex.colorSpace = THREE.SRGBColorSpace;
+      this.mat = new THREE.SpriteMaterial({ map: this.tex, transparent: true, depthTest: false });
+      this.sprite = new THREE.Sprite(this.mat);
+      this.sprite.renderOrder = 20;
+      this.color = color;
+      this.worldH = worldH;
+    }
+    set(text) {
+      const fs = 44, pad = 12;
+      const c = this.canvas, g = this.ctx;
+      const font = `600 ${fs}px Inter, "Segoe UI", Arial, sans-serif`;
+      g.font = font;
+      const w = Math.ceil(g.measureText(text).width) + pad * 2;
+      const h = Math.ceil(fs * 1.5);
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      g.clearRect(0, 0, w, h);
+      g.font = font;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.shadowColor = 'rgba(0,0,0,0.85)';
+      g.shadowBlur = 8;
+      g.fillStyle = this.color;
+      g.fillText(text, w / 2, h / 2);
+      this.tex.needsUpdate = true;
+      this.sprite.scale.set(this.worldH * w / h, this.worldH, 1);
+    }
+  }
+
+  const objLabel = new TextLabel('#ffe9a8', 0.4);
+  objLabel.set("Object 'P'  (x = 0)");
+  objLabel.sprite.position.set(-0.55, 1.1, 0);
+  scene.add(objLabel.sprite);
+
+  /* ---------------- convex (biconvex) lens group at x = u ---------------- */
+  const lensGroup = new THREE.Group();
+  scene.add(lensGroup);
+
+  const glass = new THREE.Mesh(
+    new THREE.SphereGeometry(0.85, 40, 28),
+    new THREE.MeshPhongMaterial({
+      color: 0x9fd4ff, transparent: true, opacity: 0.32,
+      shininess: 120, specular: 0xffffff,
+      side: THREE.DoubleSide, depthWrite: false
+    })
+  );
+  glass.scale.set(0.22, 1, 1);            // flattened sphere -> biconvex lens profile
+  lensGroup.add(glass);
+
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.88, 0.05, 16, 48),
+    new THREE.MeshStandardMaterial({ color: 0x777f96, roughness: 0.35, metalness: 0.8 })
+  );
+  rim.rotation.y = Math.PI / 2;           // rim plane perpendicular to the optical axis
+  lensGroup.add(rim);
+
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.12), metalMat);
+  stem.position.set(0, -1.05, 0);
+  lensGroup.add(stem);
+
+  const lensLabel = new TextLabel('#cfe4ff', 0.4);
+  lensLabel.set('Convex lens (x = u)');
+  lensLabel.sprite.position.set(0, 1.25, 0);
+  lensGroup.add(lensLabel.sprite);
+
+  // focal-point ticks F1 (x = u - f) and F2 (x = u + f), carried by the lens group
+  for (const s of [-1, 1]) {
+    const tickGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(s * F, -1.27, 0),
+      new THREE.Vector3(s * F, -1.02, 0)
+    ]);
+    const tick = new THREE.Line(tickGeo, new THREE.LineBasicMaterial({ color: 0xffd54a }));
+    lensGroup.add(tick);
+    const fl = new TextLabel('#ffd54a', 0.28);
+    fl.set(s < 0 ? 'F\u2081' : 'F\u2082');
+    fl.sprite.position.set(s * F, -0.82, 0);
+    lensGroup.add(fl.sprite);
+  }
+
+  /* ---------------- screen texture (CanvasTexture, explicit orientation) ---------------- */
+  const SCREEN_PX = 512;
+  const screenCanvas = makeCanvas(SCREEN_PX, SCREEN_PX);
+  const screenCtx = screenCanvas.getContext('2d');
+  const screenTex = new THREE.CanvasTexture(screenCanvas);
+  screenTex.colorSpace = THREE.SRGBColorSpace;
+
+  function blurPxFromErr(err) { return Math.min(14, err * 22); }
+
+  function updateScreenTexture(m, err) {
+    const g = screenCtx, S = SCREEN_PX;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // opaque screen surface
+    g.fillStyle = '#f7f4ea';
+    g.fillRect(0, 0, S, S);
+    g.strokeStyle = '#d8d2c2';
+    g.lineWidth = 10;
+    g.strokeRect(5, 5, S - 10, S - 10);
+    // Faint projected image.
+    // EXPLICIT ORIENTATION HANDLING (no accidental UV flips): the screen face has
+    // no mesh rotation, so the canvas maps 1:1 to the observer (verified at the
+    // vertex level). The drawing is flipped VERTICALLY here so the glyph reads
+    // like a "b" (stem left, bowl bottom-right) on the screen.
+    const blurPx = blurPxFromErr(err);
+    // Same world size as the bright image mesh (same glyph scaled by |m|), so the
+    // faint projection and the floating image coincide. For very large |m| the
+    // glyph is simply cropped by the canvas, exactly like a real screen crops an
+    // oversized image.
+    const glyphPx = GLYPH_FONT_PX * Math.abs(m) * (IMG_WORLD / GLYPH_CANVAS_PX) * (S / SCREEN_WORLD_H);
+    g.save();
+    g.translate(S / 2, S / 2);
+    g.scale(1, -1);                       // explicit vertical flip -> "b"-like
+    drawGlyph(g, glyphPx, blurPx, 0.30);
+    g.restore();
+    screenTex.needsUpdate = true;
+  }
+
+  /* ---------------- projected-image mesh texture + mesh (rotation.z = PI) ---------------- */
+  const IMG_PX = 256;
+  const imgCanvas = makeCanvas(IMG_PX, IMG_PX);
+  const imgCtx = imgCanvas.getContext('2d');
+  const imgTex = new THREE.CanvasTexture(imgCanvas);
+  imgTex.colorSpace = THREE.SRGBColorSpace;
+
+  function updateImageTexture(err) {
+    const g = imgCtx, S = IMG_PX;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, S, S);
+    // The image mesh below carries the spec-required explicit rotation.z = Math.PI.
+    // A 180 deg mesh rotation flips BOTH axes; to net a VERTICAL flip only (the
+    // requested "b"-like appearance), the texture is pre-mirrored horizontally:
+    //   rot180 ∘ mirrorX = mirrorY   (stem stays left, bowl moves to bottom-right)
+    // Identical font size to the object canvas (same canvas size, same world
+    // plane): the projected glyph is then exactly proportional to the object,
+    // so imageMesh.scale = |m| maps object ink to image ink.
+    const glyphPx = GLYPH_FONT_PX;
+    const blurPx = blurPxFromErr(err) * 0.5;
+    g.save();
+    g.translate(S / 2, S / 2);
+    g.scale(-1, 1);                       // horizontal mirror in texture space
+    drawGlyph(g, glyphPx, blurPx, 0.95);
+    g.restore();
+    imgTex.needsUpdate = true;
+  }
+
+  /* ---------------- opaque screen group at x = D ---------------- */
+  const screenGroup = new THREE.Group();
+  scene.add(screenGroup);
+
+  const screenFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.0, SCREEN_WORLD_H),
+    new THREE.MeshBasicMaterial({
+      map: screenTex,
+      transparent: true,
+      opacity: 0.5,          // half-transparent: the image can be inspected from behind too
+      side: THREE.DoubleSide
+    })
+  );
+  screenFace.rotation.y = -Math.PI / 2;   // plane perpendicular to the optical axis
+  screenGroup.add(screenFace);
+
+  // Thin frame around the screen edge (the old opaque back slab was removed so
+  // the screen can be viewed from both sides).
+  const screenFrame = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.PlaneGeometry(3.0, SCREEN_WORLD_H)),
+    new THREE.LineBasicMaterial({ color: 0x8fa0c4 })
+  );
+  screenFrame.rotation.y = -Math.PI / 2;
+  screenGroup.add(screenFrame);
+
+  const screenLabel = new TextLabel('#f7f4ea', 0.4);
+  screenLabel.set('Opaque screen (x = D)');
+  screenLabel.sprite.position.set(0, 1.72, 0);
+  screenGroup.add(screenLabel.sprite);
+
+  // In-scene annotation making the orientation explicit (answer a(ii)).
+  const imgNote = new TextLabel('#ffd75e', 0.3);
+  imgNote.set('real image \u2014 inverted');
+  imgNote.sprite.position.set(-0.06, -1.68, 0);
+  screenGroup.add(imgNote.sprite);
+
+  // Projected-image mesh: floats just in front of the screen face.
+  const imageGroup = new THREE.Group();
+  imageGroup.rotation.y = -Math.PI / 2;   // face the lens/observer (normal -X, unmirrored)
+  imageGroup.position.x = -IMG_OFFSET;
+  screenGroup.add(imageGroup);
+
+  const imageMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(IMG_WORLD, IMG_WORLD),
+    // DoubleSide: the projected image is also visible from behind the screen
+    // (it will then appear mirror-reversed, as with a real translucent screen).
+    new THREE.MeshBasicMaterial({ map: imgTex, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+  );
+  // Spec-required explicit mesh rotation (not an accidental UV flip). Combined
+  // with the horizontally mirrored texture (see updateImageTexture), the net
+  // orientation seen by the observer is a vertical flip -> "b"-like glyph.
+  imageMesh.rotation.z = Math.PI;
+  imageGroup.add(imageMesh);
+
+  /* ---------------- observer eye marker (canvas drawn, near the screen side) ---------------- */
+  const eyeCanvas = makeCanvas(128, 128);
+  {
+    const g = eyeCanvas.getContext('2d');
+    g.translate(64, 64);
+    g.beginPath();
+    g.moveTo(-46, 0);
+    g.quadraticCurveTo(0, -36, 46, 0);
+    g.quadraticCurveTo(0, 36, -46, 0);
+    g.closePath();
+    g.fillStyle = '#f4f7ff';
+    g.fill();
+    g.strokeStyle = '#20263a';
+    g.lineWidth = 5;
+    g.stroke();
+    g.beginPath(); g.arc(0, 0, 17, 0, Math.PI * 2);
+    g.fillStyle = '#3f7fd6'; g.fill(); g.stroke();
+    g.beginPath(); g.arc(0, 0, 8, 0, Math.PI * 2);
+    g.fillStyle = '#0c101c'; g.fill();
+    g.beginPath(); g.arc(-4, -4, 3, 0, Math.PI * 2);
+    g.fillStyle = '#ffffff'; g.fill();
+  }
+  const eyeTex = new THREE.CanvasTexture(eyeCanvas);
+  eyeTex.colorSpace = THREE.SRGBColorSpace;
+  const eyeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeTex, transparent: true, depthTest: false }));
+  eyeSprite.scale.set(0.62, 0.62, 1);
+  eyeSprite.position.set(-1.2, 0.95, 1.3);
+  eyeSprite.renderOrder = 20;
+  screenGroup.add(eyeSprite);
+
+  const eyeLabel = new TextLabel('#9fe8c9', 0.3);
+  eyeLabel.set("Observer's eye");
+  eyeLabel.sprite.position.set(-1.2, 1.5, 1.3);
+  screenGroup.add(eyeLabel.sprite);
+
+  const sightLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-1.2, 0.95, 1.3),
+      new THREE.Vector3(0, 0, 0)
+    ]),
+    new THREE.LineBasicMaterial({ color: 0x9fe8c9, transparent: true, opacity: 0.35 })
+  );
+  screenGroup.add(sightLine);
+
+  /* ---------------- dashed dimension indicators for u, v, D ---------------- */
+  function makeDashedLine() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    const l = new THREE.Line(g, new THREE.LineDashedMaterial({
+      color: 0x9fb4d8, dashSize: 0.14, gapSize: 0.09, transparent: true, opacity: 0.9
+    }));
+    l.frustumCulled = false;
+    scene.add(l);
+    return l;
+  }
+  function makeTickLine() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x9fb4d8 }));
+    l.frustumCulled = false;
+    scene.add(l);
+    return l;
+  }
+  const dimU = makeDashedLine(), dimV = makeDashedLine(), dimD = makeDashedLine();
+  const tickU = makeTickLine(), tickV = makeTickLine(), tickD = makeTickLine();
+  const lblU = new TextLabel('#cfe4ff', 0.36);
+  const lblV = new TextLabel('#cfe4ff', 0.36);
+  const lblD = new TextLabel('#cfe4ff', 0.36);
+  scene.add(lblU.sprite, lblV.sprite, lblD.sprite);
+
+  function setDim(line, ticks, x0, x1, y) {
+    const p = line.geometry.attributes.position;
+    p.setXYZ(0, x0, y, 0);
+    p.setXYZ(1, x1, y, 0);
+    p.needsUpdate = true;
+    line.computeLineDistances();          // required for LineDashedMaterial
+    const t = ticks.geometry.attributes.position;
+    t.setXYZ(0, x0, y - 0.09, 0); t.setXYZ(1, x0, y + 0.09, 0);
+    t.setXYZ(2, x1, y - 0.09, 0); t.setXYZ(3, x1, y + 0.09, 0);
+    t.needsUpdate = true;
+  }
+
+  /* ---------------- principal rays (gold) ---------------- */
+  const rayGeo = new THREE.BufferGeometry();
+  rayGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(16 * 3), 3));
+  const rays = new THREE.LineSegments(rayGeo, new THREE.LineBasicMaterial({
+    color: 0xffd54a, transparent: true, opacity: 0.7
+  }));
+  rays.frustumCulled = false;
+  scene.add(rays);
+
+  function updateRays(u, v, D) {
+    const p = rays.geometry.attributes.position;
+    let i = 0;
+    const put = (x, y) => { p.setXYZ(i++, x, y, 0); };
+    // Rays start on the object glyph's ink (RAY_H = its measured ink half-height)
+    // and terminate on the image mesh plane (x = D - IMG_OFFSET). At sharp focus
+    // each pair converges exactly on the projected glyph's ink (top / bottom);
+    // out of focus they land spread out on the image plane (circle of confusion).
+    const xImg = D - IMG_OFFSET;
+    for (const s of [1, -1]) {
+      const h = s * RAY_H;
+      // Ray 1: travels parallel to the axis, then refracts through the back focus F2.
+      put(OBJ_X, h); put(u, h);
+      put(u, h);     put(xImg, h * (1 - (xImg - u) / F));
+      // Ray 2: passes through the lens centre, undeviated.
+      put(OBJ_X, h); put(u, 0);
+      put(u, 0);     put(xImg, h * (1 - xImg / u));
+    }
+    p.needsUpdate = true;
+  }
+
+  /* ---------------- 2D graph: D vs u (site light theme) ---------------- */
+  function drawGraph() {
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    const cssW = graphCanvas.clientWidth || 348, cssH = 300;
+    if (graphCanvas.width !== Math.round(cssW * dpr)) {
+      graphCanvas.width = Math.round(cssW * dpr);
+      graphCanvas.height = Math.round(cssH * dpr);
+    }
+    graphCanvas.style.height = cssH + 'px';
+    const g = graphCanvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, cssW, cssH);
+
+    const L = 46, R = 12, T = 18, B = 36;
+    const uMin = 1.5, uMax = 17.5, dMin = 0, dMax = 19.5;
+    const X = (u) => L + (u - uMin) / (uMax - uMin) * (cssW - L - R);
+    const Y = (D) => cssH - B - (D - dMin) / (dMax - dMin) * (cssH - T - B);
+
+    // grid + tick labels
+    g.font = '11px Inter, "Segoe UI", Arial, sans-serif';
+    g.lineWidth = 1;
+    for (let u = 2; u <= 16; u += 2) {
+      g.strokeStyle = '#e8edf6';
+      g.beginPath(); g.moveTo(X(u), T); g.lineTo(X(u), cssH - B); g.stroke();
+      g.fillStyle = '#667085'; g.textAlign = 'center';
+      g.fillText(String(u), X(u), cssH - B + 14);
+    }
+    for (let D = 0; D <= 18; D += 3) {
+      g.strokeStyle = '#e8edf6';
+      g.beginPath(); g.moveTo(L, Y(D)); g.lineTo(cssW - R, Y(D)); g.stroke();
+      g.fillStyle = '#667085'; g.textAlign = 'right';
+      g.fillText(String(D), L - 6, Y(D) + 4);
+    }
+    // axes
+    g.strokeStyle = '#98a2b3';
+    g.beginPath(); g.moveTo(L, T); g.lineTo(L, cssH - B); g.lineTo(cssW - R, cssH - B); g.stroke();
+    g.fillStyle = '#475467';
+    g.textAlign = 'right'; g.fillText('u', cssW - R, cssH - 8);
+    g.textAlign = 'left';  g.fillText('D', 10, 14);
+    g.textAlign = 'left';  g.fillStyle = '#2f6bff';
+    g.fillText('D = u\u00B2 / (u \u2212 f)', L + 8, T + 2);
+
+    // curve D = u^2/(u - f)
+    g.strokeStyle = '#2f6bff';
+    g.lineWidth = 2;
+    g.beginPath();
+    let started = false;
+    for (let u = 1.55; u <= 17.4; u += 0.02) {
+      const Dv = (u * u) / (u - F);
+      if (Dv > dMax) break;
+      const x = X(u), y = Y(Dv);
+      if (!started) { g.moveTo(x, y); started = true; } else g.lineTo(x, y);
+    }
+    g.stroke();
+
+    const d = derived();
+
+    // sharp-focus roots for the current D
+    g.strokeStyle = '#16a34a';
+    g.lineWidth = 1.6;
+    for (const ur of [d.u1, d.u2]) {
+      if (ur >= uMin && ur <= uMax && state.D <= dMax) {
+        g.beginPath(); g.arc(X(ur), Y(state.D), 4.5, 0, Math.PI * 2); g.stroke();
+      }
+    }
+
+    // minimum marker (2f, 4f) = (3, 6)
+    g.fillStyle = '#d92d20';
+    g.beginPath(); g.arc(X(2 * F), Y(4 * F), 5, 0, Math.PI * 2); g.fill();
+    g.font = '600 11px Inter, "Segoe UI", Arial, sans-serif';
+    g.textAlign = 'left';
+    g.fillText('min (2f, 4f) = (3, 6)', X(2 * F) + 8, Y(4 * F) + 14);
+
+    // live dot for current (u, D) with dashed guides
+    const cx = X(state.u), cy = Y(state.D);
+    g.strokeStyle = 'rgba(245, 158, 11, .45)';
+    g.lineWidth = 1;
+    g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cssH - B); g.moveTo(cx, cy); g.lineTo(L, cy); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#f59e0b';
+    g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.stroke();
+  }
+
+  /* ---------------- readouts ---------------- */
+  function updateReadouts(d) {
+    dVal.textContent = state.D.toFixed(2);
+    uVal.textContent = state.u.toFixed(2);
+    rV.textContent = d.v.toFixed(3);
+    rM.textContent = d.m.toFixed(3);
+    rU1.textContent = d.u1.toFixed(3);
+    rU2.textContent = d.u2.toFixed(3);
+    rErr.textContent = d.err.toFixed(4);
+    if (d.err < 0.01) {
+      rState.textContent = 'SHARP focus';
+      rState.style.color = 'var(--green-600)';
+    } else if (d.err < 0.08) {
+      rState.textContent = 'slightly out of focus';
+      rState.style.color = 'var(--amber-500)';
+    } else {
+      rState.textContent = 'out of focus — blurred';
+      rState.style.color = '#d92d20';
+    }
+  }
+
+  /* ---------------- master update ---------------- */
+  function updateAll() {
+    const { D, u } = state;
+    const d = derived();
+
+    lensGroup.position.x = u;             // lens at x = u
+    screenGroup.position.x = D;           // screen at x = D
+
+    // No visual clamp: the mesh scale is the true |m|, so the gold rays always
+    // converge exactly on the top / bottom of the projected glyph. (For D beyond
+    // ~12.25 near u1 the real image is larger than the screen; it then extends
+    // past the screen edge, as a real oversized image would.)
+    const mAbs = Math.abs(d.m);
+    imageMesh.scale.set(mAbs, mAbs, 1);
+
+    updateRays(u, d.v, D);
+
+    // dashed dimension indicators: u (0 -> lens), v (lens -> screen), D (0 -> screen)
+    setDim(dimU, tickU, 0, u, 1.5);
+    setDim(dimV, tickV, u, D, 1.5);
+    setDim(dimD, tickD, 0, D, 1.95);
+    lblU.set(`u = ${u.toFixed(2)}`); lblU.sprite.position.set(u / 2, 1.72, 0);
+    lblV.set(`v = ${d.v.toFixed(2)}`); lblV.sprite.position.set((u + D) / 2, 1.72, 0);
+    lblD.set(`D = ${D.toFixed(2)}`); lblD.sprite.position.set(D / 2, 2.17, 0);
+
+    updateScreenTexture(d.m, d.err);
+    updateImageTexture(d.err);
+    updateReadouts(d);
+    drawGraph();
+  }
+
+  /* ---------------- controls wiring ---------------- */
+  dSlider.addEventListener('input', () => {
+    state.D = parseFloat(dSlider.value);
+    const lo = U_LO, hi = state.D - 0.2;
+    if (state.u < lo) state.u = lo;
+    if (state.u > hi) state.u = hi;
+    uSlider.min = String(lo);
+    uSlider.max = String(hi);
+    uSlider.value = String(state.u);
+    updateAll();
+  });
+
+  uSlider.addEventListener('input', () => {
+    state.u = parseFloat(uSlider.value);
+    updateAll();
+  });
+
+  $('snap1').addEventListener('click', () => {
+    state.u = derived().u1;               // u1 = (D - sqrt(D^2 - 4fD)) / 2
+    uSlider.value = String(state.u);
+    updateAll();
+  });
+  $('snap2').addEventListener('click', () => {
+    state.u = derived().u2;               // u2 = (D + sqrt(D^2 - 4fD)) / 2
+    uSlider.value = String(state.u);
+    updateAll();
+  });
+
+  /* ---------------- camera view presets ---------------- */
+  function setView(px, py, pz, tx, ty, tz) {
+    camera.position.set(px, py, pz);
+    controls.target.set(tx, ty, tz);
+    controls.update();
+  }
+  $('viewSide').addEventListener('click', () => setView(9, 5.5, 15.5, 7.5, 0, 0));
+  $('viewObserver').addEventListener('click', () => {
+    // stand between lens and screen, facing the screen face (the observing position)
+    const cx = Math.max(state.u + 0.6, state.D - 3.0);
+    setView(cx, 1.0, 2.6, state.D, 0, 0);
+  });
+  $('viewObject').addEventListener('click', () => setView(-2.6, 0.9, 2.4, 0, 0, 0));
+
+  /* ---------------- resize + render loop ---------------- */
+  function resize() {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  if ('ResizeObserver' in window) {
+    // the stage size also changes with layout breakpoints / panel scrollbar
+    new ResizeObserver(resize).observe(viewport);
+  }
+  resize();
+
+  // initialize sliders from state
+  uSlider.min = String(U_LO);
+  uSlider.max = String(state.D - 0.2);
+  uSlider.value = String(state.u);
+  dSlider.value = String(state.D);
+
+  updateAll();
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
+  </script>
+</body>
+
+</html>
