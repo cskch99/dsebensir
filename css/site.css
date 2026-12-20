@@ -226,6 +226,11 @@ a:hover { color: var(--blue-500); }
   .nav { background: rgba(8, 17, 40, .9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: rgba(143, 181, 255, .18); }
   .nav .brand { color: #fff; }
   .nav-burger { display: block; }
+  /* On mobile the <nav> wrapper would otherwise stay as an empty flex item
+     (its .nav-links child is absolutely positioned), leaving the burger
+     stranded mid-bar with space-between. Remove it from the flex layout so
+     the burger sits flush right. */
+  .nav-inner nav { display: contents; }
   .nav-links {
     position: absolute;
     top: 72px;
