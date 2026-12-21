@@ -1026,8 +1026,6 @@ a:hover { color: var(--blue-500); }
   padding: 15px 20px 14px;
   box-shadow: var(--shadow-sm);
 }
-.ck-solo { grid-template-columns: 1fr; }
-.ck-solo .ck-name { display: none; }
 .ck-name {
   font-family: var(--font-head);
   font-weight: 700;
