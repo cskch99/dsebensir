@@ -202,21 +202,24 @@ function initBasicCollision() {
             hasCollided = true;
         }
         
-        // Check for wall collisions
+        // Check for wall collisions — stop the simulation instead of
+        // bouncing off the wall (the wall is an external force, so a
+        // bounce would change the system's total momentum)
+        let hitWall = false;
         if (ball1.x - ball1.radius <= 0) {
-            ball1.velocity = Math.abs(ball1.velocity);
             ball1.x = ball1.radius;
+            hitWall = true;
         } else if (ball1.x + ball1.radius >= width) {
-            ball1.velocity = -Math.abs(ball1.velocity);
             ball1.x = width - ball1.radius;
+            hitWall = true;
         }
         
         if (ball2.x - ball2.radius <= 0) {
-            ball2.velocity = Math.abs(ball2.velocity);
             ball2.x = ball2.radius;
+            hitWall = true;
         } else if (ball2.x + ball2.radius >= width) {
-            ball2.velocity = -Math.abs(ball2.velocity);
             ball2.x = width - ball2.radius;
+            hitWall = true;
         }
         
         // Update momenta
@@ -225,6 +228,12 @@ function initBasicCollision() {
         
         // Draw
         draw();
+        
+        if (hitWall) {
+            isPlaying = false;
+            animationId = null;
+            return;
+        }
         
         // Continue animation
         animationId = requestAnimationFrame(animate);
@@ -499,21 +508,24 @@ function initElasticCollision() {
             hasCollided = true;
         }
         
-        // Check for wall collisions
+        // Check for wall collisions — stop the simulation instead of
+        // bouncing off the wall (the wall is an external force, so a
+        // bounce would change the system's total momentum)
+        let hitWall = false;
         if (ball1.x - ball1.radius <= 0) {
-            ball1.velocity = Math.abs(ball1.velocity);
             ball1.x = ball1.radius;
+            hitWall = true;
         } else if (ball1.x + ball1.radius >= width) {
-            ball1.velocity = -Math.abs(ball1.velocity);
             ball1.x = width - ball1.radius;
+            hitWall = true;
         }
         
         if (ball2.x - ball2.radius <= 0) {
-            ball2.velocity = Math.abs(ball2.velocity);
             ball2.x = ball2.radius;
+            hitWall = true;
         } else if (ball2.x + ball2.radius >= width) {
-            ball2.velocity = -Math.abs(ball2.velocity);
             ball2.x = width - ball2.radius;
+            hitWall = true;
         }
         
         // Update momenta and energy
@@ -524,6 +536,12 @@ function initElasticCollision() {
         
         // Draw
         draw();
+        
+        if (hitWall) {
+            isPlaying = false;
+            animationId = null;
+            return;
+        }
         
         // Continue animation
         animationId = requestAnimationFrame(animate);
@@ -803,6 +821,8 @@ function initInelasticCollision() {
         
         ctx.clearRect(0, 0, width, height);
         
+        let hitWall = false;
+        
         if (!hasCollided) {
             // Move objects
             object1.x += object1.velocity;
@@ -813,17 +833,33 @@ function initInelasticCollision() {
                 handleCollision();
                 hasCollided = true;
             }
+            
+            // Check for wall collisions — stop instead of bouncing
+            if (object1.x <= 0) {
+                object1.x = 0;
+                hitWall = true;
+            } else if (object1.x + object1.width >= width) {
+                object1.x = width - object1.width;
+                hitWall = true;
+            }
+            if (object2.x <= 0) {
+                object2.x = 0;
+                hitWall = true;
+            } else if (object2.x + object2.width >= width) {
+                object2.x = width - object2.width;
+                hitWall = true;
+            }
         } else {
             // Move combined object
             combinedObject.x += combinedObject.velocity;
             
-            // Check for wall collisions
+            // Check for wall collisions — stop instead of bouncing
             if (combinedObject.x <= 0) {
-                combinedObject.velocity = Math.abs(combinedObject.velocity);
                 combinedObject.x = 0;
+                hitWall = true;
             } else if (combinedObject.x + combinedObject.width >= width) {
-                combinedObject.velocity = -Math.abs(combinedObject.velocity);
                 combinedObject.x = width - combinedObject.width;
+                hitWall = true;
             }
             
             // Update momentum and energy
@@ -833,6 +869,12 @@ function initInelasticCollision() {
         
         // Draw
         draw();
+        
+        if (hitWall) {
+            isPlaying = false;
+            animationId = null;
+            return;
+        }
         
         // Continue animation
         animationId = requestAnimationFrame(animate);
@@ -905,7 +947,7 @@ function initInelasticCollision() {
             ctx.fillStyle = '#2c3e50';
             
             // Combined object momentum and energy
-            ctx.fillText(`p = ${combinedObject.momentum.toFixed(1)} kg·m/s`, 20, 30);
+            ctx.fillText(`Total momentum = ${combinedObject.momentum.toFixed(1)} kg·m/s`, 20, 30);
             ctx.fillText(`KE = ${combinedObject.kineticEnergy.toFixed(1)} J`, 20, 50);
             
             // Initial values
@@ -1065,12 +1107,16 @@ function initExplosion() {
             // Calculate angle for this fragment (evenly distributed)
             const angle = (i / fragmentCount) * Math.PI * 2;
             
-            // Calculate velocity components
-            const vx = Math.cos(angle) * explosionForce;
-            const vy = Math.sin(angle) * explosionForce;
-            
             // Random mass between 1 and 5
             const mass = 1 + Math.random() * 4;
+            
+            // Speed inversely proportional to mass, so every fragment
+            // carries the same momentum magnitude (force × 2). The fragment
+            // momenta then add up to zero for evenly spread angles,
+            // conserving the zero total momentum of the original object.
+            const speed = (explosionForce * 2) / mass;
+            const vx = Math.cos(angle) * speed;
+            const vy = Math.sin(angle) * speed;
             
             // Size proportional to mass
             const size = 10 + mass * 5;
@@ -1102,6 +1148,8 @@ function initExplosion() {
         
         ctx.clearRect(0, 0, width, height);
         
+        let hitWall = false;
+        
         if (!hasExploded) {
             // Wait a bit before explosion
             explosionTime++;
@@ -1116,21 +1164,22 @@ function initExplosion() {
                 fragment.x += fragment.vx;
                 fragment.y += fragment.vy;
                 
-                // Check for wall collisions
+                // Check for wall collisions — stop the simulation instead
+                // of bouncing (a bounce would change the total momentum)
                 if (fragment.x <= 0) {
-                    fragment.vx = Math.abs(fragment.vx);
                     fragment.x = 0;
+                    hitWall = true;
                 } else if (fragment.x + fragment.width >= width) {
-                    fragment.vx = -Math.abs(fragment.vx);
                     fragment.x = width - fragment.width;
+                    hitWall = true;
                 }
                 
                 if (fragment.y <= 0) {
-                    fragment.vy = Math.abs(fragment.vy);
                     fragment.y = 0;
+                    hitWall = true;
                 } else if (fragment.y + fragment.height >= height) {
-                    fragment.vy = -Math.abs(fragment.vy);
                     fragment.y = height - fragment.height;
+                    hitWall = true;
                 }
                 
                 // Update momentum
@@ -1141,6 +1190,12 @@ function initExplosion() {
         
         // Draw
         draw();
+        
+        if (hitWall) {
+            isPlaying = false;
+            animationId = null;
+            return;
+        }
         
         // Continue animation
         animationId = requestAnimationFrame(animate);
@@ -1486,27 +1541,35 @@ function initRealWorld() {
         // Update animation time
         animationTime += 0.1 * animationSpeed;
         
-        // Update scenario-specific animation
+        // Update scenario-specific animation (each returns true when an
+        // object reaches a wall)
+        let hitWall = false;
         switch (currentScenario) {
             case 'billiards':
-                animateBilliards();
+                hitWall = animateBilliards();
                 break;
                 
             case 'rocket':
-                animateRocket();
+                hitWall = animateRocket();
                 break;
                 
             case 'skaters':
-                animateSkaters();
+                hitWall = animateSkaters();
                 break;
                 
             case 'carCrash':
-                animateCarCrash();
+                hitWall = animateCarCrash();
                 break;
         }
         
         // Draw
         draw();
+        
+        if (hitWall) {
+            isPlaying = false;
+            animationId = null;
+            return;
+        }
         
         // Continue animation
         animationId = requestAnimationFrame(animate);
@@ -1562,38 +1625,22 @@ function initRealWorld() {
             }
         }
         
-        // Check for wall collisions
-        if (cueBall.x - cueBall.radius <= 0) {
-            cueBall.velocity.x = Math.abs(cueBall.velocity.x);
-            cueBall.x = cueBall.radius;
-        } else if (cueBall.x + cueBall.radius >= width) {
-            cueBall.velocity.x = -Math.abs(cueBall.velocity.x);
-            cueBall.x = width - cueBall.radius;
+        // Check for wall collisions — stop instead of bouncing
+        if (cueBall.x - cueBall.radius <= 0 || cueBall.x + cueBall.radius >= width ||
+            cueBall.y - cueBall.radius <= 0 || cueBall.y + cueBall.radius >= height) {
+            cueBall.x = Math.min(Math.max(cueBall.x, cueBall.radius), width - cueBall.radius);
+            cueBall.y = Math.min(Math.max(cueBall.y, cueBall.radius), height - cueBall.radius);
+            return true;
         }
         
-        if (cueBall.y - cueBall.radius <= 0) {
-            cueBall.velocity.y = Math.abs(cueBall.velocity.y);
-            cueBall.y = cueBall.radius;
-        } else if (cueBall.y + cueBall.radius >= height) {
-            cueBall.velocity.y = -Math.abs(cueBall.velocity.y);
-            cueBall.y = height - cueBall.radius;
+        if (targetBall.x - targetBall.radius <= 0 || targetBall.x + targetBall.radius >= width ||
+            targetBall.y - targetBall.radius <= 0 || targetBall.y + targetBall.radius >= height) {
+            targetBall.x = Math.min(Math.max(targetBall.x, targetBall.radius), width - targetBall.radius);
+            targetBall.y = Math.min(Math.max(targetBall.y, targetBall.radius), height - targetBall.radius);
+            return true;
         }
         
-        if (targetBall.x - targetBall.radius <= 0) {
-            targetBall.velocity.x = Math.abs(targetBall.velocity.x);
-            targetBall.x = targetBall.radius;
-        } else if (targetBall.x + targetBall.radius >= width) {
-            targetBall.velocity.x = -Math.abs(targetBall.velocity.x);
-            targetBall.x = width - targetBall.radius;
-        }
-        
-        if (targetBall.y - targetBall.radius <= 0) {
-            targetBall.velocity.y = Math.abs(targetBall.velocity.y);
-            targetBall.y = targetBall.radius;
-        } else if (targetBall.y + targetBall.radius >= height) {
-            targetBall.velocity.y = -Math.abs(targetBall.velocity.y);
-            targetBall.y = height - targetBall.radius;
-        }
+        return false;
     }
     
     // Rocket animation
@@ -1626,6 +1673,12 @@ function initRealWorld() {
         // Move rocket
         rocket.y += rocket.velocity.y * 0.1 * animationSpeed;
         
+        // Stop when the rocket reaches the top wall
+        if (rocket.y <= 0) {
+            rocket.y = 0;
+            return true;
+        }
+        
         // Update particles
         scenarioObjects.rocket.particles.forEach((particle, index) => {
             particle.x += particle.velocity.x * 0.1 * animationSpeed;
@@ -1637,6 +1690,8 @@ function initRealWorld() {
                 scenarioObjects.rocket.particles.splice(index, 1);
             }
         });
+        
+        return false;
     }
     
     // Skaters animation
@@ -1650,9 +1705,12 @@ function initRealWorld() {
             const totalMass = skater1.mass + skater2.mass;
             const pushForce = scenarioObjects.skaters.pushForce;
             
-            // Apply forces in opposite directions, proportional to the other skater's mass
-            skater1.velocity.x = -pushForce * skater2.mass / skater1.mass;
-            skater2.velocity.x = pushForce * skater1.mass / skater2.mass;
+            // Equal and opposite impulses (v = J / m), so the two momenta
+            // cancel and the total momentum stays zero: the lighter
+            // skater recoils faster than the heavier one
+            const impulse = pushForce * 50;
+            skater1.velocity.x = -impulse / skater1.mass;
+            skater2.velocity.x = impulse / skater2.mass;
             
             scenarioObjects.skaters.hasPushed = true;
         }
@@ -1661,22 +1719,18 @@ function initRealWorld() {
         skater1.x += skater1.velocity.x * animationSpeed;
         skater2.x += skater2.velocity.x * animationSpeed;
         
-        // Check for wall collisions
-        if (skater1.x <= 0) {
-            skater1.velocity.x = Math.abs(skater1.velocity.x);
-            skater1.x = 0;
-        } else if (skater1.x + skater1.width >= width) {
-            skater1.velocity.x = -Math.abs(skater1.velocity.x);
-            skater1.x = width - skater1.width;
+        // Check for wall collisions — stop instead of bouncing
+        if (skater1.x <= 0 || skater1.x + skater1.width >= width) {
+            skater1.x = Math.min(Math.max(skater1.x, 0), width - skater1.width);
+            return true;
         }
         
-        if (skater2.x <= 0) {
-            skater2.velocity.x = Math.abs(skater2.velocity.x);
-            skater2.x = 0;
-        } else if (skater2.x + skater2.width >= width) {
-            skater2.velocity.x = -Math.abs(skater2.velocity.x);
-            skater2.x = width - skater2.width;
+        if (skater2.x <= 0 || skater2.x + skater2.width >= width) {
+            skater2.x = Math.min(Math.max(skater2.x, 0), width - skater2.width);
+            return true;
         }
+        
+        return false;
     }
     
     // Car crash animation
@@ -1712,22 +1766,18 @@ function initRealWorld() {
             scenarioObjects.carCrash.hasCollided = true;
         }
         
-        // Check for wall collisions
-        if (car1.x <= 0) {
-            car1.velocity.x = Math.abs(car1.velocity.x);
-            car1.x = 0;
-        } else if (car1.x + car1.width >= width) {
-            car1.velocity.x = -Math.abs(car1.velocity.x);
-            car1.x = width - car1.width;
+        // Check for wall collisions — stop instead of bouncing
+        if (car1.x <= 0 || car1.x + car1.width >= width) {
+            car1.x = Math.min(Math.max(car1.x, 0), width - car1.width);
+            return true;
         }
         
-        if (car2.x <= 0) {
-            car2.velocity.x = Math.abs(car2.velocity.x);
-            car2.x = 0;
-        } else if (car2.x + car2.width >= width) {
-            car2.velocity.x = -Math.abs(car2.velocity.x);
-            car2.x = width - car2.width;
+        if (car2.x <= 0 || car2.x + car2.width >= width) {
+            car2.x = Math.min(Math.max(car2.x, 0), width - car2.width);
+            return true;
         }
+        
+        return false;
     }
     
     // Draw function
