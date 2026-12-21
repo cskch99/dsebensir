@@ -12,6 +12,7 @@ PAGES = [
     ("astronomy.html", "E1 &middot; Astronomy"),
     ("atomic.html",    "E2 &middot; Atomic"),
     ("energy.html",    "E3 &middot; Energy"),
+    ("medical.html",   "E4 &middot; Medical Physics"),
 ]
 
 def clean(s):
