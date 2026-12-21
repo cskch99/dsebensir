@@ -4,17 +4,21 @@
 // DOM Elements
 document.addEventListener('DOMContentLoaded', function() {
     // Navigation
-    const navLinks = document.querySelectorAll('nav a');
+    const navLinks = document.querySelectorAll('.sec-tabs a');
     const sections = document.querySelectorAll('.animation-section');
     
     // Show the first section by default
     sections[0].classList.remove('hidden');
+    if (navLinks[0]) navLinks[0].classList.add('active');
     
     // Navigation functionality
     navLinks.forEach(link => {
         link.addEventListener('click', function(e) {
             e.preventDefault();
             const targetId = this.getAttribute('href').substring(1);
+            
+            navLinks.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
             
             // Hide all sections
             sections.forEach(section => {

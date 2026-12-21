@@ -1,304 +1,371 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conservation of Momentum - HTML Structure</title>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        h1 {
-            color: #2c3e50;
-        }
-        nav {
-            background-color: #f8f9fa;
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        nav ul {
-            display: flex;
-            justify-content: space-around;
-            list-style-type: none;
-            padding: 0;
-            margin: 0;
-        }
-        nav a {
-            text-decoration: none;
-            color: #3498db;
-            font-weight: bold;
-            padding: 5px 10px;
-            border-radius: 3px;
-            transition: background-color 0.3s;
-        }
-        nav a:hover {
-            background-color: #e9ecef;
-        }
-        .animation-container {
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            padding: 20px;
-            margin-bottom: 30px;
-            min-height: 400px;
-        }
-        .controls {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-        }
-        .slider-container {
-            margin-bottom: 10px;
-        }
-        label {
-            display: inline-block;
-            width: 150px;
-        }
-        button {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 3px;
-            cursor: pointer;
-            margin-right: 10px;
-        }
-        button:hover {
-            background-color: #2980b9;
-        }
-        .explanation {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-        }
-        footer {
-            text-align: center;
-            margin-top: 50px;
-            padding-top: 20px;
-            border-top: 1px solid #ddd;
-            color: #7f8c8d;
-        }
-        canvas {
-            background-color: #f8f8f8;
-            border: 1px solid #ddd;
-            display: block;
-            margin: 0 auto;
-        }
-        .hidden {
-            display: none;
-        }
-    </style>
+  <title>Conservation of Momentum — Interactive Lesson | DSE Ben Sir</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive collision lab for DSE Physics momentum: set masses and velocities, then play elastic collisions, inelastic collisions, explosions and real-world scenarios while total momentum is conserved.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/site.css?v=3">
+  <link rel="shortcut icon" href="../img/dseben_logo_light.png">
+<script>document.documentElement.classList.add("js");</script>
+<link rel="canonical" href="https://www.dsebensir.com/momentum/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DSE Ben Sir">
+<meta property="og:title" content="Conservation of Momentum — Interactive Lesson | DSE Ben Sir">
+<meta property="og:description" content="Interactive collision lab for DSE Physics momentum: elastic collisions, inelastic collisions, explosions and real-world scenarios.">
+<meta property="og:url" content="https://www.dsebensir.com/momentum/">
+<meta property="og:image" content="https://www.dsebensir.com/img/lamplight.jpg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="593">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Conservation of Momentum — Interactive Lesson | DSE Ben Sir">
+<meta name="twitter:description" content="Interactive collision lab for DSE Physics momentum: elastic collisions, inelastic collisions, explosions and real-world scenarios.">
+<meta name="twitter:image" content="https://www.dsebensir.com/img/lamplight.jpg">
+<style>
+  /* ---------- lab page specifics ---------- */
+  .sec-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 44px; }
+  .sec-tabs a {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .sec-tabs a:hover { border-color: var(--blue-500); color: var(--blue-600); }
+  .sec-tabs a.active { background: var(--navy-800); border-color: var(--navy-800); color: #fff; }
+
+  .animation-section h2 { font-size: clamp(22px, 2.6vw, 28px); }
+  .animation-container {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .animation-container canvas {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto 20px;
+    max-width: 100%;
+    height: auto;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .controls .slider-container { display: flex; align-items: center; gap: 8px; flex: 1 1 250px; min-width: 0; }
+  .controls label { font-weight: 600; font-size: 14px; color: var(--ink); white-space: nowrap; margin: 0; }
+  .controls input[type="range"] { accent-color: var(--blue-500); flex: 1 1 auto; min-width: 70px; }
+  .controls .slider-container span { font-size: 13.5px; color: var(--muted); min-width: 46px; }
+  .controls button,
+  .scenario-selector button {
+    background: linear-gradient(135deg, var(--blue-500), var(--blue-600));
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .controls button:hover,
+  .scenario-selector button:hover { background: var(--blue-600); }
+  .scenario-selector { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .explanation {
+    margin-top: 18px;
+    padding: 20px 22px;
+    border-radius: var(--radius);
+    background: linear-gradient(150deg, var(--navy-900), var(--navy-800));
+    color: rgba(219, 231, 255, .85);
+  }
+  .explanation h3 { color: #fff; font-size: 16.5px; margin-bottom: 8px; }
+  .explanation p { font-size: 14.5px; margin-bottom: .6em; }
+  .explanation p:last-child { margin-bottom: 0; }
+  .explanation strong { color: var(--amber-400); }
+  .hidden { display: none; }
+</style>
 </head>
+
 <body>
-    <header>
-        <h1>Conservation of Momentum</h1>
-        <p>Interactive animations for middle school physics</p>
-    </header>
 
-    <nav>
-        <ul>
-            <li><a href="#basic">Basic Collision</a></li>
-            <li><a href="#elastic">Elastic Collisions</a></li>
-            <li><a href="#inelastic">Inelastic Collisions</a></li>
-            <li><a href="#explosion">Explosions</a></li>
-            <li><a href="#realworld">Real-World Examples</a></li>
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <img src="../img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+        <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+      </a>
+      <button class="nav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="../index.html#how">How it works</a></li>
+          <li><a href="../index.html#about">About Ben Sir</a></li>
+          <li><a href="../index.html#courses">Courses</a></li>
+          <li><a href="../index.html#testimonials">Reviews</a></li>
+          <li class="nav-cta"><a href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a></li>
         </ul>
-    </nav>
+      </nav>
+    </div>
+  </header>
 
-    <main>
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="../index.html">Home</a> &nbsp;/&nbsp; <a href="../mechanic.html">Mechanics</a> &nbsp;/&nbsp; Conservation of Momentum</p>
+      <div class="hero-grid">
+        <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="3.4"/><circle cx="17" cy="12" r="3.4"/><path d="M10.4 12h3.2"/></svg></div>
+        <div>
+          <h1>Conservation of Momentum</h1>
+          <p class="lead">Set the masses and velocities of two balls, then play elastic collisions, inelastic collisions, explosions and real-world scenarios — and watch the total momentum stay constant.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <nav class="sec-tabs" aria-label="Collision types">
+        <a href="#basic">Basic Collision</a>
+        <a href="#elastic">Elastic Collisions</a>
+        <a href="#inelastic">Inelastic Collisions</a>
+        <a href="#explosion">Explosions</a>
+        <a href="#realworld">Real-World Examples</a>
+      </nav>
+
+      <main>
         <!-- Animation sections will be populated by JavaScript -->
-        <section id="basic" class="animation-section">
-            <h2>Basic Collision Demonstration</h2>
-            <div class="animation-container">
-                <canvas id="basicCanvas" width="800" height="300"></canvas>
-                <div class="controls">
-                    <div class="slider-container">
-                        <label for="mass1">Blue Ball Mass:</label>
-                        <input type="range" id="mass1" min="1" max="10" value="5" class="slider">
-                        <span id="mass1Value">5 kg</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="velocity1">Blue Ball Velocity:</label>
-                        <input type="range" id="velocity1" min="-10" max="10" value="5" class="slider">
-                        <span id="velocity1Value">5 m/s</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="mass2">Red Ball Mass:</label>
-                        <input type="range" id="mass2" min="1" max="10" value="5" class="slider">
-                        <span id="mass2Value">5 kg</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="velocity2">Red Ball Velocity:</label>
-                        <input type="range" id="velocity2" min="-10" max="10" value="-5" class="slider">
-                        <span id="velocity2Value">-5 m/s</span>
-                    </div>
-                    <button id="basicPlay">Play</button>
-                    <button id="basicPause">Pause</button>
-                    <button id="basicReset">Reset</button>
-                </div>
-                <div class="explanation">
-                    <h3>What's Happening?</h3>
-                    <p>This animation demonstrates the basic principle of conservation of momentum. The total momentum of the system (sum of both balls' momenta) remains the same before and after the collision.</p>
-                    <p>Momentum is calculated as mass × velocity (p = m × v). Notice how the total momentum stays constant even though the individual momenta of the balls change.</p>
-                    <p><strong>Conservation of Momentum:</strong> p<sub>total before</sub> = p<sub>total after</sub></p>
-                </div>
+        <section id="basic" class="animation-section hidden">
+          <h2>Basic Collision Demonstration</h2>
+          <div class="animation-container">
+            <canvas id="basicCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+              <div class="slider-container">
+                <label for="mass1">Blue Ball Mass:</label>
+                <input type="range" id="mass1" min="1" max="10" value="5" class="slider">
+                <span id="mass1Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="velocity1">Blue Ball Velocity:</label>
+                <input type="range" id="velocity1" min="-10" max="10" value="5" class="slider">
+                <span id="velocity1Value">5 m/s</span>
+              </div>
+              <div class="slider-container">
+                <label for="mass2">Red Ball Mass:</label>
+                <input type="range" id="mass2" min="1" max="10" value="5" class="slider">
+                <span id="mass2Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="velocity2">Red Ball Velocity:</label>
+                <input type="range" id="velocity2" min="-10" max="10" value="-5" class="slider">
+                <span id="velocity2Value">-5 m/s</span>
+              </div>
+              <button id="basicPlay">Play</button>
+              <button id="basicPause">Pause</button>
+              <button id="basicReset">Reset</button>
             </div>
+            <div class="explanation">
+              <h3>What's Happening?</h3>
+              <p>This animation demonstrates the basic principle of conservation of momentum. The total momentum of the system (sum of both balls' momenta) remains the same before and after the collision.</p>
+              <p>Momentum is calculated as mass × velocity (p = m × v). Notice how the total momentum stays constant even though the individual momenta of the balls change.</p>
+              <p><strong>Conservation of Momentum:</strong> p<sub>total before</sub> = p<sub>total after</sub></p>
+            </div>
+          </div>
         </section>
 
         <section id="elastic" class="animation-section hidden">
-            <h2>Elastic Collisions</h2>
-            <div class="animation-container">
-                <canvas id="elasticCanvas" width="800" height="300"></canvas>
-                <div class="controls">
-                    <div class="slider-container">
-                        <label for="elasticMass1">Blue Ball Mass:</label>
-                        <input type="range" id="elasticMass1" min="1" max="10" value="5" class="slider">
-                        <span id="elasticMass1Value">5 kg</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="elasticVelocity1">Blue Ball Velocity:</label>
-                        <input type="range" id="elasticVelocity1" min="-10" max="10" value="5" class="slider">
-                        <span id="elasticVelocity1Value">5 m/s</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="elasticMass2">Red Ball Mass:</label>
-                        <input type="range" id="elasticMass2" min="1" max="10" value="5" class="slider">
-                        <span id="elasticMass2Value">5 kg</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="elasticVelocity2">Red Ball Velocity:</label>
-                        <input type="range" id="elasticVelocity2" min="-10" max="10" value="0" class="slider">
-                        <span id="elasticVelocity2Value">0 m/s</span>
-                    </div>
-                    <button id="elasticPlay">Play</button>
-                    <button id="elasticPause">Pause</button>
-                    <button id="elasticReset">Reset</button>
-                </div>
-                <div class="explanation">
-                    <h3>What's Happening?</h3>
-                    <p>In an elastic collision, both momentum AND kinetic energy are conserved. The balls bounce off each other without losing energy.</p>
-                    <p>Momentum: p<sub>total before</sub> = p<sub>total after</sub></p>
-                    <p>Kinetic Energy: KE<sub>total before</sub> = KE<sub>total after</sub></p>
-                    <p>Real-world examples of nearly elastic collisions include billiard balls and superballs.</p>
-                </div>
+          <h2>Elastic Collisions</h2>
+          <div class="animation-container">
+            <canvas id="elasticCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+              <div class="slider-container">
+                <label for="elasticMass1">Blue Ball Mass:</label>
+                <input type="range" id="elasticMass1" min="1" max="10" value="5" class="slider">
+                <span id="elasticMass1Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="elasticVelocity1">Blue Ball Velocity:</label>
+                <input type="range" id="elasticVelocity1" min="-10" max="10" value="5" class="slider">
+                <span id="elasticVelocity1Value">5 m/s</span>
+              </div>
+              <div class="slider-container">
+                <label for="elasticMass2">Red Ball Mass:</label>
+                <input type="range" id="elasticMass2" min="1" max="10" value="5" class="slider">
+                <span id="elasticMass2Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="elasticVelocity2">Red Ball Velocity:</label>
+                <input type="range" id="elasticVelocity2" min="-10" max="10" value="0" class="slider">
+                <span id="elasticVelocity2Value">0 m/s</span>
+              </div>
+              <button id="elasticPlay">Play</button>
+              <button id="elasticPause">Pause</button>
+              <button id="elasticReset">Reset</button>
             </div>
+            <div class="explanation">
+              <h3>What's Happening?</h3>
+              <p>In an elastic collision, both momentum AND kinetic energy are conserved. The balls bounce off each other without losing energy.</p>
+              <p>Momentum: p<sub>total before</sub> = p<sub>total after</sub></p>
+              <p>Kinetic Energy: KE<sub>total before</sub> = KE<sub>total after</sub></p>
+              <p>Real-world examples of nearly elastic collisions include billiard balls and superballs.</p>
+            </div>
+          </div>
         </section>
 
         <section id="inelastic" class="animation-section hidden">
-            <h2>Inelastic Collisions</h2>
-            <div class="animation-container">
-                <canvas id="inelasticCanvas" width="800" height="300"></canvas>
-                <div class="controls">
-                    <div class="slider-container">
-                        <label for="inelasticMass1">Blue Object Mass:</label>
-                        <input type="range" id="inelasticMass1" min="1" max="10" value="5" class="slider">
-                        <span id="inelasticMass1Value">5 kg</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="inelasticVelocity1">Blue Object Velocity:</label>
-                        <input type="range" id="inelasticVelocity1" min="-10" max="10" value="5" class="slider">
-                        <span id="inelasticVelocity1Value">5 m/s</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="inelasticMass2">Red Object Mass:</label>
-                        <input type="range" id="inelasticMass2" min="1" max="10" value="5" class="slider">
-                        <span id="inelasticMass2Value">5 kg</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="inelasticVelocity2">Red Object Velocity:</label>
-                        <input type="range" id="inelasticVelocity2" min="-10" max="10" value="0" class="slider">
-                        <span id="inelasticVelocity2Value">0 m/s</span>
-                    </div>
-                    <button id="inelasticPlay">Play</button>
-                    <button id="inelasticPause">Pause</button>
-                    <button id="inelasticReset">Reset</button>
-                </div>
-                <div class="explanation">
-                    <h3>What's Happening?</h3>
-                    <p>In an inelastic collision, momentum is conserved but kinetic energy is not. The objects stick together or deform during the collision.</p>
-                    <p>Momentum: p<sub>total before</sub> = p<sub>total after</sub></p>
-                    <p>Kinetic Energy: KE<sub>total before</sub> > KE<sub>total after</sub></p>
-                    <p>The "lost" kinetic energy is converted to heat, sound, or deformation energy. Examples include clay balls colliding or cars crashing.</p>
-                </div>
+          <h2>Inelastic Collisions</h2>
+          <div class="animation-container">
+            <canvas id="inelasticCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+              <div class="slider-container">
+                <label for="inelasticMass1">Blue Object Mass:</label>
+                <input type="range" id="inelasticMass1" min="1" max="10" value="5" class="slider">
+                <span id="inelasticMass1Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="inelasticVelocity1">Blue Object Velocity:</label>
+                <input type="range" id="inelasticVelocity1" min="-10" max="10" value="5" class="slider">
+                <span id="inelasticVelocity1Value">5 m/s</span>
+              </div>
+              <div class="slider-container">
+                <label for="inelasticMass2">Red Object Mass:</label>
+                <input type="range" id="inelasticMass2" min="1" max="10" value="5" class="slider">
+                <span id="inelasticMass2Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="inelasticVelocity2">Red Object Velocity:</label>
+                <input type="range" id="inelasticVelocity2" min="-10" max="10" value="0" class="slider">
+                <span id="inelasticVelocity2Value">0 m/s</span>
+              </div>
+              <button id="inelasticPlay">Play</button>
+              <button id="inelasticPause">Pause</button>
+              <button id="inelasticReset">Reset</button>
             </div>
+            <div class="explanation">
+              <h3>What's Happening?</h3>
+              <p>In an inelastic collision, momentum is conserved but kinetic energy is not. The objects stick together or deform during the collision.</p>
+              <p>Momentum: p<sub>total before</sub> = p<sub>total after</sub></p>
+              <p>Kinetic Energy: KE<sub>total before</sub> > KE<sub>total after</sub></p>
+              <p>The "lost" kinetic energy is converted to heat, sound, or deformation energy. Examples include clay balls colliding or cars crashing.</p>
+            </div>
+          </div>
         </section>
 
         <section id="explosion" class="animation-section hidden">
-            <h2>Explosions</h2>
-            <div class="animation-container">
-                <canvas id="explosionCanvas" width="800" height="300"></canvas>
-                <div class="controls">
-                    <div class="slider-container">
-                        <label for="explosionForce">Explosion Force:</label>
-                        <input type="range" id="explosionForce" min="1" max="10" value="5" class="slider">
-                        <span id="explosionForceValue">5</span>
-                    </div>
-                    <div class="slider-container">
-                        <label for="fragmentCount">Number of Fragments:</label>
-                        <input type="range" id="fragmentCount" min="2" max="6" value="3" class="slider">
-                        <span id="fragmentCountValue">3</span>
-                    </div>
-                    <button id="explosionPlay">Play</button>
-                    <button id="explosionPause">Pause</button>
-                    <button id="explosionReset">Reset</button>
-                </div>
-                <div class="explanation">
-                    <h3>What's Happening?</h3>
-                    <p>An explosion demonstrates conservation of momentum in reverse. A stationary object (zero momentum) breaks into multiple pieces that move in different directions.</p>
-                    <p>The total momentum remains zero because the momentum vectors of all the fragments add up to cancel each other out.</p>
-                    <p>This is the same principle that makes rockets work! The rocket pushes exhaust gases backward, and the gases push the rocket forward with equal momentum.</p>
-                </div>
+          <h2>Explosions</h2>
+          <div class="animation-container">
+            <canvas id="explosionCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+              <div class="slider-container">
+                <label for="explosionForce">Explosion Force:</label>
+                <input type="range" id="explosionForce" min="1" max="10" value="5" class="slider">
+                <span id="explosionForceValue">5</span>
+              </div>
+              <div class="slider-container">
+                <label for="fragmentCount">Number of Fragments:</label>
+                <input type="range" id="fragmentCount" min="2" max="6" value="3" class="slider">
+                <span id="fragmentCountValue">3</span>
+              </div>
+              <button id="explosionPlay">Play</button>
+              <button id="explosionPause">Pause</button>
+              <button id="explosionReset">Reset</button>
             </div>
+            <div class="explanation">
+              <h3>What's Happening?</h3>
+              <p>An explosion demonstrates conservation of momentum in reverse. A stationary object (zero momentum) breaks into multiple pieces that move in different directions.</p>
+              <p>The total momentum remains zero because the momentum vectors of all the fragments add up to cancel each other out.</p>
+              <p>This is the same principle that makes rockets work! The rocket pushes exhaust gases backward, and the gases push the rocket forward with equal momentum.</p>
+            </div>
+          </div>
         </section>
 
         <section id="realworld" class="animation-section hidden">
-            <h2>Real-World Applications</h2>
-            <div class="animation-container">
-                <canvas id="realworldCanvas" width="800" height="300"></canvas>
-                <div class="controls">
-                    <div class="scenario-selector">
-                        <button id="billiards">Billiards</button>
-                        <button id="rocket">Rocket Propulsion</button>
-                        <button id="skaters">Ice Skaters</button>
-                        <button id="carCrash">Car Collision</button>
-                    </div>
-                    <div class="slider-container">
-                        <label for="scenarioSpeed">Animation Speed:</label>
-                        <input type="range" id="scenarioSpeed" min="1" max="10" value="5" class="slider">
-                        <span id="scenarioSpeedValue">5</span>
-                    </div>
-                    <button id="realworldPlay">Play</button>
-                    <button id="realworldPause">Pause</button>
-                    <button id="realworldReset">Reset</button>
-                </div>
-                <div class="explanation">
-                    <h3>What's Happening?</h3>
-                    <p>Conservation of momentum applies to many real-world situations:</p>
-                    <p><strong>Billiards:</strong> When the cue ball hits another ball, momentum is transferred while being conserved in the system.</p>
-                    <p><strong>Rocket Propulsion:</strong> A rocket expels gas in one direction and moves in the opposite direction to conserve momentum.</p>
-                    <p><strong>Ice Skaters:</strong> When two skaters push away from each other, they move in opposite directions with momenta proportional to their masses.</p>
-                    <p><strong>Car Collision:</strong> In a crash, the total momentum before equals the total momentum after, which is why heavier vehicles tend to push lighter ones.</p>
-                </div>
+          <h2>Real-World Applications</h2>
+          <div class="animation-container">
+            <canvas id="realworldCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+              <div class="scenario-selector">
+                <button id="billiards">Billiards</button>
+                <button id="rocket">Rocket Propulsion</button>
+                <button id="skaters">Ice Skaters</button>
+                <button id="carCrash">Car Collision</button>
+              </div>
+              <div class="slider-container">
+                <label for="scenarioSpeed">Animation Speed:</label>
+                <input type="range" id="scenarioSpeed" min="1" max="10" value="5" class="slider">
+                <span id="scenarioSpeedValue">5</span>
+              </div>
+              <button id="realworldPlay">Play</button>
+              <button id="realworldPause">Pause</button>
+              <button id="realworldReset">Reset</button>
             </div>
+            <div class="explanation">
+              <h3>What's Happening?</h3>
+              <p>Conservation of momentum applies to many real-world situations:</p>
+              <p><strong>Billiards:</strong> When the cue ball hits another ball, momentum is transferred while being conserved in the system.</p>
+              <p><strong>Rocket Propulsion:</strong> A rocket expels gas in one direction and moves in the opposite direction to conserve momentum.</p>
+              <p><strong>Ice Skaters:</strong> When two skaters push away from each other, they move in opposite directions with momenta proportional to their masses.</p>
+              <p><strong>Car Collision:</strong> In a crash, the total momentum before equals the total momentum after, which is why heavier vehicles tend to push lighter ones.</p>
+            </div>
+          </div>
         </section>
-    </main>
+      </main>
 
-    <footer>
-        <p>Created for middle school physics education | Conservation of Momentum Animations</p>
-    </footer>
+    </div>
+  </section>
 
-    <!-- JavaScript will be added here -->
-    <script src="js/main.js"></script>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="../index.html">
+            <img src="../img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+            <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+          </a>
+          <p>One-on-one online Physics tutoring for DSE and HKAL students. Personalised notes, daily homework help and proven exam technique.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="../index.html#how">How it works</a></li>
+            <li><a href="../index.html#about">About Ben Sir</a></li>
+            <li><a href="../index.html#courses">Courses</a></li>
+            <li><a href="../index.html#testimonials">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="https://wa.me/85291634049" target="_blank" rel="noopener">WhatsApp: +852 9163 4049</a></li>
+            <li><a href="../index.html#contact">Ask a free question</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> DSE Ben Sir. All rights reserved.</span>
+        <span>Physics tutoring for DSE &amp; HKAL</span>
+      </div>
+    </div>
+  </footer>
+  <script src="../js/site.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
