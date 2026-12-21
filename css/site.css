@@ -1040,8 +1040,7 @@ a:hover { color: var(--blue-500); }
   background: linear-gradient(135deg, var(--navy-800), var(--blue-500));
   align-self: center;
 }
-.ck-cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6px 28px; margin-top: 9px; }
-.ck-cols p { margin: 0; font-size: 14.5px; line-height: 1.62; color: #344054; }
+.ck-syl { margin: 9px 0 0; font-size: 14.5px; line-height: 1.62; color: #344054; }
 .ck-tag {
   display: inline-block;
   margin-right: 8px;
@@ -1055,8 +1054,7 @@ a:hover { color: var(--blue-500); }
   text-transform: uppercase;
   white-space: nowrap;
 }
-.ck-tag-n { background: #fdeed3; color: #96660d; }
-@media (max-width: 840px) { .ck-cols { grid-template-columns: 1fr; gap: 8px; } }
+
 
 .course-section .lesson-banner { margin: 26px 0 0; }
 .course-section .lesson-banner + .lesson-banner { margin-top: 14px; }
