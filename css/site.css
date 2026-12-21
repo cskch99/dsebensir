@@ -1054,6 +1054,22 @@ a:hover { color: var(--blue-500); }
 .ck-items li { font-size: 14.5px; line-height: 1.55; color: #344054; }
 .ck-items li::marker { color: var(--blue-400); }
 @media (max-width: 760px) { .ck { grid-template-columns: 1fr; gap: 8px; } }
+.ck-ext {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  background: #fdf1e3;
+  border: 1px solid #f2d8b8;
+  color: #b25a17;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
 
 
 .course-section .lesson-banner { margin: 26px 0 0; }
