@@ -1113,3 +1113,18 @@ html.js .reveal.visible { opacity: 1; transform: none; }
   html.js .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- Rate note ---------- */
+
+.rate-note {
+  margin: 40px auto 0;
+  max-width: 720px;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.rate-note strong { color: var(--ink); font-weight: 700; }
+.rate-note .zh { display: block; margin-top: 4px; font-size: 14px; }
+.cta-band .cta-rate { margin: 10px 0 0; font-size: 15px; }
+.cta-band .cta-rate strong { color: #fff; font-weight: 700; }
