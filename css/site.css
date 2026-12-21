@@ -547,6 +547,21 @@ a:hover { color: var(--blue-500); }
   border: 1px solid var(--line);
 }
 .split .media img { display: block; width: 100%; }
+.split .media.about-media { background: #fff; padding: 18px 18px 14px; }
+.split .media.about-media img {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  border-radius: calc(var(--radius-lg) - 8px);
+}
+.split .media.about-media .cap {
+  margin: 14px 0 2px;
+  text-align: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--navy-900);
+}
 .split h2 { font-size: clamp(26px, 3vw, 34px); }
 .split p { color: var(--muted); }
 .check-list { list-style: none; margin: 22px 0 30px; padding: 0; }
