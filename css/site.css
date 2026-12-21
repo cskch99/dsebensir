@@ -1226,16 +1226,22 @@ a:hover { color: var(--blue-500); }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   min-height: 0;
   margin-top: 8px;
+  position: relative;
+  padding: 0 74px;
 }
 .lb-nav {
-  flex: 0 0 auto;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
   width: 52px;
   height: 52px;
   border-radius: 50%;
 }
+.lb-prev { left: 12px; }
+.lb-next { right: 12px; }
 .lb-frame {
   display: flex;
   flex-direction: column;
@@ -1293,8 +1299,10 @@ a:hover { color: var(--blue-500); }
 
 @media (max-width: 640px) {
   .lightbox { padding: 10px 10px 14px; }
-  .lb-middle { gap: 6px; }
+  .lb-middle { padding: 0 56px; }
   .lb-nav { width: 42px; height: 42px; }
+  .lb-prev { left: 6px; }
+  .lb-next { right: 6px; }
   .lb-frame img { max-height: calc(100vh - 225px); }
   .lb-cap-main { font-size: 14px; }
   .lb-cap-sub { font-size: 12px; }
