@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="css/site.css?v=11">
+  <link rel="stylesheet" href="css/site.css?v=12">
   <link rel="shortcut icon" href="img/dseben_logo_light.png">
 <script>document.documentElement.classList.add("js");</script>
 <link rel="canonical" href="https://www.dsebensir.com/index.html">
@@ -145,9 +145,18 @@
           </div>
         </div>
 
-        <div class="hero-card">
+        <div class="hero-card" data-open-gallery role="button" tabindex="0" aria-haspopup="dialog"
+          aria-label="Preview the notes — opens a gallery of sample pages from every chapter">
           <img src="img/some-notes.png" alt="Printed DSE Physics revision notes from Ben Sir's tutorials" width="1835"
             height="1125">
+          <span class="hero-hint" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3M8 11h6M11 8v6" />
+            </svg>
+            Click to preview all notes
+          </span>
           <span class="tag">Real student notes — <span>free to ask for</span></span>
         </div>
       </div>
@@ -532,7 +541,8 @@
     </div>
   </footer>
 
-  <script src="js/site.js"></script>
+  <script src="js/notes-gallery.js?v=1"></script>
+  <script src="js/site.js?v=2"></script>
 </body>
 
 </html>
