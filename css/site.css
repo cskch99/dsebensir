@@ -1335,3 +1335,64 @@ html.js .reveal.visible { opacity: 1; transform: none; }
 .rate-note .zh { display: block; margin-top: 4px; font-size: 14px; }
 .cta-band .cta-rate { margin: 10px 0 0; font-size: 15px; }
 .cta-band .cta-rate strong { color: #fff; font-weight: 700; }
+
+/* ---------- FAQ ---------- */
+
+.faq {
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+}
+
+.faq-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 0 22px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 0;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.faq-item summary::-webkit-details-marker { display: none; }
+
+.faq-item summary::after {
+  content: "+";
+  flex: none;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--blue-500);
+}
+
+.faq-item[open] summary::after { content: "\2013"; }
+
+.faq-item p {
+  margin: 0;
+  padding: 0 0 18px;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.faq-zh {
+  max-width: 760px;
+  margin: 30px auto 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.9;
+}
