@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <title>Angles of Incidence &amp; Refraction — Experiment 2.1 | Interactive Simulation | DSE Ben Sir</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive simulation of DSE Experiment 2.1 (refraction of light): direct a ray-box beam from the straight edge into a semicircular block and watch it bend toward the normal. Live readout of the ratios i/r and sin i / sin r, plus a sin-theta-i vs sin-theta-r graph showing Snell's law.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/site.css?v=16">
+  <link rel="shortcut icon" href="img/dseben_logo_light.png">
+  <script>document.documentElement.classList.add("js");</script>
+
+  <style>
+    /* ---- lesson-specific styles (built on the site design system) ---- */
+
+    .tir-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 352px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* dark "lab bench" stage */
+    .tir-stage {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #141210;
+      border: 1px solid rgba(143, 181, 255, .18);
+      box-shadow: var(--shadow-md);
+    }
+    #simContainer canvas { display: block; touch-action: none; }
+    .stage-caption {
+      position: absolute;
+      top: 12px; left: 16px;
+      margin: 0;
+      font-family: var(--font-head);
+      font-size: 12px;
+      letter-spacing: .05em;
+      color: rgba(240, 236, 226, .55);
+      pointer-events: none;
+    }
+    .stage-hint {
+      position: absolute;
+      left: 16px; bottom: 10px;
+      margin: 0;
+      font-size: 12.5px;
+      color: rgba(219, 231, 255, .62);
+      pointer-events: none;
+    }
+
+    /* side panel */
+    .tir-side { display: grid; gap: 16px; }
+    .tir-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px 20px;
+    }
+    .tir-card h2 {
+      font-family: var(--font-head);
+      font-size: 13.5px;
+      margin: 0 0 12px;
+      color: var(--blue-600);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    /* readout */
+    .ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ro {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .ro-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 3px;
+    }
+    .ro-val {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 21px;
+      color: var(--navy-900);
+      font-variant-numeric: tabular-nums;
+    }
+    .ro-sub { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .ro-accent { background: #eef4ff; border-color: #c7d9ff; }
+    .ro-accent .ro-val { color: var(--blue-600); }
+    .ro-accent .ro-sub { color: var(--blue-600); }
+    .insight {
+      margin: 13px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #344054;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--blue-600);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .insight b { color: var(--navy-900); }
+
+    /* sliders */
+    .ctl { margin-bottom: 15px; }
+    .ctl:last-child { margin-bottom: 2px; }
+    .ctl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+    .ctl-head label { font-size: 13.5px; font-weight: 600; color: var(--navy-900); }
+    .ctl-val {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--blue-600);
+      font-variant-numeric: tabular-nums;
+    }
+    .ctl input[type=range] { width: 100%; accent-color: var(--blue-600); margin: 0; }
+    .ctl-hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    /* Snell graph */
+    #snellGraph { width: 100%; height: 190px; display: block; border-radius: var(--radius); }
+
+    /* formula + procedure cards */
+    .formula { margin: 8px 0; font-size: 14px; color: #344054; line-height: 1.5; }
+    .formula b { color: var(--navy-900); }
+    .formula .fx { font-family: var(--font-head); font-weight: 600; color: var(--navy-900); white-space: nowrap; }
+    .steps { margin: 0; padding-left: 19px; font-size: 13.5px; color: #344054; }
+    .steps li { margin-bottom: 7px; line-height: 1.5; }
+    .steps li:last-child { margin-bottom: 0; }
+    .caution {
+      margin-top: 13px;
+      background: #fff8e6;
+      border: 1px solid #f3e2b3;
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      font-size: 12.5px;
+      color: #7a5b12;
+      line-height: 1.5;
+    }
+    .caution b { color: #8a6400; }
+
+    @media (max-width: 1020px) {
+      .tir-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+<link rel="canonical" href="https://www.dsebensir.com/refraction-angles.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DSE Ben Sir">
+<meta property="og:title" content="Angles of Incidence &amp; Refraction — Experiment 2.1 | Interactive Simulation | DSE Ben Sir">
+<meta property="og:description" content="Interactive simulation of DSE Experiment 2.1 (refraction of light): direct a ray-box beam into a semicircular block and watch it bend toward the normal. Live i/r and sin i / sin r ratios plus a Snell's-law graph.">
+<meta property="og:url" content="https://www.dsebensir.com/refraction-angles.html">
+<meta property="og:image" content="https://www.dsebensir.com/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Angles of Incidence &amp; Refraction — Experiment 2.1 | Interactive Simulation | DSE Ben Sir">
+<meta name="twitter:description" content="Interactive simulation of DSE Experiment 2.1 (refraction of light): direct a ray-box beam into a semicircular block and watch it bend toward the normal. Live i/r and sin i / sin r ratios plus a Snell's-law graph.">
+<meta name="twitter:image" content="https://www.dsebensir.com/img/og-image.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "Angles of Incidence and Refraction — Experiment 2.1 Interactive Simulation",
+  "description": "Interactive p5.js simulation of DSE Experiment 2.1: refraction of light from air into a semicircular block on a 360-degree protractor, with live i/r and sin i / sin r ratios and a Snell's-law graph.",
+  "url": "https://www.dsebensir.com/refraction-angles.html",
+  "learningResourceType": "Simulation",
+  "educationalLevel": "DSE Physics",
+  "teaches": ["Refraction of light", "Snell's law", "Refractive index", "Angle of incidence", "Angle of refraction"],
+  "isPartOf": {
+    "@type": "Course",
+    "name": "DSE Physics — Wave Motion (Light: Reflection & Refraction)",
+    "url": "https://www.dsebensir.com/wave.html#sec-refract"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.dsebensir.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Waves", "item": "https://www.dsebensir.com/wave.html" }
+  ]
+}
+</script>
+</head>
+
+<body>
+
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+        <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+      </a>
+      <button class="nav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#about">About Ben Sir</a></li>
+          <li><a href="index.html#courses">Courses</a></li>
+          <li><a href="index.html#testimonials">Reviews</a></li>
+          <li><a href="index.html#faq">FAQ</a></li>
+          <li><a href="blog/">Blog</a></li>
+          <li class="nav-cta"><a href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.198-.298-.374-.149-.669.15-.297.487-.5.669-.606.134-.133.298-.347.446-.52.149-.174.198-.579-.047-.792-.149-.207-.576-.613-.771-.828-.214-.236-.593-.634-1.061-.899-.469-.265-.922-.248-1.255-.231-.333.017-.669.085-.968.347-.299.262-.792.867-.792 2.096 0 1.229.867 2.479.966 2.644.1.165 1.653 2.764 4.204 3.775 2.052.813 2.404.667 2.836.626.432-.041 1.396-.571 1.595-1.125.199-.554.199-1.029.14-1.128-.06-.099-.219-.158-.458-.277zm-5.114 7.702h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="wave.html">Waves</a> &nbsp;/&nbsp; Angles of incidence &amp; refraction</p>
+      <div class="hero-grid">
+        <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 13h18"/><path d="M7 13a5 5 0 0 0 10 0"/><path d="M17 4l-6 9"/><path d="M11 13l-3.4 7" opacity=".6"/></svg></div>
+        <div>
+          <h1>Angles of Incidence &amp; Refraction — Experiment 2.1</h1>
+          <p class="lead">Direct a ray from the straight edge into the centre of a semicircular block and watch it bend <i>toward</i> the normal as it enters the glass. Read θ₁ and θ₂ straight off the protractor, then compare the two ratios the experiment is really about: <b>i/r</b> (which drifts) and <b>sin i / sin r</b> (which stays fixed at the refractive index n).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="tir-layout reveal">
+
+        <div class="tir-stage">
+          <div id="simContainer" role="img" aria-label="Interactive simulation: a ray box sends a beam from air into a semicircular glass block on a protractor; the beam refracts toward the normal and the ratios i/r and sin i / sin r are shown."></div>
+          <p class="stage-caption">EXPERIMENT 2.1 · RAY FROM THE STRAIGHT EDGE INTO THE CENTRE</p>
+          <p class="stage-hint">Drag the ray box to aim the beam &nbsp;·&nbsp; use the sliders for θ₁ and n</p>
+        </div>
+
+        <aside class="tir-side">
+
+          <section class="tir-card">
+            <h2>Live readout</h2>
+            <div class="ro-grid">
+              <div class="ro">
+                <span class="ro-label">Incidence θ₁ (i)</span>
+                <span class="ro-val" id="roT1">30.0°</span>
+              </div>
+              <div class="ro">
+                <span class="ro-label">Refraction θ₂ (r)</span>
+                <span class="ro-val" id="roT2">19.5°</span>
+              </div>
+              <div class="ro">
+                <span class="ro-label">Ratio i ∕ r</span>
+                <span class="ro-val" id="roIR">1.54</span>
+                <span class="ro-sub">not constant</span>
+              </div>
+              <div class="ro ro-accent">
+                <span class="ro-label">sin i ∕ sin r</span>
+                <span class="ro-val" id="roSinRatio">1.500</span>
+                <span class="ro-sub">= n · constant</span>
+              </div>
+            </div>
+            <p class="insight" id="insight">The angle ratio <b>i/r drifts</b> as you change θ₁, but <b>sin i / sin r stays at n</b> — that is Snell&rsquo;s law, and why we use sines, not angles, to describe refraction.</p>
+          </section>
+
+          <section class="tir-card">
+            <h2>Controls</h2>
+            <div class="ctl">
+              <div class="ctl-head">
+                <label for="slT1">Angle of incidence θ₁</label>
+                <span class="ctl-val" id="valT1">30.0°</span>
+              </div>
+              <input type="range" id="slT1" min="0" max="85" step="0.2" value="30">
+              <p class="ctl-hint">Step 0.2° — or drag the ray box on the canvas.</p>
+            </div>
+            <div class="ctl">
+              <div class="ctl-head">
+                <label for="slN">Block refractive index n</label>
+                <span class="ctl-val" id="valN">1.50</span>
+              </div>
+              <input type="range" id="slN" min="1.20" max="2.00" step="0.01" value="1.50">
+              <p class="ctl-hint">Acrylic ≈ 1.49, glass ≈ 1.50. The beam travels from air (n = 1.00) into the block.</p>
+            </div>
+          </section>
+
+          <section class="tir-card">
+            <h2>Snell&rsquo;s law graph</h2>
+            <canvas id="snellGraph" aria-label="Graph of sin theta i against sin theta r: a straight line through the origin whose slope is the refractive index."></canvas>
+            <p class="formula">Every (sin r, sin i) pair lands on a <b>straight line through the origin</b> — its slope is the refractive index <b>n</b>. That is exactly why <b>sin i / sin r is constant</b>, while i / r is not. Move the n slider and watch the slope change.</p>
+          </section>
+
+          <section class="tir-card">
+            <h2>The physics</h2>
+            <p class="formula"><span class="fx">n<sub>air</sub> sin θ₁ = n sin θ₂</span> — Snell&rsquo;s law at the flat face (air &rarr; glass bends <b>toward</b> the normal, so r &lt; i).</p>
+            <p class="formula">The ray is aimed at the <b>centre</b> of the block. Inside the glass it travels along a <b>radius</b>, and every normal to a circular arc passes through the centre — so it meets the curved face head-on and <b>leaves without bending again</b>. That is why θ₁ and θ₂ can be read straight off the protractor.</p>
+            <p class="formula">Going from a less dense to a denser medium, <b>total internal reflection cannot occur</b> here — a refracted ray always exists.</p>
+          </section>
+
+          <section class="tir-card">
+            <h2>How to run it</h2>
+            <ol class="steps">
+              <li>The semicircular block sits on the protractor with its straight edge on the 90°&ndash;90° line and its centre on the protractor&rsquo;s centre.</li>
+              <li>Direct the ray from the <b>straight edge</b> towards the centre of the block.</li>
+              <li>Record the angle of refraction θ₂ for different angles of incidence θ₁.</li>
+              <li>Compute sin θ₁ and sin θ₂, and plot sin θ₁ against sin θ₂ to study the relationship between the two angles.</li>
+            </ol>
+            <p class="caution"><b>Precaution:</b> in a real lab the ray box becomes very hot after it is switched on — be careful when moving it. (This one is safe to drag.)</p>
+          </section>
+
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Want to master optics step by step?</h2>
+          <p>Book a one-on-one Zoom session with Ben Sir — or ask a free question on WhatsApp.</p>
+        </div>
+        <a class="btn btn-whatsapp" href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.198-.298-.374-.149-.669.15-.297.487-.5.669-.606.134-.133.298-.347.446-.52.149-.174.198-.579-.047-.792-.149-.207-.576-.613-.771-.828-.214-.236-.593-.634-1.061-.899-.469-.265-.922-.248-1.255-.231-.333.017-.669.085-.968.347-.299.262-.792.867-.792 2.096 0 1.229.867 2.479.966 2.644.1.165 1.653 2.764 4.204 3.775 2.052.813 2.404.667 2.836.626.432-.041 1.396-.571 1.595-1.125.199-.554.199-1.029.14-1.128-.06-.099-.219-.158-.458-.277zm-5.114 7.702h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Chat with Ben Sir</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+            <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+          </a>
+          <p>One-on-one online Physics tutoring for DSE and HKAL students. Personalised notes, daily homework help and proven exam technique.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#about">About Ben Sir</a></li>
+            <li><a href="index.html#courses">Courses</a></li>
+            <li><a href="index.html#testimonials">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="https://wa.me/85291634049" target="_blank" rel="noopener">WhatsApp: +852 9163 4049</a></li>
+            <li><a href="index.html#contact">Ask a free question</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> DSE Ben Sir. All rights reserved.</span>
+        <span>Physics tutoring for DSE &amp; HKAL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site.js?v=2"></script>
+
+  <script>
+  /* ============================================================
+     Experiment 2.1 — Angles of Incidence & Refraction
+     Ray travels from AIR (above) into the semicircular block
+     (lower half), aimed at the centre O of the flat face. It
+     refracts toward the normal (Snell), then travels along a
+     radius and exits the curved face undeviated. No TIR is
+     possible (less dense -> denser). Readouts: i/r and sin i/sin r.
+     Canvas convention: x right, y down; O at (cx, cy); flat face
+     along the horizontal 90°–90° line; block occupies LOWER half.
+     ============================================================ */
+  "use strict";
+
+  const DEG = Math.PI / 180;
+  const N_AIR = 1.0;                 // outside medium is air (fixed)
+  const state = { theta1: 30.0, n: 1.50 };
+
+  let W, H, cx, cy, Rp, Rb, Lout, Lbox, boxScale, wScale;
+  let bgLayer = null;
+  let dragging = false, hoverBox = false;
+
+  /* ---------- physics (air -> block) ---------- */
+  function physics() {
+    const n = state.n;                       // block index (n_air = 1)
+    const t1 = state.theta1 * DEG;
+    const sin2 = Math.min(1, (N_AIR / n) * Math.sin(t1));
+    const theta2 = Math.asin(sin2);          // always defined: no TIR here
+    const c1 = Math.cos(t1), c2 = Math.cos(theta2);
+    // unpolarised Fresnel reflectance for air (n_a) -> block (n_b = n)
+    const rs = (N_AIR * c1 - n * c2) / (N_AIR * c1 + n * c2);
+    const rp = (N_AIR * c2 - n * c1) / (N_AIR * c2 + n * c1);
+    const R = 0.5 * (rs * rs + rp * rp);
+    const T = 1 - R;
+    return { theta2, R, T };
+  }
+
+  /* ---------- DOM readout ---------- */
+  const $ = (id) => document.getElementById(id);
+
+  function updateReadout() {
+    const ph = physics();
+    const t1 = state.theta1, t2 = ph.theta2 / DEG;
+    $("roT1").textContent = t1.toFixed(1) + "°";
+    $("roT2").textContent = t2.toFixed(1) + "°";
+    // i/r ratio (undefined at normal incidence)
+    $("roIR").textContent = (t1 > 0.05) ? (t1 / t2).toFixed(2) : "—";
+    // sin i / sin r ratio (== n); compute honestly from the sines
+    $("roSinRatio").textContent = (t1 > 0.05)
+      ? (Math.sin(t1 * DEG) / Math.sin(ph.theta2)).toFixed(3)
+      : state.n.toFixed(3);
+    $("insight").innerHTML =
+      `At θ₁ = <b>${t1.toFixed(1)}°</b>, i/r = <b>${(t1 > 0.05 ? (t1 / t2).toFixed(2) : "—")}</b> but ` +
+      `sin i / sin r = <b>${(t1 > 0.05 ? (Math.sin(t1 * DEG) / Math.sin(ph.theta2)).toFixed(3) : state.n.toFixed(3))}</b> = n. ` +
+      `Turn θ₁ and notice: the sine ratio never moves.`;
+  }
+
+  /* ---------- Snell's-law graph (plain 2D canvas) ---------- */
+  function drawGraph() {
+    const cv = $("snellGraph");
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 300, h = cv.clientHeight || 190;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const L = 40, Rm = 12, T = 12, B = 30;
+    const pw = w - L - Rm, ph = h - T - B;
+    const X = (s) => L + s * pw;             // sin r -> px
+    const Y = (s) => T + (1 - s) * ph;       // sin i -> px
+
+    // plot background
+    ctx.fillStyle = "#f6f8fc";
+    ctx.fillRect(L, T, pw, ph);
+
+    // gridlines + tick labels at 0, .25, .5, .75, 1
+    ctx.strokeStyle = "#e4e9f2"; ctx.lineWidth = 1;
+    ctx.fillStyle = "#5b6b84"; ctx.font = "10px Inter, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for (let s = 0; s <= 1.001; s += 0.25) {
+      ctx.beginPath(); ctx.moveTo(X(s), T); ctx.lineTo(X(s), T + ph); ctx.stroke();
+      ctx.fillText(s.toFixed(2), X(s), T + ph + 5);
+    }
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (let s = 0; s <= 1.001; s += 0.25) {
+      ctx.beginPath(); ctx.moveTo(L, Y(s)); ctx.lineTo(L + pw, Y(s)); ctx.stroke();
+      ctx.fillText(s.toFixed(2), L - 6, Y(s));
+    }
+    // axes
+    ctx.strokeStyle = "#c7d0e0"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, T + ph); ctx.lineTo(L + pw, T + ph); ctx.stroke();
+    // axis titles
+    ctx.fillStyle = "#5b6b84"; ctx.font = "600 10.5px Inter, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("sin r  (refraction)", L + pw / 2, h - 4);
+    ctx.save();
+    ctx.translate(11, T + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("sin i  (incidence)", 0, 0);
+    ctx.restore();
+
+    const n = state.n;
+    // the Snell line: sin i = n · sin r  (drawn over theta1 in [0, 85°])
+    ctx.strokeStyle = "#2456e6"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    const s1max = Math.sin(85 * DEG);
+    ctx.moveTo(X(0), Y(0));
+    ctx.lineTo(X(s1max / n), Y(s1max));
+    ctx.stroke();
+
+    // current point (sin r, sin i) with dashed guides
+    const ph2 = physics();
+    const sx = Math.sin(ph2.theta2), sy = Math.sin(state.theta1 * DEG);
+    ctx.strokeStyle = "rgba(36,86,230,.45)"; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(X(sx), Y(sy)); ctx.lineTo(X(sx), T + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(sx), Y(sy)); ctx.lineTo(L, Y(sy)); ctx.stroke();
+    ctx.setLineDash([]);
+    // point
+    ctx.fillStyle = "#2456e6";
+    ctx.beginPath(); ctx.arc(X(sx), Y(sy), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  function refresh() { updateReadout(); drawGraph(); redraw(); }
+
+  /* ---------- controls ---------- */
+  function buildControls() {
+    const slT1 = $("slT1"), slN = $("slN");
+    slT1.addEventListener("input", () => {
+      state.theta1 = parseFloat(slT1.value);
+      $("valT1").textContent = state.theta1.toFixed(1) + "°";
+      refresh();
+    });
+    slN.addEventListener("input", () => {
+      state.n = parseFloat(slN.value);
+      $("valN").textContent = state.n.toFixed(2);
+      refresh();
+    });
+  }
+
+  function setThetaFromPoint(px, py) {
+    // angle from the UPWARD normal (0°), positive towards the right (+x)
+    const vx = px - cx, vy = py - cy;
+    let a = Math.atan2(vx, -vy) / DEG;   // 0 = straight up, +90 = right
+    a = Math.max(0, Math.min(85, a));
+    state.theta1 = Math.round(a * 5) / 5; // snap to 0.2° grid
+    $("slT1").value = state.theta1;
+    $("valT1").textContent = state.theta1.toFixed(1) + "°";
+    refresh();
+  }
+
+  /* ---------- geometry helpers ---------- */
+  function boxPos() {
+    const t = state.theta1 * DEG;
+    return { bx: cx + Lbox * Math.sin(t), by: cy - Lbox * Math.cos(t) };
+  }
+  function overBoxAt(px, py) {
+    const { bx, by } = boxPos();
+    const r = 46 * boxScale + 16;
+    return (px - bx) * (px - bx) + (py - by) * (py - by) < r * r;
+  }
+  function updateCursor() {
+    const c = document.querySelector("#simContainer canvas");
+    if (c) c.style.cursor = dragging ? "grabbing" : (hoverBox ? "grab" : "default");
+  }
+
+  /* ---------- p5 setup ---------- */
+  function sizeCanvas() {
+    const holder = document.getElementById("simContainer");
+    W = Math.max(320, holder.clientWidth || 800);
+    H = Math.round(Math.min(Math.max(W * 0.62, 470), 700));
+    cx = W / 2; cy = H / 2;
+    Rp = Math.min(W * 0.44, H * 0.36);
+    Rb = Rp * 0.60;
+    Lout = Rp * 1.06;
+    Lbox = Rp + Math.max(44, Math.min(68, Rp * 0.16));
+    boxScale = Math.max(0.62, Math.min(1.25, Rp / 250));
+    wScale = Math.max(0.7, Math.min(1.25, Rp / 250));
+  }
+
+  function setup() {
+    sizeCanvas();
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    const c = createCanvas(W, H);
+    c.parent("simContainer");
+    bgLayer = makeBG();
+    buildControls();
+    updateReadout();
+    drawGraph();
+    noLoop();
+    redraw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { redraw(); drawGraph(); });
+  }
+
+  function windowResized() {
+    sizeCanvas();
+    resizeCanvas(W, H);
+    bgLayer = makeBG();
+    redraw();
+    drawGraph();
+  }
+
+  /* ---------- matte lab surface (pre-rendered) ---------- */
+  function makeBG() {
+    const g = createGraphics(W, H);
+    const ctx = g.drawingContext;
+    const grad = ctx.createRadialGradient(W * 0.5, H * 0.42, Rp * 0.2, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    grad.addColorStop(0.0, "#37332c");
+    grad.addColorStop(0.5, "#282520");
+    grad.addColorStop(1.0, "#131110");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    g.strokeWeight(1);
+    const n = Math.round((W * H) / 380);
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * W, y = Math.random() * H;
+      const warm = Math.random() < 0.5;
+      const a = 3 + Math.random() * 7;
+      g.stroke(warm ? 255 : 208, warm ? 236 : 214, warm ? 202 : 226, a);
+      g.point(x, y);
+    }
+    return g;
+  }
+
+  /* ---------- protractor ---------- */
+  function drawProtractor() {
+    push();
+    translate(cx, cy);
+    noStroke(); fill(255, 249, 238, 7); circle(0, 0, Rp * 2);
+    noFill();
+    stroke(255, 249, 238, 88); strokeWeight(1.6); circle(0, 0, Rp * 2);
+    stroke(255, 249, 238, 30); strokeWeight(1); circle(0, 0, (Rp - 46) * 2);
+    for (let a = 0; a < 360; a++) {
+      const major = a % 10 === 0, mid = a % 5 === 0;
+      const len = major ? 13 : (mid ? 8 : 4.5);
+      const al = major ? 165 : (mid ? 100 : 46);
+      stroke(245, 242, 232, al);
+      strokeWeight(major ? 1.6 : 1);
+      const ca = Math.cos(a * DEG), sa = Math.sin(a * DEG);
+      line(ca * (Rp - 2), sa * (Rp - 2), ca * (Rp - 2 - len), sa * (Rp - 2 - len));
+    }
+    stroke(245, 242, 232, 70); strokeWeight(1.2); line(-Rp, 0, Rp, 0);
+    fill(243, 240, 230, 195); noStroke();
+    textAlign(CENTER, CENTER);
+    textSize(Math.max(9.5, Math.min(12.5, Rp * 0.052)));
+    textStyle(BOLD);
+    const rl = Rp - 30;
+    for (let v = 0; v <= 90; v += 10) {
+      if (v === 0) { text("0°", 0, -rl); text("0°", 0, rl); continue; }
+      const b = v * DEG, sb = Math.sin(b) * rl, cb = Math.cos(b) * rl;
+      if (v === 90) { text("90°", -rl, 0); text("90°", rl, 0); continue; }
+      text(v + "°", sb, -cb);
+      text(v + "°", -sb, -cb);
+      text(v + "°", -sb, cb);
+      text(v + "°", sb, cb);
+    }
+    textStyle(NORMAL);
+    stroke(255, 252, 244, 130); strokeWeight(1.2);
+    line(-9, 0, 9, 0); line(0, -9, 0, 9);
+    noFill(); stroke(255, 252, 244, 150); circle(0, 0, 7);
+    pop();
+  }
+
+  /* ---------- normal line (dashed, through 0°–0°) ---------- */
+  function drawNormal() {
+    push();
+    translate(cx, cy);
+    stroke(255, 250, 240, 92); strokeWeight(1);
+    drawingContext.setLineDash([5, 7]);
+    line(0, -Rp * 1.04, 0, Rp * 1.04);
+    drawingContext.setLineDash([]);
+    pop();
+  }
+
+  /* ---------- semicircular glass block ---------- */
+  function drawBlock() {
+    push();
+    translate(cx, cy);
+    noStroke();
+    fill(0, 0, 0, 26); arc(0, 7, Rb * 2.06, Rb * 2.06, 0, PI, CHORD);
+    fill(0, 0, 0, 13); arc(0, 13, Rb * 2.13, Rb * 2.13, 0, PI, CHORD);
+    fill(168, 214, 194, 16);
+    arc(0, 0, Rb * 2, Rb * 2, 0, PI, CHORD);
+    const ctx = drawingContext;
+    const gr = ctx.createRadialGradient(0, -Rb * 0.15, Rb * 0.1, 0, Rb * 0.25, Rb * 1.05);
+    gr.addColorStop(0, "rgba(212,242,226,0.10)");
+    gr.addColorStop(0.7, "rgba(150,200,180,0.045)");
+    gr.addColorStop(1, "rgba(120,165,150,0.02)");
+    ctx.fillStyle = gr;
+    ctx.beginPath(); ctx.arc(0, 0, Rb, 0, Math.PI); ctx.closePath(); ctx.fill();
+    noFill();
+    stroke(225, 248, 238, 62); strokeWeight(1.3);
+    ctx.beginPath(); ctx.arc(0, 0, Rb - 2.6, 0.05, Math.PI - 0.05); ctx.stroke();
+    stroke(238, 255, 248, 105); strokeWeight(1.2);
+    ctx.beginPath(); ctx.arc(0, 0, Rb - 0.6, 0, Math.PI); ctx.stroke();
+    stroke(240, 255, 250, 122); strokeWeight(1.3); line(-Rb, 0, Rb, 0);
+    push();
+    blendMode(ADD);
+    const gl = ctx.createLinearGradient(-28, 0, 28, 0);
+    gl.addColorStop(0, "rgba(255,255,255,0)");
+    gl.addColorStop(0.5, "rgba(255,252,240,0.42)");
+    gl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = gl; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-28, -0.6); ctx.lineTo(28, -0.6); ctx.stroke();
+    pop();
+    pop();
+  }
+
+  /* ---------- layered light beams (ADD blend) ---------- */
+  const BEAM_LAYERS = [
+    { w: 19,  c: [255, 148, 66],  a: 0.050 },
+    { w: 11,  c: [255, 184, 102], a: 0.095 },
+    { w: 6,   c: [255, 219, 158], a: 0.210 },
+    { w: 3,   c: [255, 240, 208], a: 0.560 },
+    { w: 1.4, c: [255, 252, 244], a: 0.960 },
+  ];
+
+  function beamPath(x1, y1, x2, y2, inten) {
+    if (inten <= 0.004) return;
+    const segs = 24;
+    push();
+    blendMode(ADD);
+    noFill();
+    for (const L of BEAM_LAYERS) {
+      const lw = L.w * wScale * (0.55 + 0.45 * inten);
+      for (let i = 0; i < segs; i++) {
+        const t0 = i / segs;
+        const t1 = Math.min(1, (i + 1.3) / segs);
+        const tm = (t0 + Math.min(1, (i + 1) / segs)) / 2;
+        const att = lerp(1.0, 0.55, tm);
+        const a = Math.min(1, L.a * inten * att) * 255;
+        stroke(L.c[0], L.c[1], L.c[2], a);
+        strokeWeight(lw);
+        line(lerp(x1, x2, t0), lerp(y1, y2, t0), lerp(x1, x2, t1), lerp(y1, y2, t1));
+      }
+    }
+    pop();
+  }
+
+  function scatterPath(x1, y1, x2, y2, inten) {
+    if (inten <= 0.01) return;
+    push();
+    blendMode(ADD);
+    noFill();
+    stroke(255, 214, 150, 9 * inten); strokeWeight(26 * wScale); line(x1, y1, x2, y2);
+    stroke(255, 226, 170, 15 * inten); strokeWeight(13 * wScale); line(x1, y1, x2, y2);
+    pop();
+  }
+
+  function arrowHead(px, py, ang, alpha) {
+    if (alpha < 8) return;
+    push();
+    translate(px, py); rotate(ang);
+    blendMode(ADD); noStroke();
+    fill(255, 238, 205, alpha);
+    triangle(7 * wScale, 0, -6 * wScale, -4.6 * wScale, -6 * wScale, 4.6 * wScale);
+    pop();
+  }
+
+  function drawBeams(ph) {
+    const t1 = state.theta1 * DEG;
+    const s1 = Math.sin(t1), c1 = Math.cos(t1);
+    const t2 = ph.theta2;
+    const s2 = Math.sin(t2), c2 = Math.cos(t2);
+
+    // ray-box aperture (beam source) — box is ABOVE, at angle t1 from the up-normal
+    const slitD = 30 * boxScale;
+    const sx = cx + (Lbox - slitD) * s1, sy = cy - (Lbox - slitD) * c1;
+    // exit point of the refracted ray on the curved face (radial)
+    const dx = cx - Rb * s2, dy = cy + Rb * c2;
+
+    // incident beam (air): box -> O
+    beamPath(sx, sy, cx, cy, 1.0);
+    arrowHead(lerp(sx, cx, 0.6), lerp(sy, cy, 0.6), Math.atan2(cy - sy, cx - sx), 150);
+
+    // refracted beam (glass -> air): O -> out through the curved face, scaled by T
+    scatterPath(cx, cy, dx, dy, ph.T * 0.85);           // scattering inside the glass leg
+    beamPath(cx, cy, cx - s2 * Lout, cy + c2 * Lout, ph.T);
+    arrowHead(cx - s2 * Lout * 0.85, cy + c2 * Lout * 0.85, Math.atan2(c2, -s2), Math.max(30, 150 * ph.T));
+
+    // reflected beam (air, faint): O -> upper-left, scaled by R
+    beamPath(cx, cy, cx - s1 * Lout * 0.9, cy - c1 * Lout * 0.9, ph.R);
+    arrowHead(cx - s1 * Lout * 0.72, cy - c1 * Lout * 0.72, Math.atan2(-c1, -s1), Math.max(24, 130 * ph.R));
+  }
+
+  /* ---------- glowing hotspot at the flat-face interface ---------- */
+  function drawHotspot(ph) {
+    const hI = Math.min(1, 0.4 + 0.6 * ph.T);
+    const r = (26 + 30 * hI) * wScale;
+    push();
+    translate(cx, cy);
+    blendMode(ADD);
+    noStroke();
+    const ctx = drawingContext;
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, "rgba(255,244,220," + (0.34 * hI + 0.10).toFixed(3) + ")");
+    g.addColorStop(0.4, "rgba(255,224,170," + (0.16 * hI + 0.04).toFixed(3) + ")");
+    g.addColorStop(1, "rgba(255,200,120,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TWO_PI); ctx.fill();
+    fill(255, 250, 238, 200 * hI + 40);
+    circle(0, 0, 5 + 3 * hI);
+    pop();
+  }
+
+  /* ---------- ray box housing (above, pointing down at O) ---------- */
+  function drawRayBox() {
+    const t = state.theta1 * DEG;
+    const s1 = Math.sin(t), c1 = Math.cos(t);
+    const bx = cx + Lbox * s1, by = cy - Lbox * c1;
+    const toO = Math.atan2(cy - by, cx - bx); // housing +x axis points at O
+
+    push();
+    noStroke();
+    fill(0, 0, 0, 38); ellipse(bx + 4, by + 8, 92 * boxScale, 30 * boxScale);
+    fill(0, 0, 0, 18); ellipse(bx + 6, by + 10, 112 * boxScale, 38 * boxScale);
+    pop();
+
+    push();
+    translate(bx, by);
+    rotate(toO);
+    const s = boxScale;
+    noStroke();
+    fill(36, 38, 42); stroke(59, 62, 68); strokeWeight(1);
+    rect(-38 * s, -16 * s, 58 * s, 32 * s, 5 * s);
+    stroke(255, 255, 255, 26); strokeWeight(1.2);
+    line(-33 * s, -12.5 * s, 15 * s, -12.5 * s);
+    stroke(18, 19, 21, 200); strokeWeight(1.6 * s);
+    for (let i = 0; i < 3; i++) line((-30 + i * 5) * s, -7 * s, (-30 + i * 5) * s, 7 * s);
+    noStroke();
+    fill(255, 70, 60, 230); circle(-24 * s, -9 * s, 3.6 * s);
+    fill(109, 114, 122); stroke(130, 135, 143); strokeWeight(1);
+    rect(20 * s, -12 * s, 8 * s, 24 * s, 1.5 * s);
+    noStroke();
+    fill(255, 236, 190);
+    rect(27 * s, -4.5 * s, 3 * s, 9 * s, 1 * s);
+    if (hoverBox || dragging) {
+      noFill();
+      stroke(255, 244, 214, dragging ? 130 : 80);
+      strokeWeight(1.2);
+      drawingContext.setLineDash([4, 5]);
+      circle(0, 0, 96 * s);
+      drawingContext.setLineDash([]);
+    }
+    pop();
+
+    const slitX = bx + Math.cos(toO) * 28.5 * boxScale;
+    const slitY = by + Math.sin(toO) * 28.5 * boxScale;
+    push();
+    translate(slitX, slitY);
+    blendMode(ADD);
+    noStroke();
+    const r = 24 * boxScale;
+    const ctx = drawingContext;
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, "rgba(255,232,182,0.55)");
+    g.addColorStop(0.5, "rgba(255,206,140,0.22)");
+    g.addColorStop(1, "rgba(255,190,120,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TWO_PI); ctx.fill();
+    pop();
+  }
+
+  /* ---------- angle arcs + ray labels ---------- */
+  function drawOverlays(ph) {
+    const t1 = state.theta1 * DEG;
+    const t2 = ph.theta2;
+
+    push();
+    translate(cx, cy);
+    noFill();
+    // θ₁ arc: upper-right, between up-normal and the incident ray
+    if (state.theta1 > 2) {
+      stroke(255, 248, 235, 150); strokeWeight(1.2);
+      arc(0, 0, 96, 96, -HALF_PI, -HALF_PI + t1);
+      const am = -HALF_PI + t1 / 2;
+      noStroke();
+      fill(255, 248, 235, 205);
+      textStyle(BOLD); textAlign(CENTER, CENTER); textSize(12.5);
+      text("θ₁", Math.cos(am) * 68, Math.sin(am) * 68);
+    }
+    // θ₂ arc: lower-left, between down-normal and the refracted ray
+    if (state.theta1 > 2) {
+      stroke(255, 248, 235, 150); strokeWeight(1.2);
+      arc(0, 0, 96, 96, HALF_PI, HALF_PI + t2);
+      const am2 = HALF_PI + t2 / 2;
+      noStroke();
+      fill(255, 248, 235, 205);
+      text("θ₂", Math.cos(am2) * 68, Math.sin(am2) * 68);
+    }
+    pop();
+
+    // ray labels
+    const s1 = Math.sin(t1), c1 = Math.cos(t1);
+    const s2 = Math.sin(t2), c2 = Math.cos(t2);
+    const slitD = 30 * boxScale;
+    const sx = cx + (Lbox - slitD) * s1, sy = cy - (Lbox - slitD) * c1;
+    push();
+    noStroke();
+    fill(240, 238, 228, 168);
+    textStyle(BOLD);
+    textAlign(CENTER, CENTER);
+    textSize(11.5);
+    text("incident ray", lerp(sx, cx, 0.42) + c1 * 24 + 8, lerp(sy, cy, 0.42) - s1 * 24 + 6);
+    text("reflected ray", cx - s1 * Lout * 0.8 - c1 * 20 - 6, cy - c1 * Lout * 0.8 + s1 * 20);
+    text("refracted ray", cx - s2 * Lout * 0.86 - 6, cy + c2 * Lout * 0.86 + 16);
+    pop();
+  }
+
+  /* ---------- main draw ---------- */
+  function draw() {
+    image(bgLayer, 0, 0);
+    drawProtractor();
+    drawNormal();
+    drawBlock();
+    const ph = physics();
+    drawBeams(ph);
+    drawHotspot(ph);
+    drawRayBox();
+    drawOverlays(ph);
+    updateCursor();
+  }
+
+  /* ---------- mouse & touch interaction ---------- */
+  function mousePressed() {
+    if (overBoxAt(mouseX, mouseY)) { dragging = true; updateCursor(); return false; }
+  }
+  function mouseDragged() {
+    if (dragging) { setThetaFromPoint(mouseX, mouseY); return false; }
+  }
+  function mouseReleased() { dragging = false; updateCursor(); }
+  function mouseMoved() {
+    const h = overBoxAt(mouseX, mouseY);
+    if (h !== hoverBox) { hoverBox = h; updateCursor(); redraw(); }
+  }
+  function touchStarted() {
+    if (touches.length > 0 && overBoxAt(touches[0].x, touches[0].y)) {
+      dragging = true;
+      return false;
+    }
+  }
+  function touchMoved() {
+    if (dragging && touches.length > 0) {
+      setThetaFromPoint(touches[0].x, touches[0].y);
+      return false;
+    }
+  }
+  function touchEnded() { dragging = false; }
+  </script>
+</body>
+
+</html>
