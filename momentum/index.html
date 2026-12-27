@@ -5,7 +5,7 @@
   <title>Conservation of Momentum — Interactive Lesson | DSE Ben Sir</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive collision lab for DSE Physics momentum: set masses and velocities, then play elastic collisions, inelastic collisions, explosions and real-world scenarios while total momentum is conserved.">
+  <meta name="description" content="Interactive collision lab for DSE Physics momentum: set masses and velocities, then play elastic, inelastic and completely inelastic collisions, explosions and real-world scenarios while total momentum is conserved.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,14 +18,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DSE Ben Sir">
 <meta property="og:title" content="Conservation of Momentum — Interactive Lesson | DSE Ben Sir">
-<meta property="og:description" content="Interactive collision lab for DSE Physics momentum: elastic collisions, inelastic collisions, explosions and real-world scenarios.">
+<meta property="og:description" content="Interactive collision lab for DSE Physics momentum: elastic, inelastic and completely inelastic collisions, explosions and real-world scenarios.">
 <meta property="og:url" content="https://www.dsebensir.com/momentum/">
 <meta property="og:image" content="https://www.dsebensir.com/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Conservation of Momentum — Interactive Lesson | DSE Ben Sir">
-<meta name="twitter:description" content="Interactive collision lab for DSE Physics momentum: elastic collisions, inelastic collisions, explosions and real-world scenarios.">
+<meta name="twitter:description" content="Interactive collision lab for DSE Physics momentum: elastic, inelastic and completely inelastic collisions, explosions and real-world scenarios.">
 <meta name="twitter:image" content="https://www.dsebensir.com/img/og-image.jpg">
 <style>
   /* ---------- lab page specifics ---------- */
@@ -146,7 +146,7 @@
         <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="12" r="3.4"/><circle cx="17" cy="12" r="3.4"/><path d="M10.4 12h3.2"/></svg></div>
         <div>
           <h1>Conservation of Momentum</h1>
-          <p class="lead">Set the masses and velocities of two balls, then play elastic collisions, inelastic collisions, explosions and real-world scenarios — and watch the total momentum stay constant.</p>
+          <p class="lead">Set the masses and velocities of two balls, then play elastic, inelastic and completely inelastic collisions, explosions and real-world scenarios — and watch the total momentum stay constant.</p>
         </div>
       </div>
     </div>
@@ -159,6 +159,7 @@
         <a href="#basic">Basic Collision</a>
         <a href="#elastic">Elastic Collisions</a>
         <a href="#inelastic">Inelastic Collisions</a>
+        <a href="#completely-inelastic">Completely Inelastic</a>
         <a href="#explosion">Explosions</a>
         <a href="#realworld">Real-World Examples</a>
       </nav>
@@ -267,16 +268,61 @@
                 <input type="range" id="inelasticVelocity2" min="-10" max="10" value="0" class="slider">
                 <span id="inelasticVelocity2Value">0 m/s</span>
               </div>
+              <div class="slider-container">
+                <label for="inelasticRestitution">Bounciness (e):</label>
+                <input type="range" id="inelasticRestitution" min="0" max="1" step="0.1" value="0.5" class="slider">
+                <span id="inelasticRestitutionValue">e = 0.50</span>
+              </div>
               <button id="inelasticPlay">Play</button>
               <button id="inelasticPause">Pause</button>
               <button id="inelasticReset">Reset</button>
             </div>
             <div class="explanation">
               <h3>What's Happening?</h3>
-              <p>In an inelastic collision, momentum is conserved but kinetic energy is not. The objects stick together or deform during the collision.</p>
+              <p>In an inelastic collision, momentum is conserved but kinetic energy is not. The objects <strong>do not stick together</strong> — they move separately after the collision, but some kinetic energy is lost.</p>
+              <p>The slider <strong>e</strong> is the coefficient of restitution (separation speed ÷ approach speed): e = 1 gives a perfectly elastic collision, e = 0 gives a completely inelastic collision, and most real collisions fall in between.</p>
               <p>Momentum: p<sub>total before</sub> = p<sub>total after</sub></p>
-              <p>Kinetic Energy: KE<sub>total before</sub> > KE<sub>total after</sub></p>
-              <p>The "lost" kinetic energy is converted to heat, sound, or deformation energy. Examples include clay balls colliding or cars crashing.</p>
+              <p>Kinetic Energy: KE<sub>total before</sub> &gt; KE<sub>total after</sub> — the "lost" KE is converted to heat, sound and deformation.</p>
+              <p>Try sliding e between 0 and 1 to see the collision change from "sticky" to "bouncy".</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="completely-inelastic" class="animation-section hidden">
+          <h2>Completely Inelastic Collisions</h2>
+          <div class="animation-container">
+            <canvas id="completelyInelasticCanvas" width="800" height="300"></canvas>
+            <div class="controls">
+              <div class="slider-container">
+                <label for="completelyInelasticMass1">Blue Object Mass:</label>
+                <input type="range" id="completelyInelasticMass1" min="1" max="10" value="5" class="slider">
+                <span id="completelyInelasticMass1Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="completelyInelasticVelocity1">Blue Object Velocity:</label>
+                <input type="range" id="completelyInelasticVelocity1" min="-10" max="10" value="5" class="slider">
+                <span id="completelyInelasticVelocity1Value">5 m/s</span>
+              </div>
+              <div class="slider-container">
+                <label for="completelyInelasticMass2">Red Object Mass:</label>
+                <input type="range" id="completelyInelasticMass2" min="1" max="10" value="5" class="slider">
+                <span id="completelyInelasticMass2Value">5 kg</span>
+              </div>
+              <div class="slider-container">
+                <label for="completelyInelasticVelocity2">Red Object Velocity:</label>
+                <input type="range" id="completelyInelasticVelocity2" min="-10" max="10" value="0" class="slider">
+                <span id="completelyInelasticVelocity2Value">0 m/s</span>
+              </div>
+              <button id="completelyInelasticPlay">Play</button>
+              <button id="completelyInelasticPause">Pause</button>
+              <button id="completelyInelasticReset">Reset</button>
+            </div>
+            <div class="explanation">
+              <h3>What's Happening?</h3>
+              <p>In a completely inelastic collision, the objects <strong>stick together</strong> and move off as ONE combined object with a common velocity. This is the extreme case of an inelastic collision (e = 0): the maximum possible kinetic energy is lost, while momentum is still conserved.</p>
+              <p>Momentum: m<sub>1</sub>u<sub>1</sub> + m<sub>2</sub>u<sub>2</sub> = (m<sub>1</sub> + m<sub>2</sub>)v</p>
+              <p>Kinetic Energy: KE<sub>total before</sub> &gt; KE<sub>total after</sub></p>
+              <p>Examples: two lumps of clay colliding, a bullet embedding in a wooden block (ballistic pendulum), or railway carriages coupling together.</p>
             </div>
           </div>
         </section>
@@ -378,6 +424,6 @@
     </div>
   </footer>
   <script src="../js/site.js?v=2"></script>
-  <script src="js/main.js?v=3"></script>
+  <script src="js/main.js?v=4"></script>
 </body>
 </html>

@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initBasicCollision();
     initElasticCollision();
     initInelasticCollision();
+    initCompletelyInelasticCollision();
     initExplosion();
     initRealWorld();
 });
@@ -690,9 +691,351 @@ function initElasticCollision() {
 
 // =============================================
 // Animation 3: Inelastic Collisions
+// (objects separate after impact — 0 < e < 1)
 // =============================================
 function initInelasticCollision() {
     const canvas = document.getElementById('inelasticCanvas');
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+
+    // Object properties
+    let object1 = {
+        x: width * 0.25,
+        y: height / 2,
+        width: 40,
+        height: 40,
+        mass: 5,
+        velocity: 5,
+        color: '#3498db',
+        momentum: 0,
+        kineticEnergy: 0
+    };
+
+    let object2 = {
+        x: width * 0.75,
+        y: height / 2,
+        width: 40,
+        height: 40,
+        mass: 5,
+        velocity: 0,
+        color: '#e74c3c',
+        momentum: 0,
+        kineticEnergy: 0
+    };
+
+    // Animation state
+    let animationId = null;
+    let isPlaying = false;
+    let hasCollided = false;
+    let simulationEnded = false;
+    let initialTotalMomentum = 0;
+    let initialTotalEnergy = 0;
+    // Coefficient of restitution e = separation speed / approach speed.
+    // e = 1: perfectly elastic (KE conserved); e = 0: completely inelastic
+    // (objects leave with a common velocity)
+    let restitution = 0.5;
+
+    // Controls
+    const mass1Slider = document.getElementById('inelasticMass1');
+    const mass1Value = document.getElementById('inelasticMass1Value');
+    const velocity1Slider = document.getElementById('inelasticVelocity1');
+    const velocity1Value = document.getElementById('inelasticVelocity1Value');
+    const mass2Slider = document.getElementById('inelasticMass2');
+    const mass2Value = document.getElementById('inelasticMass2Value');
+    const velocity2Slider = document.getElementById('inelasticVelocity2');
+    const velocity2Value = document.getElementById('inelasticVelocity2Value');
+    const restitutionSlider = document.getElementById('inelasticRestitution');
+    const restitutionValue = document.getElementById('inelasticRestitutionValue');
+    const playBtn = document.getElementById('inelasticPlay');
+    const pauseBtn = document.getElementById('inelasticPause');
+    const resetBtn = document.getElementById('inelasticReset');
+
+    // Update values from sliders
+    function updateValues() {
+        object1.mass = parseInt(mass1Slider.value);
+        object1.velocity = parseInt(velocity1Slider.value);
+        object2.mass = parseInt(mass2Slider.value);
+        object2.velocity = parseInt(velocity2Slider.value);
+        restitution = parseFloat(restitutionSlider.value);
+
+        // Update display values
+        mass1Value.textContent = object1.mass + ' kg';
+        velocity1Value.textContent = object1.velocity + ' m/s';
+        mass2Value.textContent = object2.mass + ' kg';
+        velocity2Value.textContent = object2.velocity + ' m/s';
+        restitutionValue.textContent = 'e = ' + restitution.toFixed(2);
+
+        // Update momenta and energy
+        object1.momentum = object1.mass * object1.velocity;
+        object2.momentum = object2.mass * object2.velocity;
+        object1.kineticEnergy = 0.5 * object1.mass * object1.velocity * object1.velocity;
+        object2.kineticEnergy = 0.5 * object2.mass * object2.velocity * object2.velocity;
+
+        initialTotalMomentum = object1.momentum + object2.momentum;
+        initialTotalEnergy = object1.kineticEnergy + object2.kineticEnergy;
+
+        // Reset positions
+        resetPositions();
+
+        // Redraw
+        if (!isPlaying) {
+            draw();
+        }
+    }
+
+    // Event listeners for sliders
+    mass1Slider.addEventListener('input', updateValues);
+    velocity1Slider.addEventListener('input', updateValues);
+    mass2Slider.addEventListener('input', updateValues);
+    velocity2Slider.addEventListener('input', updateValues);
+    restitutionSlider.addEventListener('input', updateValues);
+
+    // Play, pause, reset buttons
+    playBtn.addEventListener('click', function() {
+        if (!isPlaying) {
+            // If the previous run ended at a wall, start over from the
+            // initial positions/velocities instead of resuming at the wall
+            if (simulationEnded) {
+                resetPositions();
+                simulationEnded = false;
+            }
+            isPlaying = true;
+            hasCollided = false;
+            animate();
+        }
+    });
+
+    pauseBtn.addEventListener('click', function() {
+        isPlaying = false;
+        if (animationId) {
+            cancelAnimationFrame(animationId);
+        }
+    });
+
+    resetBtn.addEventListener('click', function() {
+        isPlaying = false;
+        if (animationId) {
+            cancelAnimationFrame(animationId);
+        }
+        simulationEnded = false;
+        hasCollided = false;
+        resetPositions();
+        draw();
+    });
+
+    // Reset object positions AND velocities to the slider settings.
+    // The collision permanently changes the objects' velocities, so reset
+    // must restore them from the sliders.
+    function resetPositions() {
+        object1.x = width * 0.25;
+        object2.x = width * 0.75;
+        object1.velocity = parseInt(velocity1Slider.value);
+        object2.velocity = parseInt(velocity2Slider.value);
+        object1.momentum = object1.mass * object1.velocity;
+        object2.momentum = object2.mass * object2.velocity;
+        object1.kineticEnergy = 0.5 * object1.mass * object1.velocity * object1.velocity;
+        object2.kineticEnergy = 0.5 * object2.mass * object2.velocity * object2.velocity;
+        hasCollided = false;
+    }
+
+    // Check for collision
+    function checkCollision() {
+        return (object1.x + object1.width >= object2.x);
+    }
+
+    // Handle collision physics for a general (partially inelastic) collision
+    function handleCollision() {
+        const m1 = object1.mass;
+        const m2 = object2.mass;
+        const v1 = object1.velocity;
+        const v2 = object2.velocity;
+        const e = restitution;
+
+        // Momentum is conserved for every e. Kinetic energy is conserved
+        // only when e = 1 (elastic); when e = 0 the objects leave with a
+        // common velocity (completely inelastic).
+        const newV1 = ((m1 - e * m2) * v1 + m2 * (1 + e) * v2) / (m1 + m2);
+        const newV2 = ((m2 - e * m1) * v2 + m1 * (1 + e) * v1) / (m1 + m2);
+
+        object1.velocity = newV1;
+        object2.velocity = newV2;
+
+        // Update momenta and energy
+        object1.momentum = object1.mass * object1.velocity;
+        object2.momentum = object2.mass * object2.velocity;
+        object1.kineticEnergy = 0.5 * object1.mass * object1.velocity * object1.velocity;
+        object2.kineticEnergy = 0.5 * object2.mass * object2.velocity * object2.velocity;
+
+        // Move objects apart to prevent sticking
+        const overlap = (object1.x + object1.width) - object2.x;
+        object1.x -= overlap / 2;
+        object2.x += overlap / 2;
+    }
+
+    // Animation loop
+    function animate() {
+        if (!isPlaying) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Move objects
+        object1.x += object1.velocity;
+        object2.x += object2.velocity;
+
+        // Check for collision
+        if (!hasCollided && checkCollision()) {
+            handleCollision();
+            hasCollided = true;
+        }
+
+        // Check for wall collisions — stop the simulation instead of
+        // bouncing off the wall (the wall is an external force, so a
+        // bounce would change the system's total momentum)
+        let hitWall = false;
+        if (object1.x <= 0) {
+            object1.x = 0;
+            hitWall = true;
+        } else if (object1.x + object1.width >= width) {
+            object1.x = width - object1.width;
+            hitWall = true;
+        }
+        if (object2.x <= 0) {
+            object2.x = 0;
+            hitWall = true;
+        } else if (object2.x + object2.width >= width) {
+            object2.x = width - object2.width;
+            hitWall = true;
+        }
+
+        // Update momenta and energy
+        object1.momentum = object1.mass * object1.velocity;
+        object2.momentum = object2.mass * object2.velocity;
+        object1.kineticEnergy = 0.5 * object1.mass * object1.velocity * object1.velocity;
+        object2.kineticEnergy = 0.5 * object2.mass * object2.velocity * object2.velocity;
+
+        // Draw
+        draw();
+
+        if (hitWall) {
+            isPlaying = false;
+            animationId = null;
+            simulationEnded = true;
+            return;
+        }
+
+        // Continue animation
+        animationId = requestAnimationFrame(animate);
+    }
+
+    // Draw function
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw track
+        ctx.beginPath();
+        ctx.moveTo(0, height / 2 + 30);
+        ctx.lineTo(width, height / 2 + 30);
+        ctx.strokeStyle = '#95a5a6';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw grid
+        ctx.beginPath();
+        for (let x = 0; x < width; x += 50) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+        }
+        ctx.strokeStyle = '#ecf0f1';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Draw objects
+        ctx.fillStyle = object1.color;
+        ctx.fillRect(object1.x, object1.y, object1.width, object1.height);
+
+        ctx.fillStyle = object2.color;
+        ctx.fillRect(object2.x, object2.y, object2.width, object2.height);
+
+        // Draw velocity vectors
+        drawVector(object1.x + object1.width / 2, object1.y - 20, object1.velocity * 5, 'blue', 'v₁');
+        drawVector(object2.x + object2.width / 2, object2.y - 20, object2.velocity * 5, 'red', 'v₂');
+
+        // Draw momentum and energy values
+        ctx.font = '14px Arial';
+        ctx.fillStyle = '#2c3e50';
+
+        const totalMomentum = object1.momentum + object2.momentum;
+        const totalEnergy = object1.kineticEnergy + object2.kineticEnergy;
+        const energyLost = initialTotalEnergy - totalEnergy;
+
+        // Left column: current values
+        ctx.fillText(`p₁ = ${object1.momentum.toFixed(1)} kg·m/s`, 20, 30);
+        ctx.fillText(`KE₁ = ${object1.kineticEnergy.toFixed(1)} J`, 20, 50);
+        ctx.fillText(`Total momentum = ${totalMomentum.toFixed(1)} kg·m/s`, 20, 80);
+        ctx.fillText(`Total KE = ${totalEnergy.toFixed(1)} J`, 20, 100);
+
+        // Right column: object 2 and initial values
+        ctx.fillText(`p₂ = ${object2.momentum.toFixed(1)} kg·m/s`, width - 230, 30);
+        ctx.fillText(`KE₂ = ${object2.kineticEnergy.toFixed(1)} J`, width - 230, 50);
+        ctx.fillText(`Initial momentum = ${initialTotalMomentum.toFixed(1)} kg·m/s`, width - 230, 80);
+        ctx.fillText(`Initial KE = ${initialTotalEnergy.toFixed(1)} J`, width - 230, 100);
+
+        // Conservation indicators (below the track so they never overlap
+        // the objects or their velocity vectors)
+        if (Math.abs(totalMomentum - initialTotalMomentum) < 0.1) {
+            ctx.fillStyle = 'green';
+            ctx.fillText('✓ Momentum is conserved!', 20, 225);
+        }
+        ctx.fillStyle = '#2c3e50';
+        ctx.fillText(`KE lost = ${energyLost.toFixed(1)} J`, width - 230, 225);
+        if (hasCollided && restitution < 0.999) {
+            ctx.fillStyle = 'red';
+            ctx.fillText('✗ KE is NOT conserved — lost KE becomes heat, sound & deformation', 20, 250);
+        } else if (hasCollided) {
+            ctx.fillStyle = 'green';
+            ctx.fillText('✓ e = 1: elastic collision — KE is also conserved!', 20, 250);
+        }
+    }
+
+    // Helper function to draw vectors
+    function drawVector(x, y, length, color, label) {
+        const arrowSize = 7;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + length, y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Arrow head
+        if (length !== 0) {
+            const direction = length > 0 ? 1 : -1;
+            ctx.beginPath();
+            ctx.moveTo(x + length, y);
+            ctx.lineTo(x + length - direction * arrowSize, y - arrowSize);
+            ctx.lineTo(x + length - direction * arrowSize, y + arrowSize);
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        // Label
+        ctx.fillStyle = '#2c3e50';
+        ctx.font = '12px Arial';
+        ctx.fillText(label, x + length / 2 - 5, y - 10);
+    }
+
+    // Initialize
+    updateValues();
+    draw();
+}
+// =============================================
+// Animation 4: Completely Inelastic Collisions
+// (objects stick together and move off as one)
+// =============================================
+function initCompletelyInelasticCollision() {
+    const canvas = document.getElementById('completelyInelasticCanvas');
     const ctx = canvas.getContext('2d');
     const width = canvas.width;
     const height = canvas.height;
@@ -741,19 +1084,20 @@ function initInelasticCollision() {
     let hasCollided = false;
     let initialTotalMomentum = 0;
     let initialTotalEnergy = 0;
+    let simulationEnded = false;
     
     // Controls
-    const mass1Slider = document.getElementById('inelasticMass1');
-    const mass1Value = document.getElementById('inelasticMass1Value');
-    const velocity1Slider = document.getElementById('inelasticVelocity1');
-    const velocity1Value = document.getElementById('inelasticVelocity1Value');
-    const mass2Slider = document.getElementById('inelasticMass2');
-    const mass2Value = document.getElementById('inelasticMass2Value');
-    const velocity2Slider = document.getElementById('inelasticVelocity2');
-    const velocity2Value = document.getElementById('inelasticVelocity2Value');
-    const playBtn = document.getElementById('inelasticPlay');
-    const pauseBtn = document.getElementById('inelasticPause');
-    const resetBtn = document.getElementById('inelasticReset');
+    const mass1Slider = document.getElementById('completelyInelasticMass1');
+    const mass1Value = document.getElementById('completelyInelasticMass1Value');
+    const velocity1Slider = document.getElementById('completelyInelasticVelocity1');
+    const velocity1Value = document.getElementById('completelyInelasticVelocity1Value');
+    const mass2Slider = document.getElementById('completelyInelasticMass2');
+    const mass2Value = document.getElementById('completelyInelasticMass2Value');
+    const velocity2Slider = document.getElementById('completelyInelasticVelocity2');
+    const velocity2Value = document.getElementById('completelyInelasticVelocity2Value');
+    const playBtn = document.getElementById('completelyInelasticPlay');
+    const pauseBtn = document.getElementById('completelyInelasticPause');
+    const resetBtn = document.getElementById('completelyInelasticReset');
     
     // Update values from sliders
     function updateValues() {
@@ -795,6 +1139,12 @@ function initInelasticCollision() {
     // Play, pause, reset buttons
     playBtn.addEventListener('click', function() {
         if (!isPlaying) {
+            // If the previous run ended at a wall, start over from the
+            // initial positions/velocities instead of resuming at the wall
+            if (simulationEnded) {
+                resetPositions();
+                simulationEnded = false;
+            }
             isPlaying = true;
             hasCollided = false;
             animate();
@@ -813,6 +1163,7 @@ function initInelasticCollision() {
         if (animationId) {
             cancelAnimationFrame(animationId);
         }
+        simulationEnded = false;
         hasCollided = false;
         resetPositions();
         draw();
@@ -841,10 +1192,13 @@ function initInelasticCollision() {
         // New velocity after completely inelastic collision
         const newV = (m1 * v1 + m2 * v2) / (m1 + m2);
         
-        // Set up combined object
+        // Set up combined object, positioned so the merged block sits
+        // exactly where the two objects were (centred on their common
+        // centre of mass) instead of jumping sideways at impact
         combinedObject.mass = m1 + m2;
         combinedObject.velocity = newV;
-        combinedObject.x = (object1.x * m1 + object2.x * m2) / (m1 + m2);
+        const comX = ((object1.x + object1.width / 2) * m1 + (object2.x + object2.width / 2) * m2) / (m1 + m2);
+        combinedObject.x = comX - combinedObject.width / 2;
         combinedObject.momentum = combinedObject.mass * combinedObject.velocity;
         combinedObject.kineticEnergy = 0.5 * combinedObject.mass * combinedObject.velocity * combinedObject.velocity;
     }
@@ -907,6 +1261,7 @@ function initInelasticCollision() {
         if (hitWall) {
             isPlaying = false;
             animationId = null;
+            simulationEnded = true;
             return;
         }
         
@@ -1041,7 +1396,7 @@ function initInelasticCollision() {
 }
 
 // =============================================
-// Animation 4: Explosions
+// Animation 5: Explosions
 // =============================================
 function initExplosion() {
     const canvas = document.getElementById('explosionCanvas');
@@ -1354,7 +1709,7 @@ function initExplosion() {
 }
 
 // =============================================
-// Animation 5: Real-World Applications
+// Animation 6: Real-World Applications
 // =============================================
 function initRealWorld() {
     const canvas = document.getElementById('realworldCanvas');
