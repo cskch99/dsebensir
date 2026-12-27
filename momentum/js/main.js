@@ -73,6 +73,7 @@ function initBasicCollision() {
     let isPlaying = false;
     let hasCollided = false;
     let initialTotalMomentum = 0;
+    let simulationEnded = false;
     
     // Controls
     const mass1Slider = document.getElementById('mass1');
@@ -123,6 +124,12 @@ function initBasicCollision() {
     // Play, pause, reset buttons
     playBtn.addEventListener('click', function() {
         if (!isPlaying) {
+            // If the previous run ended at a wall, start over from the
+            // initial positions/velocities instead of resuming at the wall
+            if (simulationEnded) {
+                resetPositions();
+                simulationEnded = false;
+            }
             isPlaying = true;
             hasCollided = false;
             animate();
@@ -141,15 +148,23 @@ function initBasicCollision() {
         if (animationId) {
             cancelAnimationFrame(animationId);
         }
+        simulationEnded = false;
         hasCollided = false;
         resetPositions();
         draw();
     });
     
-    // Reset ball positions
+    // Reset ball positions AND velocities to the slider settings.
+    // Collisions permanently change the balls' velocities, so reset must
+    // restore them from the sliders — otherwise the balls keep their
+    // post-collision velocities, fly apart and never collide again.
     function resetPositions() {
         ball1.x = width * 0.25;
         ball2.x = width * 0.75;
+        ball1.velocity = parseInt(velocity1Slider.value);
+        ball2.velocity = parseInt(velocity2Slider.value);
+        ball1.momentum = ball1.mass * ball1.velocity;
+        ball2.momentum = ball2.mass * ball2.velocity;
         hasCollided = false;
     }
     
@@ -232,6 +247,7 @@ function initBasicCollision() {
         if (hitWall) {
             isPlaying = false;
             animationId = null;
+            simulationEnded = true;
             return;
         }
         
@@ -373,6 +389,7 @@ function initElasticCollision() {
     let hasCollided = false;
     let initialTotalMomentum = 0;
     let initialTotalEnergy = 0;
+    let simulationEnded = false;
     
     // Controls
     const mass1Slider = document.getElementById('elasticMass1');
@@ -427,6 +444,12 @@ function initElasticCollision() {
     // Play, pause, reset buttons
     playBtn.addEventListener('click', function() {
         if (!isPlaying) {
+            // If the previous run ended at a wall, start over from the
+            // initial positions/velocities instead of resuming at the wall
+            if (simulationEnded) {
+                resetPositions();
+                simulationEnded = false;
+            }
             isPlaying = true;
             hasCollided = false;
             animate();
@@ -445,15 +468,25 @@ function initElasticCollision() {
         if (animationId) {
             cancelAnimationFrame(animationId);
         }
+        simulationEnded = false;
         hasCollided = false;
         resetPositions();
         draw();
     });
     
-    // Reset ball positions
+    // Reset ball positions AND velocities to the slider settings.
+    // Collisions permanently change the balls' velocities, so reset must
+    // restore them from the sliders — otherwise the balls keep their
+    // post-collision velocities, fly apart and never collide again.
     function resetPositions() {
         ball1.x = width * 0.25;
         ball2.x = width * 0.75;
+        ball1.velocity = parseInt(velocity1Slider.value);
+        ball2.velocity = parseInt(velocity2Slider.value);
+        ball1.momentum = ball1.mass * ball1.velocity;
+        ball2.momentum = ball2.mass * ball2.velocity;
+        ball1.kineticEnergy = 0.5 * ball1.mass * ball1.velocity * ball1.velocity;
+        ball2.kineticEnergy = 0.5 * ball2.mass * ball2.velocity * ball2.velocity;
         hasCollided = false;
     }
     
@@ -540,6 +573,7 @@ function initElasticCollision() {
         if (hitWall) {
             isPlaying = false;
             animationId = null;
+            simulationEnded = true;
             return;
         }
         
