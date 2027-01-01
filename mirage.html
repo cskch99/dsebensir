@@ -630,8 +630,10 @@
     // If the closing ray turned before the last layer, look for a launch angle
     // that keeps curving through all five layers and totally reflects at the
     // last boundary, then place the eye on its ascending branch.
-    const lastB = boundaryY(state.N);
-    const isLast = (r) => !!r && !!r.tir && r.tir.y >= lastB - 0.5;
+    // B must sit at the last internal boundary (just above the ground, never
+    // on it) and as close horizontally to the observer as possible.
+    const lastB = boundaryY(state.N - 1);
+    const isLast = (r) => !!r && !!r.tir && r.tir.y >= lastB - 0.5 && r.tir.y < groundY - 0.5;
     if (!isLast(res.ray)) {
       const hits = [];
       for (let i = 8; i >= 4; i--) {
@@ -639,21 +641,40 @@
         setLaunch(lf);
         for (let t = 56; t <= 78; t += 0.25) {
           const r2 = trace(t);
-          if (isLast(r2) && r2.arrived) hits.push({ lf, r: r2 });
+          if (isLast(r2) && r2.arrived) hits.push({ lf, t, r: r2 });
         }
       }
-      hits.sort((a, b) => b.r.cross.length - a.r.cross.length);
-      const reach = hits.filter(h => h.r.arrived.y >= groundY - 220);
-      const h = (reach.length ? reach : hits)[0];
-      if (h) {
-        setLaunch(h.lf);
-        state.eyeXF = h.r.arrived.x / W;
-        state.eyeH = Math.max(15, Math.min(220, Math.round(groundY - h.r.arrived.y)));
+      // Put the eye on the rebound path: the ascending branch leaves B at the
+      // reflection angle, so an eye at height h sits d = (B.y - eyeY)*tan(theta)
+      // to the left of B. Prefer the shortest hop (B close to the observer).
+      const eyeTarget = 45;
+      const cand = [];
+      for (const h of hits) {
+        const eyeY = groundY - eyeTarget;
+        const d = (h.r.tir.y - eyeY) * Math.tan(h.r.tir.theta);
+        const ex = h.r.tir.x - d;
+        if (ex > 60 && ex < h.r.tir.x) cand.push({ h, ex, d });
+      }
+      cand.sort((a, b) => a.d - b.d || a.h.r.tir.x - b.h.r.tir.x);
+      const c = cand[0];
+      if (c) {
+        setLaunch(c.h.lf);
+        state.eyeXF = c.ex / W;
+        state.eyeH = eyeTarget;
         $("slEye").value = state.eyeH;
         $("valEye").textContent = state.eyeH + " px";
-        xEye = W * state.eyeXF;
+        xEye = c.ex;
         yEye = groundY - state.eyeH;
-        res = { ray: h.r, status: "mirage", miss: 0 };
+        const rr = trace(c.h.t);
+        if (rr.arrived) {
+          state.eyeH = Math.max(15, Math.min(220, Math.round(groundY - rr.arrived.y)));
+          $("slEye").value = state.eyeH;
+          $("valEye").textContent = state.eyeH + " px";
+          yEye = groundY - state.eyeH;
+          res = { ray: rr, status: "mirage", miss: 0 };
+        } else {
+          res = { ray: rr, status: "near", miss: null };
+        }
       }
     }
     return res;
