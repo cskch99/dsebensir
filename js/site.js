@@ -30,6 +30,22 @@
     });
   }
 
+  // Live demos dropdown: close the native <details> on outside click or Escape.
+  var demosDropdown = document.querySelector(".nav-dropdown details");
+  if (demosDropdown) {
+    document.addEventListener("click", function (e) {
+      if (demosDropdown.open && !demosDropdown.contains(e.target)) {
+        demosDropdown.open = false;
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && demosDropdown.open) {
+        demosDropdown.open = false;
+        demosDropdown.querySelector("summary").focus();
+      }
+    });
+  }
+
   // Scroll-reveal
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(
