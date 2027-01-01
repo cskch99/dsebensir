@@ -518,31 +518,37 @@
     const hAbove = state.h * H * 0.055;
     const yEye = topY - hAbove;
     const xEye = W * 0.13;
-    const xR = W * 0.56;
-    let yR = groundY;
-    if (ph.regime === "turn") {
-      const f = 0.30 + 0.55 * (state.theta1 - ph.crit) / Math.max(0.5, 90 - ph.crit);
-      yR = topY + GY * Math.min(0.85, Math.max(0.30, f));
-    }
-    const phi0 = 24 + (state.theta1 - 80) * 2.2;      // drawn angle from horizontal
-    const phiEnd = ph.regime === "ground" ? 32 : 0;
-    const P0 = { x: W * 0.93, y: topY };
-    const R = { x: xR, y: yR };
-    const E = { x: xEye, y: yEye };
-    const d0 = { x: -Math.cos(phi0 * DEG), y: Math.sin(phi0 * DEG) };
-    const dE = { x: -Math.cos(phiEnd * DEG), y: Math.sin(phiEnd * DEG) };
-    const dU = { x: -Math.cos(phiEnd * DEG), y: -Math.sin(phiEnd * DEG) };
-    const dY = { x: -Math.cos(phi0 * DEG), y: -Math.sin(phi0 * DEG) };
-    const dist = Math.hypot(R.x - P0.x, R.y - P0.y);
-    const C1 = { x: P0.x + 0.45 * dist * d0.x, y: P0.y + 0.45 * dist * d0.y };
-    const C2 = { x: R.x + 0.45 * dist * dE.x, y: R.y + 0.45 * dist * dE.y };
-    const dist2 = Math.hypot(E.x - R.x, E.y - R.y);
-    const C3 = { x: R.x + 0.45 * dist2 * dU.x, y: R.y + 0.45 * dist2 * dU.y };
-    const C4 = { x: E.x + 0.45 * dist2 * dY.x, y: E.y + 0.45 * dist2 * dY.y };
-    const Lpx = Math.min(W * 0.40, Math.max(W * 0.22, (groundY - yEye) / Math.tan(phi0 * DEG)));
+    // Exaggerated drawing angles from the vertical, growing downward:
+    // hot air near the road is faster, so the ray bends away from the normal
+    // at every boundary (Fig. 6.3, "diagram NOT drawn to scale").
+    const DTH = [32, 38, 44, 50, 56];
+    const f = ph.regime === "turn" ? 0.8 : 1;   // turn point floats above the road
+    const hs = GY / NSLAB * f;
+    const yR = topY + hs * NSLAB;
+    const tan = DTH.map(d => Math.tan(d * DEG));
+    // left (ascent) polyline: R -> eye, bottom slab first
+    const leftV = [hs, hs, hs, hs, hs + hAbove];      // bottom -> top
+    const leftPts = [{ x: 0, y: yR }];
+    let xl = 0;
+    for (let i = 4; i >= 0; i--) { xl += leftV[4 - i] * tan[i]; leftPts.push({ x: -xl, y: leftPts[leftPts.length - 1].y - leftV[4 - i] }); }
+    const xR = xEye + xl;
+    for (const p of leftPts) p.x += xR;
+    leftPts[0].x = xR; leftPts[0].y = yR;
+    leftPts[leftPts.length - 1] = { x: xEye, y: yEye };
+    // right (descent) polyline: distant object -> R, top slab first
+    const rightPts = [{ x: 0, y: topY }];
+    let xr = 0;
+    for (let i = 0; i < NSLAB; i++) { xr += hs * tan[i]; rightPts.push({ x: -xr, y: topY + hs * (i + 1) }); }
+    const x0 = xR + xr;
+    for (const p of rightPts) p.x += x0;
+    rightPts[rightPts.length - 1] = { x: xR, y: yR };
+    // boundary points for the angle marks (internal boundaries only)
+    const boundsL = leftPts.slice(1, NSLAB);      // 4 points, bottom->top order reversed below
+    const boundsR = rightPts.slice(1, NSLAB);
+    const Lpx = Math.min(W * 0.40, Math.max(W * 0.22, (groundY - yEye) / Math.tan((90 - DTH[0]) * DEG)));
     const xW = xEye + Lpx;
-    return { ph, topY, groundY, GY, hAbove, yEye, xEye, R, P0, E, phi0, phiEnd,
-             C1, C2, C3, C4, Lpx, xW };
+    return { ph, topY, groundY, GY, hAbove, yEye, xEye, yR, xR, hs, DTH,
+             leftPts, rightPts, boundsL, boundsR, Lpx, xW };
   }
 
   /* ---------- drawing helpers ---------- */
@@ -642,50 +648,53 @@
   }
 
   function drawSlabMarks(g) {
-    const { topY, GY } = g;
-    const bounds = [];
-    for (let i = 1; i <= NSLAB - 1; i++) bounds.push(topY + GY * i / NSLAB);
-    // sample descent curve, find crossings
-    const pts = [];
-    for (let t = 0; t <= 1.0001; t += 0.005) pts.push(cubicAt(g.P0, g.C1, g.C2, g.R, t));
-    for (const by of bounds) {
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1];
-        if ((a.y - by) * (b.y - by) <= 0 && a.y !== b.y) {
-          const f = (by - a.y) / (b.y - a.y);
-          const x = a.x + f * (b.x - a.x);
-          const tv = cubicTan(g.P0, g.C1, g.C2, g.R, i / 200);
-          drawAngleMark(x, by, tv, thetaAt(by, topY, GY), "θ" + (bounds.indexOf(by) + 1));
-          break;
-        }
-      }
+    // angle marks at the four internal boundaries, both sides of the dip
+    for (let i = 1; i <= NSLAB - 1; i++) {
+      const bl = g.boundsL[NSLAB - 1 - i];   // bottom->top: boundary i+1 from bottom
+      const br = g.boundsR[i - 1];           // top->bottom: boundary i
+      const dl = segDir(g.leftPts, bl), dr = segDir(g.rightPts, br);
+      drawAngleMark(bl.x, bl.y, dl, "θ" + i, "left");
+      drawAngleMark(br.x, br.y, dr, "θ" + i, "right");
     }
   }
+  function segDir(pts, p) {
+    // direction of travel through point p along the polyline
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (Math.abs(a.x - p.x) < 0.5 && Math.abs(a.y - p.y) < 0.5) {
+        const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
+        return { x: dx / l, y: dy / l };
+      }
+    }
+    return { x: -1, y: 0 };
+  }
 
-  function drawAngleMark(x, y, tv, thetaDeg, label) {
+  function drawAngleMark(x, y, tv, label, side) {
     push();
     // dashed normal
     stroke(255, 255, 255, 90); strokeWeight(1.2);
     drawingContext.setLineDash([4, 4]);
     line(x, y - 30, x, y + 30);
     drawingContext.setLineDash([]);
-    // arc between up-normal and reversed ray direction
-    const aRev = Math.atan2(-tv.y, -tv.x) / DEG;   // in (-90, 0) for down-left travel
-    const aUp = -90;
+    // arc between the normal and the ray
+    const aRay = Math.atan2(tv.y, tv.x) / DEG;
+    let a0, a1;
+    if (tv.y < 0) { a0 = -90; a1 = aRay; }          // upward travel
+    else { a0 = 90; a1 = aRay; }                    // downward travel
     noFill();
     stroke(255, 235, 170, 210); strokeWeight(1.6);
-    arc(x, y, 40, 40, Math.min(aRev, aUp), Math.max(aRev, aUp));
-    // label on bisector, flipped to the left near the right edge
-    const mid = (aRev + aUp) / 2 * DEG;
+    arc(x, y, 40, 40, Math.min(a0, a1) * DEG, Math.max(a0, a1) * DEG);
+    // label out along the bisector, flipped inward near the edges
+    const mid = (a0 + a1) / 2 * DEG;
     noStroke();
     fill(255, 240, 200);
     textFont("Space Grotesk"); textStyle(BOLD); textSize(12.5);
-    let lx = x + Math.cos(mid) * 52, ly = y + Math.sin(mid) * 52;
+    let lx = x + Math.cos(mid) * 50, ly = y + Math.sin(mid) * 50;
     textAlign(CENTER, CENTER);
-    if (x > W - 175) { lx = x - 52; textAlign(RIGHT, CENTER); }
-    if (lx < 74) { lx = 74; textAlign(LEFT, CENTER); }
+    if (side === "right") { lx = x - 46; ly = y - 30; textAlign(RIGHT, CENTER); }
+    if (side === "left" && x < 90) { lx = x + 50; textAlign(LEFT, CENTER); }
     ly = Math.max(26, Math.min(H - 26, ly));
-    text(label + " = " + thetaDeg.toFixed(2) + "°", lx, ly);
+    text(label, lx, ly);
     textStyle(NORMAL);
     pop();
   }
@@ -808,38 +817,34 @@
     const g = geom();
     drawSlabs(g);
     drawExplain(g);
-    // ray glow + core
-    const desc = [], asc = [];
-    for (let t = 0; t <= 1.0001; t += 0.01) desc.push(cubicAt(g.P0, g.C1, g.C2, g.R, t));
-    for (let t = 0; t <= 1.0001; t += 0.01) asc.push(cubicAt(g.R, g.C3, g.C4, g.E, t));
-    drawRayCurve(desc, [255, 190, 80, 60], 7);
-    drawRayCurve(asc, [255, 190, 80, 60], 7);
-    drawRayCurve(desc, [255, 215, 106, 255], 2.4);
-    drawRayCurve(asc, [255, 215, 106, 255], 2.4);
-    // arrowheads mid-descent and mid-ascent
-    const md = cubicAt(g.P0, g.C1, g.C2, g.R, 0.45), mdt = cubicTan(g.P0, g.C1, g.C2, g.R, 0.45);
-    const ma = cubicAt(g.R, g.C3, g.C4, g.E, 0.55), mat = cubicTan(g.R, g.C3, g.C4, g.E, 0.55);
-    arrowHead(md.x, md.y, Math.atan2(mdt.y, mdt.x), 9, color(255, 215, 106));
-    arrowHead(ma.x, ma.y, Math.atan2(mat.y, mat.x), 9, color(255, 215, 106));
+    // ray glow + core along both polylines
+    drawRayCurve(g.rightPts, [255, 190, 80, 60], 7);
+    drawRayCurve(g.leftPts, [255, 190, 80, 60], 7);
+    drawRayCurve(g.rightPts, [255, 215, 106, 255], 2.4);
+    drawRayCurve(g.leftPts, [255, 215, 106, 255], 2.4);
+    // arrowheads mid-segment on each side (direction of travel)
+    const rd = midSeg(g.rightPts, 2), ld = midSeg(g.leftPts, 2);
+    arrowHead(rd.x, rd.y, Math.atan2(rd.dy, rd.dx), 9, color(255, 215, 106));
+    arrowHead(ld.x, ld.y, Math.atan2(ld.dy, ld.dx), 9, color(255, 215, 106));
     drawSlabMarks(g);
-    // R marker
+    // R marker: sharp total-internal-reflection vertex at the hot layer
     push();
     stroke(255, 120, 120); strokeWeight(2.4);
-    line(g.R.x - 7, g.R.y - 7, g.R.x + 7, g.R.y + 7);
-    line(g.R.x - 7, g.R.y + 7, g.R.x + 7, g.R.y - 7);
+    line(g.xR - 7, g.yR - 7, g.xR + 7, g.yR + 7);
+    line(g.xR - 7, g.yR + 7, g.xR + 7, g.yR - 7);
     noStroke();
     fill(255, 160, 160);
     textFont("Space Grotesk"); textStyle(BOLD); textSize(12.5);
     textAlign(LEFT, CENTER);
     const rNote = g.ph.regime === "ground" ? "R — hits road, no TIR"
-      : (g.ph.regime === "graze" ? "R — grazes road (TIR)" : "R — turns above road (TIR)");
-    text(rNote, g.R.x + 12, g.R.y - 12);
+      : (g.ph.regime === "graze" ? "R — total internal reflection" : "R — turns above road (TIR)");
+    text(rNote, g.xR + 12, g.yR - 12);
     if (g.ph.regime === "ground") {
       stroke(255, 215, 106, 200); strokeWeight(1.4);
-      for (let i = -2; i <= 2; i++) line(g.R.x, g.R.y, g.R.x + i * 7, g.R.y - 12 - Math.abs(i) * -3);
+      for (let i = -2; i <= 2; i++) line(g.xR, g.yR, g.xR + i * 7, g.yR - 12 - Math.abs(i) * -3);
     }
     pop();
-    // eye angle alpha
+    // eye angle alpha between the incoming ray and the horizontal
     push();
     stroke(255, 255, 255, 80); strokeWeight(1.2);
     drawingContext.setLineDash([4, 4]);
@@ -847,13 +852,13 @@
     drawingContext.setLineDash([]);
     noFill();
     stroke(170, 230, 255, 220); strokeWeight(1.6);
-    const aEye = Math.atan2(-Math.sin(g.phi0 * DEG), -Math.cos(g.phi0 * DEG)) / DEG; // up-left
-    arc(g.xEye, g.yEye, 44, 44, aEye, -90);
+    const aEye = 180 + (90 - g.DTH[0]);   // up-left ray direction in screen degrees
+    arc(g.xEye, g.yEye, 44, 44, 180, aEye);
     noStroke();
     fill(170, 230, 255);
     textFont("Space Grotesk"); textStyle(BOLD); textSize(12);
     textAlign(LEFT, CENTER);
-    text("α = " + (90 - state.theta1).toFixed(2) + "°", g.xEye + 26, g.yEye - 16);
+    text("α", g.xEye + 26, g.yEye - 16);
     pop();
     // observer + h arrow
     drawObserver(g.xEye, g.groundY, g.yEye);
@@ -872,6 +877,10 @@
     drawWL(g, g.groundY - 12, g.groundY + 30, g.groundY + 2, false);
     drawBadgeAndReadout(g);
     drawCaption(g);
+  }
+  function midSeg(pts, i) {
+    const a = pts[i], b = pts[i + 1];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, dx: b.x - a.x, dy: b.y - a.y };
   }
 
   function drawHighwayView() {
@@ -934,17 +943,18 @@
     const P0 = { x: xCar, y: yRoad - 4 };
     const R = { x: W * 0.60, y: yRoad - 1 };
     const E = { x: g.xEye, y: yEye };
-    const phi0 = g.phi0, phiEnd = g.phiEnd;
+    const phi0 = 24 + (state.theta1 - 80) * 2.2;
+    const phiEnd = g.ph.regime === "ground" ? 32 : 0;
     const d0 = { x: -Math.cos(phi0 * DEG), y: Math.sin(phi0 * DEG) };
     const dE = { x: -Math.cos(phiEnd * DEG), y: Math.sin(phiEnd * DEG) };
     const dU = { x: -Math.cos(phiEnd * DEG), y: -Math.sin(phiEnd * DEG) };
     const dY = { x: -Math.cos(phi0 * DEG), y: -Math.sin(phi0 * DEG) };
     const dist = Math.hypot(R.x - P0.x, R.y - P0.y);
     const C1 = { x: P0.x + 0.45 * dist * d0.x, y: P0.y + 0.45 * dist * d0.y };
-    const C2 = { x: R.x + 0.45 * dist * dE.x, y: R.y + 0.45 * dist * dE.y };
+    const C2 = { x: R.x - 0.45 * dist * dE.x, y: R.y - 0.45 * dist * dE.y };
     const dist2 = Math.hypot(E.x - R.x, E.y - R.y);
     const C3 = { x: R.x + 0.45 * dist2 * dU.x, y: R.y + 0.45 * dist2 * dU.y };
-    const C4 = { x: E.x + 0.45 * dist2 * dY.x, y: E.y + 0.45 * dist2 * dY.y };
+    const C4 = { x: E.x - 0.45 * dist2 * dU.x, y: E.y - 0.45 * dist2 * dU.y };
     const desc = [], asc = [];
     for (let t = 0; t <= 1.0001; t += 0.01) desc.push(cubicAt(P0, C1, C2, R, t));
     for (let t = 0; t <= 1.0001; t += 0.01) asc.push(cubicAt(R, C3, C4, E, t));
@@ -967,7 +977,7 @@
     textAlign(LEFT, CENTER);
     text("R", R.x + 11, R.y - 10);
     pop();
-    drawWL(g, yRoad - 10, yRoadB + 18, yRoad + 4, false);
+    drawWL(g, yRoad + 14, yRoadB + 18, yRoad + 4, false);
     drawBadgeAndReadout(g);
     drawCaption(g);
   }
