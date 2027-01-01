@@ -113,33 +113,6 @@
     .badge-near   { background: #fff1d2; color: #a86400; }
     .badge-none   { background: #e6e9ef; color: #5b6472; }
 
-    /* sliders + toggles */
-    .ctl { margin-bottom: 15px; }
-    .ctl:last-child { margin-bottom: 2px; }
-    .ctl-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 5px;
-    }
-    .ctl-head label { font-size: 13.5px; font-weight: 600; color: var(--navy-900); }
-    .ctl-val {
-      font-family: var(--font-head);
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--blue-600);
-      font-variant-numeric: tabular-nums;
-    }
-    .ctl input[type=range] { width: 100%; accent-color: var(--blue-600); margin: 0; }
-    .ctl-hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 4px; }
-    .toggles label {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 12.5px; font-weight: 600; color: var(--navy-900);
-      cursor: pointer;
-    }
-    .toggles input { accent-color: var(--blue-600); margin: 0; }
-
     /* formula + procedure cards */
     .formula { margin: 8px 0; font-size: 14px; color: #344054; line-height: 1.5; }
     .formula b { color: var(--navy-900); }
@@ -239,7 +212,7 @@
         <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="17" cy="6" r="3"/><path d="M3 15c3-1.5 6-1.5 9 0s6 1.5 9 0"/><path d="M3 19c3-1.5 6-1.5 9 0s6 1.5 9 0" opacity=".55"/><path d="M6 15V9" opacity=".8"/><path d="M6 9c-1.6-.4-2.6.4-3 1.4M6 9c1.6-.4 2.6.4 3 1.4" opacity=".8"/></svg></div>
         <div>
           <h1>How a Mirage Is Formed</h1>
-          <p class="lead">On a hot day the ground heats a thin layer of air, and the refractive index of air falls towards it. A ray leaving a distant object bends away from the normal at every boundary of these &ldquo;slabs&rdquo; of air — until it totally internally reflects near the ground and curves back up to your eye. Your brain reads it as a straight line, so the object appears upside-down below the horizon: the mirage. Drag the observer, heat the ground, and watch the ray turn.</p>
+          <p class="lead">On a hot day the ground heats a thin layer of air, and the refractive index of air falls towards it. A ray leaving a distant object bends away from the normal at every boundary of these &ldquo;slabs&rdquo; of air — until it totally internally reflects near the ground and curves back up to your eye. Your brain reads it as a straight line, so the object appears upside-down below the horizon: the mirage. The slab stack, the observer and the launch point are fixed for this figure — watch the ray bend at every boundary, turn at B and curve into the eye.</p>
         </div>
       </div>
     </div>
@@ -251,7 +224,7 @@
 
         <div class="mir-stage">
           <div id="simContainer" role="img" aria-label="Interactive simulation: a desert mirage. A light ray from a distant palm tree bends through layers of air of decreasing refractive index, totally internally reflects near the hot ground, and reaches the observer's eye, which sees an inverted virtual image below the horizon."></div>
-          <p class="stage-caption">MIRAGE · LAYERED-AIR MODEL (FIG. 6.3 STYLE) · BENDING EXAGGERATED · DRAG THE OBSERVER OR THE PALM TREE</p>
+          <p class="stage-caption">MIRAGE · LAYERED-AIR MODEL (FIG. 6.3 STYLE) · BENDING EXAGGERATED · FIXED SET-UP</p>
         </div>
 
         <aside class="mir-side">
@@ -288,60 +261,9 @@
           </section>
 
           <section class="mir-card">
-            <h2>Controls</h2>
-            <div class="ctl">
-              <div class="ctl-head">
-                <label for="slDn">Index step per layer Δn</label>
-                <span class="ctl-val" id="valDn">0.030</span>
-              </div>
-              <input type="range" id="slDn" min="0.01" max="0.08" step="0.01" value="0.03">
-              <p class="ctl-hint">Each layer is thinner and its index steps by Δn: 1.15, 1.12, 1.09, 1.06, 1.03 down to 1.00 at the ground. Real air differs by only ~10⁻⁴ — here it is exaggerated so the bending is visible.</p>
-            </div>
-            <div class="ctl">
-              <div class="ctl-head">
-                <label for="slEye">Observer eye height</label>
-                <span class="ctl-val" id="valEye">122 px</span>
-              </div>
-              <input type="range" id="slEye" min="15" max="220" step="1" value="122">
-              <p class="ctl-hint">Or drag the observer up and down on the canvas.</p>
-            </div>
-            <div class="ctl">
-              <div class="ctl-head">
-                <label for="slN">Number of air slabs N</label>
-                <span class="ctl-val" id="valN">5</span>
-              </div>
-              <input type="range" id="slN" min="2" max="10" step="1" value="5">
-              <p class="ctl-hint">Few slabs = the stepped ray of Fig. 6.3; many slabs approach the smooth curve of a real temperature gradient.</p>
-            </div>
-            <div class="ctl">
-              <div class="ctl-head">
-                <label for="slTreeH">Object height (palm)</label>
-                <span class="ctl-val" id="valTreeH">1.9×</span>
-              </div>
-              <input type="range" id="slTreeH" min="0.5" max="2.4" step="0.05" value="1.9">
-              <p class="ctl-hint">A taller or farther object makes the ray bend at every slab boundary on the way down — and again on the way up — before it turns at B and reaches your eye.</p>
-            </div>
-            <div class="ctl">
-              <div class="ctl-head">
-                <label for="slLaunch">Launch point on object</label>
-                <span class="ctl-val" id="valLaunch">top</span>
-              </div>
-              <input type="range" id="slLaunch" min="0.2" max="1" step="0.05" value="1">
-              <p class="ctl-hint">Where the ray leaves the object. For a tall, distant object the ray that reaches your eye leaves lower down, so it refracts through every slab on the way down and up.</p>
-            </div>
-            <div class="toggles">
-              <label><input type="checkbox" id="cbLayers" checked> Slab boundaries</label>
-              <label><input type="checkbox" id="cbAngles" checked> Angle labels</label>
-              <label><input type="checkbox" id="cbMirage" checked> Mirage image</label>
-              <label><input type="checkbox" id="cbPhotons" checked> Moving light</label>
-              <label><input type="checkbox" id="cbSmooth"> Smooth gradient</label>
-            </div>
-          </section>
-
-          <section class="mir-card">
             <h2>The physics</h2>
-            <p class="formula"><span class="fx">n₁ sin θ₁ = n₂ sin θ₂</span> — Snell&rsquo;s law at every slab boundary. The five layers step down in index — 1.15, 1.12, 1.09, 1.06, 1.03 — to 1.00 at the hot ground, so going from cool (higher n) to hot (lower n) air the ray bends <b>away</b> from the normal and θ grows a little at each boundary: θ₁ &lt; θ₂ &lt; θ₃ &lt; θ₄ &lt; θ₅.</p>
-            <p class="formula"><span class="fx">C = sin⁻¹(n₂ / n₁)</span> — the ray keeps curving through all five layers until, at the last boundary, the angle of incidence reaches the critical angle and the ray undergoes <b>total internal reflection</b> (point B), turning back upwards without any loss.</p>
+            <p class="formula"><span class="fx">n₁ sin θ₁ = n₂ sin θ₂</span> — Snell&rsquo;s law at every slab boundary. The six layers step down in index — 1.060, 1.050, 1.040, 1.030, 1.020, 1.010 — to 1.000 at the hot ground, so going from cool (higher n) to hot (lower n) air the ray bends <b>away</b> from the normal and θ grows a little at each boundary: θ₁ &lt; θ₂ &lt; θ₃ &lt; θ₄ &lt; θ &lt; θ.</p>
+            <p class="formula"><span class="fx">C = sin⁻¹(n₂ / n₁)</span> — the ray keeps curving through all six layers until, at the last boundary, the angle of incidence reaches the critical angle and the ray undergoes <b>total internal reflection</b> (point B), turning back upwards without any loss.</p>
             <p class="formula">Climbing back up, θ shrinks at each boundary and the ray curves smoothly into the eye. The eye assumes straight-line travel, so it places the object along the backward dashed line of sight — an <b>inverted virtual image</b> (C) below the horizon, like a reflection in a pool of water.</p>
             <p class="formula">In the limit of infinitely many thin slabs the stepped ray becomes the continuous curve <span class="fx">n(y) sin θ(y) = constant</span> of a real temperature gradient.</p>
           </section>
@@ -349,13 +271,10 @@
           <section class="mir-card">
             <h2>How to run it</h2>
             <ol class="steps">
-              <li>Watch the ray leave the top of the palm tree (D) at a grazing launch angle and step down through all five thin layers, n₁ 1.15 → n₅ 1.03.</li>
+              <li>Watch the ray leave the palm tree (D) at 35% of its height at a grazing launch angle and step down through all six thin layers, n₁ 1.060 → n₆ 1.010.</li>
               <li>At each boundary the angle from the normal grows — θ₁, θ₂, θ₃, θ₄ — exactly as in the slab diagram of Fig. 6.3.</li>
               <li>At the turning point B the incidence angle equals the critical angle C: total internal reflection sends the ray back up.</li>
-              <li>The ray curves into the observer&rsquo;s eye (A); the dashed line of sight shows where it appears to come from — the inverted mirage (C).</li>
-              <li>Lower the ground heat (Δn) until the ray never reaches 90°: it then strikes the hot ground and the mirage disappears.</li>
-              <li>Raise N towards 10, or switch on &ldquo;Smooth gradient&rdquo;, to see the stepped ray melt into the continuous curved ray of the desert photo.</li>
-              <li>Make the object tall and far (height slider, drag the palm right) and lower the launch point: its ray then refracts at <i>every</i> boundary — θ₁…θ₄ down, θ₄′…θ₁′ up — before total internal reflection sends it to your eye.</li>
+              <li>The ray curves into the observer&rsquo;s eye (A); the dashed line of sight is the straight backward extension of that final segment — it sticks to the red ray at the eye and places the inverted mirage (C) on the sand.</li>
             </ol>
             <p class="caution"><b>Note:</b> the slab indices and the bending are exaggerated for clarity, as in Fig. 6.3 — in real air the index change over a metre is only about 10⁻⁴ per degree, which is why mirage rays are extremely grazing.</p>
           </section>
@@ -436,13 +355,13 @@
   const sub = (i) => String(i).split("").map(c => SUB[+c] || c).join("");
 
   const state = {
-    dn: 0.030,        // index step per layer: top layer 1+dn*N down to 1.00 at ground
-    eyeH: 122,         // observer eye height above ground, px
+    dn: 0.010,        // index step per layer: top layer 1+dn*N down to 1.00 at ground
+    eyeH: 60,          // observer eye height above ground, px
     eyeXF: 0.35,       // observer x position as fraction of width
-    N: 5,             // number of slabs
+    N: 6,             // number of slabs
     treeFrac: 0.94,   // palm tree x position as fraction of width
     treeHf: 1.9,      // object height multiplier
-    launchF: 1.0,     // launch point as fraction of object height (1 = top)
+    launchF: 0.35,    // launch point as fraction of object height (1 = top)
     showLayers: true,
     showAngles: true,
     showMirage: true,
@@ -455,8 +374,6 @@
   let slabTop = 0;                   // top of the thin stacked-layer column
   let bgLayer = null;
   let sim = null;                    // traced-ray result
-  let dragging = null;               // "observer" | "tree" | null
-  let hoverPart = null;
 
   /* ---------- model helpers ---------- */
   const layerN = (i) => N_BOT + state.dn * (state.N - i);
@@ -614,10 +531,14 @@
     const setLaunch = (lf) => {
       state.launchF = lf;
       yTreeTop = groundY - treeH * lf;
-      $("slLaunch").value = lf;
-      $("valLaunch").textContent = lf >= 0.995 ? "top" : Math.round(lf * 100) + "% up";
     };
     let res = sweepTheta();
+    // keep the fixed launch point whenever its ray already closes on the eye
+    // with total internal reflection at the last boundary
+    const lastB0 = boundaryY(state.N - 1);
+    const isLast0 = (r) => !!r && !!r.tir && r.tir.y >= lastB0 - 0.5 && r.tir.y < groundY - 0.5;
+    if (res.status === "mirage" && isLast0(res.ray)) return res;
+    const fixedLaunch = state.launchF;
     if (res.status !== "mirage" && res.status !== "near") {
       const orig = state.launchF;
       for (let i = 9; i >= 2; i--) {
@@ -657,21 +578,20 @@
         const ex = h.r.tir.x - d;
         if (ex > 60 && ex < h.r.tir.x) cand.push({ h, ex, d });
       }
-      cand.sort((a, b) => a.d - b.d || a.h.r.tir.x - b.h.r.tir.x);
+      // prefer the fixed launch point; among the rest take the shortest hop
+      cand.sort((a, b) =>
+        (a.h.lf === fixedLaunch ? 0 : 1) - (b.h.lf === fixedLaunch ? 0 : 1) ||
+        a.d - b.d || a.h.r.tir.x - b.h.r.tir.x);
       const c = cand[0];
       if (c) {
         setLaunch(c.h.lf);
         state.eyeXF = c.ex / W;
         state.eyeH = eyeTarget;
-        $("slEye").value = state.eyeH;
-        $("valEye").textContent = state.eyeH + " px";
         xEye = c.ex;
         yEye = groundY - state.eyeH;
         const rr = trace(c.h.t);
         if (rr.arrived) {
           state.eyeH = Math.max(15, Math.min(220, Math.round(groundY - rr.arrived.y)));
-          $("slEye").value = state.eyeH;
-          $("valEye").textContent = state.eyeH + " px";
           yEye = groundY - state.eyeH;
           res = { ray: rr, status: "mirage", miss: 0 };
         } else {
@@ -686,14 +606,21 @@
   function miragePoint(ray) {
     if (!ray || !ray.arrived) return null;
     const a = ray.arrived;
-    // backward direction from the eye (ray arrives travelling up-left)
-    const bx = -a.dirx, by = -a.diry;             // points down-right
+    // backward direction from the eye (ray arrives travelling up-left). Follow the
+    // last substantial segment of the ray, not a sub-pixel stub left by a boundary
+    // crossing right at the eye, so the sight-line stays collinear with the
+    // visible final segment of the red ray.
+    let bx = -a.dirx, by = -a.diry;               // points down-right
+    const pts = ray.pts;
+    for (let i = pts.length - 1; i > 0; i--) {
+      const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y;
+      if (dx * dx + dy * dy > 4) { bx = -dx; by = -dy; break; }
+    }
     const planeY = groundY + 14;
     const t = (planeY - a.y) / by;
-    let ix = a.x + bx * t;
-    ix = Math.max(xEye + 70, Math.min(xTree - 60, ix));
-    const dep = Math.atan2(-a.diry, -a.dirx);     // depression below horizontal
-    return { x: ix, y: planeY, dep };
+    const ix = a.x + bx * t;                      // true intersection: stays collinear with the ray
+    const dep = Math.atan2(by, bx);               // depression below horizontal
+    return { x: ix, y: planeY, dep, sx: a.x, sy: a.y };
   }
 
   function rebuild() {
@@ -751,53 +678,18 @@
       badge.className = "badge badge-tir";
     } else if (sim.status === "near") {
       const m = sim.miss || 0;
-      badge.textContent = "Ray passes " + Math.abs(m).toFixed(0) + " px " + (m > 0 ? "below" : "above") + " the eye — drag the observer";
+      badge.textContent = "Ray passes " + Math.abs(m).toFixed(0) + " px " + (m > 0 ? "below" : "above") + " the eye at this fixed set-up";
       badge.className = "badge badge-near";
     } else if (sim.status === "ground") {
       badge.textContent = "Ray strikes the hot ground — no total internal reflection";
       badge.className = "badge badge-none";
     } else if (sim.status === "behind") {
-      badge.textContent = "Ray turns behind the observer — move the eye or the tree";
+      badge.textContent = "Ray turns behind the observer at this fixed set-up";
       badge.className = "badge badge-none";
     } else {
       badge.textContent = "No ray reaches the eye at this setting";
       badge.className = "badge badge-none";
     }
-  }
-
-  /* ---------- controls ---------- */
-  function buildControls() {
-    const slDn = $("slDn"), slEye = $("slEye"), slN = $("slN");
-    slDn.addEventListener("input", () => {
-      state.dn = parseFloat(slDn.value);
-      $("valDn").textContent = state.dn.toFixed(3);
-      rebuild();
-    });
-    slEye.addEventListener("input", () => {
-      state.eyeH = parseInt(slEye.value, 10);
-      $("valEye").textContent = state.eyeH + " px";
-      rebuild();
-    });
-    slN.addEventListener("input", () => {
-      state.N = parseInt(slN.value, 10);
-      $("valN").textContent = state.N;
-      rebuild();
-    });
-    const slTreeH = $("slTreeH");
-    slTreeH.addEventListener("input", () => {
-      state.treeHf = parseFloat(slTreeH.value);
-      $("valTreeH").textContent = state.treeHf.toFixed(1) + "×";
-      rebuild();
-    });
-    const slLaunch = $("slLaunch");
-    slLaunch.addEventListener("input", () => {
-      state.launchF = parseFloat(slLaunch.value);
-      $("valLaunch").textContent = state.launchF >= 0.995 ? "top" : Math.round(state.launchF * 100) + "% up";
-      rebuild();
-    });
-    const t = (id, key) => $(id).addEventListener("change", (e) => { state[key] = e.target.checked; rebuild(); });
-    t("cbLayers", "showLayers"); t("cbAngles", "showAngles"); t("cbMirage", "showMirage");
-    t("cbPhotons", "photons"); t("cbSmooth", "smooth");
   }
 
   /* ---------- p5 setup ---------- */
@@ -813,7 +705,6 @@
     const c = createCanvas(W, H);
     c.parent("simContainer");
     geometry();
-    buildControls();
     rebuild();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { bgLayer = makeBG(); });
   }
@@ -947,6 +838,7 @@
   /* ---------- observer ---------- */
   function drawObserver() {
     const x = xEye, gy = groundY;
+    const headY = yEye;                 // the eye sits on the head, so the ray and sight-line attach here
     push();
     // shadow
     noStroke(); fill(0, 0, 0, 30);
@@ -954,25 +846,18 @@
     // body silhouette
     stroke(24, 28, 36); strokeWeight(5); strokeCap(ROUND); strokeJoin(ROUND);
     noFill();
-    line(x, gy - 4, x, gy - 34);                       // legs→torso
+    line(x, gy - 4, x, headY + 9);                     // legs→torso up to the head
     line(x, gy - 30, x - 9, gy - 12);                  // back leg
     line(x, gy - 30, x + 8, gy - 12);                  // front leg
-    line(x, gy - 32, x - 8, gy - 20);                  // arms
-    line(x, gy - 32, x + 9, gy - 22);
+    line(x, headY + 10, x - 8, headY + 22);            // arms
+    line(x, headY + 10, x + 9, headY + 20);
     noStroke(); fill(24, 28, 36);
-    circle(x, gy - 42, 13);                            // head
+    circle(x, headY, 13);                              // head centred on the eye
     // eye glint at the actual eye point
     fill(255, 244, 210);
     circle(xEye, yEye, 4.6);
     fill(255, 255, 255, 160);
     circle(xEye - 1, yEye - 1, 1.8);
-    // drag affordance
-    if (hoverPart === "observer" || dragging === "observer") {
-      noFill(); stroke(255, 244, 214, dragging === "observer" ? 150 : 90);
-      strokeWeight(1.3); drawingContext.setLineDash([4, 5]);
-      circle(x, gy - 26, 64);
-      drawingContext.setLineDash([]);
-    }
     pop();
   }
 
@@ -1071,7 +956,7 @@
     // dashed line of sight from the eye
     stroke(64, 132, 235, 200); strokeWeight(1.6);
     drawingContext.setLineDash([7, 6]);
-    line(xEye, yEye, img.x, img.y);
+    line(img.sx, img.sy, img.x, img.y);   // collinear with the ray's final segment
     drawingContext.setLineDash([]);
     pop();
   }
@@ -1093,7 +978,7 @@
   }
 
   function drawChips(r, img) {
-    chip(xEye - 26, groundY - 66, "A", "#e8862c");
+    chip(xEye - 26, yEye - 16, "A", "#e8862c");
     if (r && r.tir) chip(r.tir.x, r.tir.y - 24, "B", "#2456c8");
     if (img) chip(img.x, img.y - 14, "C", "#2fa14b");
     chip(xTree, yTreeTop - 22, "D", "#d23b3b");
@@ -1168,49 +1053,6 @@
     drawChips(r, sim.img);
   }
 
-  /* ---------- mouse & touch interaction ---------- */
-  function overPartAt(px, py) {
-    if (Math.hypot(px - xEye, py - (groundY - 26)) < 40) return "observer";
-    if (Math.hypot(px - xTree, py - (groundY - treeH * 0.55)) < 55) return "tree";
-    return null;
-  }
-  function updateCursor() {
-    const c = document.querySelector("#simContainer canvas");
-    if (c) c.style.cursor = dragging ? "grabbing" : (hoverPart ? "grab" : "default");
-  }
-  function setFromPoint(px, py) {
-    if (dragging === "observer") {
-      state.eyeH = Math.round(Math.max(15, Math.min(220, groundY - py)));
-      $("slEye").value = state.eyeH;
-      $("valEye").textContent = state.eyeH + " px";
-      rebuild();
-    } else if (dragging === "tree") {
-      state.treeFrac = Math.max(0.30, Math.min(0.94, px / W));
-      rebuild();
-    }
-  }
-  function mousePressed() {
-    const p = overPartAt(mouseX, mouseY);
-    if (p) { dragging = p; updateCursor(); return false; }
-  }
-  function mouseDragged() {
-    if (dragging) { setFromPoint(mouseX, mouseY); return false; }
-  }
-  function mouseReleased() { dragging = null; updateCursor(); }
-  function mouseMoved() {
-    const h = overPartAt(mouseX, mouseY);
-    if (h !== hoverPart) { hoverPart = h; updateCursor(); }
-  }
-  function touchStarted() {
-    if (touches.length > 0) {
-      const p = overPartAt(touches[0].x, touches[0].y);
-      if (p) { dragging = p; return false; }
-    }
-  }
-  function touchMoved() {
-    if (dragging && touches.length > 0) { setFromPoint(touches[0].x, touches[0].y); return false; }
-  }
-  function touchEnded() { dragging = null; }
   </script>
 </body>
 
