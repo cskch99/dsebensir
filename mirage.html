@@ -68,6 +68,7 @@
 
     /* readout */
     .ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ro-wide { grid-column: 1 / -1; }
     .ro {
       background: var(--bg);
       border: 1px solid var(--line);
@@ -273,6 +274,10 @@
                 <span class="ro-label">Mirage depression</span>
                 <span class="ro-val" id="roDep">—</span>
               </div>
+              <div class="ro ro-wide">
+                <span class="ro-label">Refractions at slab boundaries</span>
+                <span class="ro-val" id="roRefr">—</span>
+              </div>
             </div>
             <span class="badge badge-none" id="statusBadge">Tracing ray…</span>
           </section>
@@ -303,6 +308,22 @@
               <input type="range" id="slN" min="2" max="10" step="1" value="5">
               <p class="ctl-hint">Few slabs = the stepped ray of Fig. 6.3; many slabs approach the smooth curve of a real temperature gradient.</p>
             </div>
+            <div class="ctl">
+              <div class="ctl-head">
+                <label for="slTreeH">Object height (palm)</label>
+                <span class="ctl-val" id="valTreeH">1.0×</span>
+              </div>
+              <input type="range" id="slTreeH" min="0.5" max="2.4" step="0.05" value="1">
+              <p class="ctl-hint">A taller or farther object makes the ray bend at every slab boundary on the way down — and again on the way up — before it turns at B and reaches your eye.</p>
+            </div>
+            <div class="ctl">
+              <div class="ctl-head">
+                <label for="slLaunch">Launch point on object</label>
+                <span class="ctl-val" id="valLaunch">top</span>
+              </div>
+              <input type="range" id="slLaunch" min="0.2" max="1" step="0.05" value="1">
+              <p class="ctl-hint">Where the ray leaves the object. For a tall, distant object the ray that reaches your eye leaves lower down, so it refracts through every slab on the way down and up.</p>
+            </div>
             <div class="toggles">
               <label><input type="checkbox" id="cbLayers" checked> Slab boundaries</label>
               <label><input type="checkbox" id="cbAngles" checked> Angle labels</label>
@@ -329,6 +350,7 @@
               <li>The ray curves into the observer&rsquo;s eye (A); the dashed line of sight shows where it appears to come from — the inverted mirage (C).</li>
               <li>Lower the ground heat (Δn) until the ray never reaches 90°: it then strikes the hot ground and the mirage disappears.</li>
               <li>Raise N towards 10, or switch on &ldquo;Smooth gradient&rdquo;, to see the stepped ray melt into the continuous curved ray of the desert photo.</li>
+              <li>Make the object tall and far (height slider, drag the palm right) and lower the launch point: its ray then refracts at <i>every</i> boundary — θ₁…θ₄ down, θ₄′…θ₁′ up — before total internal reflection sends it to your eye.</li>
             </ol>
             <p class="caution"><b>Note:</b> the slab indices and the bending are exaggerated for clarity, as in Fig. 6.3 — in real air the index change over a metre is only about 10⁻⁴ per degree, which is why mirage rays are extremely grazing.</p>
           </section>
@@ -411,6 +433,8 @@
     eyeH: 85,         // observer eye height above ground, px
     N: 5,             // number of slabs
     treeFrac: 0.80,   // palm tree x position as fraction of width
+    treeHf: 1.0,      // object height multiplier
+    launchF: 1.0,     // launch point as fraction of object height (1 = top)
     showLayers: true,
     showAngles: true,
     showMirage: true,
@@ -457,7 +481,12 @@
           if (tEye > 0 && (!ev || tEye < ev.t)) ev = { t: tEye, type: "eye" };
         }
       }
-      if (!ev) { arrived = arrived || { x, y, dirx, diry }; break; }
+      if (!ev) {
+        // ascending in the top layer with no eye crossing: the ray escapes skywards
+        if (diry < 0) break;
+        arrived = { x, y, dirx, diry };
+        break;
+      }
       const nx = x + dirx * ev.t, ny = y + diry * ev.t;
       pts.push({ x: nx, y: ny });
       if (ev.type === "eye") { arrived = { x: nx, y: ny, dirx, diry }; break; }
@@ -522,7 +551,7 @@
   const trace = (t0) => (state.smooth ? traceSmooth(t0) : traceRay(t0));
 
   /* ---------- solve: which launch angle reaches the eye? ---------- */
-  function solveRay() {
+  function sweepTheta() {
     const eyeY = groundY - state.eyeH;
     let prev = null, best = null, anyArrived = null, anyGround = false, anyTurnBack = false;
     for (let t = 4; t <= 89.5; t += 0.5) {
@@ -558,6 +587,30 @@
     return { ray: best || anyArrived?.r || null, status, miss: anyArrived ? anyArrived.d : null };
   }
 
+  /* If no launch angle reaches the eye at the current launch point, search
+     lower launch points on the object until the ray closes on the eye. */
+  function solveRay() {
+    const setLaunch = (lf) => {
+      state.launchF = lf;
+      yTreeTop = groundY - treeH * lf;
+      $("slLaunch").value = lf;
+      $("valLaunch").textContent = lf >= 0.995 ? "top" : Math.round(lf * 100) + "% up";
+    };
+    let res = sweepTheta();
+    if (res.status !== "mirage" && res.status !== "near") {
+      const orig = state.launchF;
+      for (let i = 9; i >= 2; i--) {
+        const lf = i / 10;
+        if (Math.abs(lf - state.launchF) < 1e-6) continue;
+        setLaunch(lf);
+        const r2 = sweepTheta();
+        if (r2.status === "mirage") { res = r2; break; }
+      }
+      if (res.status !== "mirage") setLaunch(orig);
+    }
+    return res;
+  }
+
   /* ---------- mirage image point: backward line of sight ---------- */
   function miragePoint(ray) {
     if (!ray || !ray.arrived) return null;
@@ -585,8 +638,9 @@
     groundY = H - 62;
     yTop = 40;
     xTree = W * state.treeFrac;
-    treeH = Math.min(170, (groundY - yTop) * 0.42);
-    yTreeTop = groundY - treeH;
+    const baseH = Math.min(170, (groundY - yTop) * 0.42);
+    treeH = Math.min(baseH * state.treeHf, groundY - yTop - 16);
+    yTreeTop = groundY - treeH * state.launchF;
     xEye = W * 0.115;
     yEye = groundY - state.eyeH;
   }
@@ -605,6 +659,9 @@
       $("roTurn").textContent = "—";
     }
     $("roDep").textContent = sim.img ? (sim.img.dep / DEG).toFixed(1) + "°" : "—";
+    $("roRefr").textContent = r
+      ? r.cross.length + (r.tir ? " (last one = total internal reflection at B)" : "")
+      : "—";
     const badge = $("statusBadge");
     if (sim.status === "mirage") {
       badge.textContent = "Total internal reflection — mirage formed";
@@ -641,6 +698,18 @@
     slN.addEventListener("input", () => {
       state.N = parseInt(slN.value, 10);
       $("valN").textContent = state.N;
+      rebuild();
+    });
+    const slTreeH = $("slTreeH");
+    slTreeH.addEventListener("input", () => {
+      state.treeHf = parseFloat(slTreeH.value);
+      $("valTreeH").textContent = state.treeHf.toFixed(1) + "×";
+      rebuild();
+    });
+    const slLaunch = $("slLaunch");
+    slLaunch.addEventListener("input", () => {
+      state.launchF = parseFloat(slLaunch.value);
+      $("valLaunch").textContent = state.launchF >= 0.995 ? "top" : Math.round(state.launchF * 100) + "% up";
       rebuild();
     });
     const t = (id, key) => $(id).addEventListener("change", (e) => { state[key] = e.target.checked; rebuild(); });
@@ -910,7 +979,7 @@
     // inverted virtual palm
     push();
     scale(1, 0.55);                      // compress the virtual image into the sand band
-    drawPalm(img.x, (groundY + 4) / 0.55, treeH * 0.75, 0.85, true);
+    drawPalm(img.x, (groundY + 4) / 0.55, Math.min(treeH * 0.75, 100), 0.85, true);
     pop();
     // dashed line of sight from the eye
     stroke(64, 132, 235, 200); strokeWeight(1.6);
@@ -1029,7 +1098,7 @@
       $("valEye").textContent = state.eyeH + " px";
       rebuild();
     } else if (dragging === "tree") {
-      state.treeFrac = Math.max(0.45, Math.min(0.90, px / W));
+      state.treeFrac = Math.max(0.30, Math.min(0.94, px / W));
       rebuild();
     }
   }
