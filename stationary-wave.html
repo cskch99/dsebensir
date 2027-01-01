@@ -212,7 +212,7 @@
         </div>
         <div>
           <h1>Stationary (Standing) Waves</h1>
-          <p class="lead">A complete interactive lesson: formation, characteristics, comparison with travelling waves, and harmonics — with live simulations you can play with.</p>
+          <p data-zh="sw-lead" class="lead">A complete interactive lesson: formation, characteristics, comparison with travelling waves, and harmonics — with live simulations you can play with.</p>
         </div>
       </div>
     </div>
@@ -225,9 +225,9 @@
       <h2 class="lesson-h2 reveal"><span class="num">1</span>What is a stationary wave?</h2>
       <div class="lcard reveal">
         <ul class="points">
-          <li>A <b>stationary (standing) wave</b> is a combination of <b>two waves of equal amplitude and frequency</b> but <b>moving in opposite directions</b>.</li>
-          <li>This is usually achieved by a <b>travelling wave and its reflection</b>.</li>
-          <li>The superposition produces a wave pattern where the <b>peaks and troughs do not move</b> — the waveform seems to stand in place.</li>
+          <li data-zh="sw-1a">A <b>stationary (standing) wave</b> is a combination of <b>two waves of equal amplitude and frequency</b> but <b>moving in opposite directions</b>.</li>
+          <li data-zh="sw-1b">This is usually achieved by a <b>travelling wave and its reflection</b>.</li>
+          <li data-zh="sw-1c">The superposition produces a wave pattern where the <b>peaks and troughs do not move</b> — the waveform seems to stand in place.</li>
         </ul>
       </div>
 
@@ -274,12 +274,12 @@
           <line x1="430" y1="212" x2="430" y2="180" stroke="#9aa7bd" stroke-width="1.5" stroke-dasharray="4 4"/>
           <text x="452" y="308" fill="#9aa7bd" font-size="13.5" text-anchor="middle" font-style="italic">Adjust the oscillator frequency until the frequency is right and stationary waves are formed.</text>
         </svg>
-        <p class="figlabel">Fig. 1 — Stationary wave on a stretched string (Melde's setup)</p>
+        <p data-zh="sw-fig1" class="figlabel">Fig. 1 — Stationary wave on a stretched string (Melde's setup)</p>
       </div>
 
       <!-- ============ 3. LIVE DEMO ============ -->
       <h2 class="lesson-h2 reveal"><span class="num">3</span>See it for yourself — the three waves together</h2>
-      <p class="subtitle reveal">The <span class="hl-red">incident</span> and <span class="hl-blue">reflected</span> waves travel in opposite directions; their sum, the <span class="hl-org">stationary wave</span>, oscillates in place.</p>
+      <p data-zh="sw-3sub" class="subtitle reveal">The <span class="hl-red">incident</span> and <span class="hl-blue">reflected</span> waves travel in opposite directions; their sum, the <span class="hl-org">stationary wave</span>, oscillates in place.</p>
 
       <div class="sim reveal">
         <canvas id="canvasMain" width="1840" height="620"></canvas>
@@ -318,18 +318,18 @@
 
       <div class="lcard reveal" style="margin-top:16px;">
         <ul class="points" style="margin:0;">
-          <li><b>Both ends must be nodes.</b> The string is clamped at both ends (grey walls), so a stationary wave only forms when the length fits a whole number of half-wavelengths: <b>L = n·λ/2</b>, i.e. <b>f = n·v / (2L)</b>. The frequency slider therefore selects <b>harmonics n = 1, 2, 3, …</b> — every position gives nodes at both ends.</li>
-          <li><b>Nodes</b> (white dots) are where there is <b>no vibration — always at rest</b>: the two waves always cancel there.</li>
-          <li><b>Antinodes</b> (dashed envelope) are points where the vibrations are at their <b>maximum amplitude 2A</b>.</li>
-          <li>The distance between <b>two nodes or two antinodes is half a wavelength (λ/2)</b>.</li>
-          <li><b>Energy stands on the stationary wave without propagation</b> — it does not travel along the string.</li>
-          <li>We can apply <b>v = fλ</b> to deduce the speed of the <b>travelling</b> waves.</li>
+          <li data-zh="sw-3a"><b>Both ends must be nodes.</b> The string is clamped at both ends (grey walls), so a stationary wave only forms when the length fits a whole number of half-wavelengths: <b>L = n·λ/2</b>, i.e. <b>f = n·v / (2L)</b>. The frequency slider therefore selects <b>harmonics n = 1, 2, 3, …</b> — every position gives nodes at both ends.</li>
+          <li data-zh="sw-3b"><b>Nodes</b> (white dots) are where there is <b>no vibration — always at rest</b>: the two waves always cancel there.</li>
+          <li data-zh="sw-3c"><b>Antinodes</b> (dashed envelope) are points where the vibrations are at their <b>maximum amplitude 2A</b>.</li>
+          <li data-zh="sw-3d">The distance between <b>two nodes or two antinodes is half a wavelength (λ/2)</b>.</li>
+          <li data-zh="sw-3e"><b>Energy stands on the stationary wave without propagation</b> — it does not travel along the string.</li>
+          <li data-zh="sw-3f">We can apply <b>v = fλ</b> to deduce the speed of the <b>travelling</b> waves.</li>
         </ul>
       </div>
 
       <!-- ============ 4. FORMATION STEP BY STEP ============ -->
       <h2 class="lesson-h2 reveal"><span class="num">4</span>Formation in detail — quarter-period snapshots</h2>
-      <p class="subtitle reveal">Profiles of the two travelling waves and their resultant at one-quarter period intervals. Step through T/4 at a time, or press play.</p>
+      <p data-zh="sw-4sub" class="subtitle reveal">Profiles of the two travelling waves and their resultant at one-quarter period intervals. Step through T/4 at a time, or press play.</p>
 
       <div class="sim reveal">
         <canvas id="canvasForm" width="1840" height="470"></canvas>
@@ -354,10 +354,10 @@
 
       <div class="lcard reveal" style="margin-top:16px;">
         <ul class="points" style="margin:0;">
-          <li>At <b>t = 0</b> the two waves superpose <b>in phase</b> — the resultant is at its largest displacement (all antinodes at an extreme).</li>
-          <li>At <b>t = T/4</b> and <b>t = 3T/4</b> the waves are opposite — every particle is momentarily <b>at rest at the equilibrium line</b>.</li>
-          <li>At <b>t = T/2</b> the resultant is inverted; at <b>t = T</b> the cycle repeats.</li>
-          <li>The resultant — the <b>stationary wave we observe</b> — keeps its shape: peaks and troughs never travel sideways.</li>
+          <li data-zh="sw-4a">At <b>t = 0</b> the two waves superpose <b>in phase</b> — the resultant is at its largest displacement (all antinodes at an extreme).</li>
+          <li data-zh="sw-4b">At <b>t = T/4</b> and <b>t = 3T/4</b> the waves are opposite — every particle is momentarily <b>at rest at the equilibrium line</b>.</li>
+          <li data-zh="sw-4c">At <b>t = T/2</b> the resultant is inverted; at <b>t = T</b> the cycle repeats.</li>
+          <li data-zh="sw-4d">The resultant — the <b>stationary wave we observe</b> — keeps its shape: peaks and troughs never travel sideways.</li>
         </ul>
       </div>
 
@@ -365,15 +365,15 @@
       <h2 class="lesson-h2 reveal"><span class="num">5</span>Characteristics of a stationary wave</h2>
       <div class="lcard reveal">
         <ul class="points">
-          <li>The <b>waveform seems to be stationary</b>.</li>
-          <li><b>Energy stands on the stationary wave without propagation</b> — it is localized, not carried along.</li>
-          <li><b>Nodes</b> are where there is <b>no vibration and always at rest</b>.</li>
-          <li><b>Antinodes</b> are points where the vibrations are at their <b>maximum amplitude</b>.</li>
-          <li>The distance between <b>two nodes or two antinodes is 0.5 λ</b>.</li>
-          <li>We can apply <b>v = fλ</b> to deduce the speed of the travelling waves.</li>
-          <li><b>All particles within the same loop are vibrating in phase.</b></li>
-          <li><b>Particles in adjacent loops are vibrating in opposite (anti) phase.</b></li>
-          <li>Except the particle at a node, which is <b>always at rest</b>:
+          <li data-zh="sw-5a">The <b>waveform seems to be stationary</b>.</li>
+          <li data-zh="sw-5b"><b>Energy stands on the stationary wave without propagation</b> — it is localized, not carried along.</li>
+          <li data-zh="sw-5c"><b>Nodes</b> are where there is <b>no vibration and always at rest</b>.</li>
+          <li data-zh="sw-5d"><b>Antinodes</b> are points where the vibrations are at their <b>maximum amplitude</b>.</li>
+          <li data-zh="sw-5e">The distance between <b>two nodes or two antinodes is 0.5 λ</b>.</li>
+          <li data-zh="sw-5f">We can apply <b>v = fλ</b> to deduce the speed of the travelling waves.</li>
+          <li data-zh="sw-5g"><b>All particles within the same loop are vibrating in phase.</b></li>
+          <li data-zh="sw-5h"><b>Particles in adjacent loops are vibrating in opposite (anti) phase.</b></li>
+          <li data-zh="sw-5i">Except the particle at a node, which is <b>always at rest</b>:
             <ul>
               <li>All particles reach their <b>extreme position at the same time</b>.</li>
               <li>All particles are <b>momentarily at rest at the same time</b>.</li>
@@ -389,23 +389,23 @@
           <tr><th></th><th>Travelling waves</th><th>Stationary waves</th></tr>
           <tr>
             <td>1</td>
-            <td>Energy is transmitted from one place to another.</td>
-            <td>Energy is <b>localized</b>.</td>
+            <td data-zh="sw-t1a">Energy is transmitted from one place to another.</td>
+            <td data-zh="sw-t1b">Energy is <b>localized</b>.</td>
           </tr>
           <tr>
             <td>2</td>
-            <td>All particles vibrate with the <b>same amplitude</b>.</td>
-            <td>Different particles vibrate with <b>different amplitudes</b>.</td>
+            <td data-zh="sw-t2a">All particles vibrate with the <b>same amplitude</b>.</td>
+            <td data-zh="sw-t2b">Different particles vibrate with <b>different amplitudes</b>.</td>
           </tr>
           <tr>
             <td>3</td>
-            <td>Neighbouring particles always vibrate <b>out of phase</b>.</td>
-            <td>Particles in the <b>same loop vibrate in phase</b>; particles in two adjacent loops vibrate in <b>anti-phase</b>.</td>
+            <td data-zh="sw-t3a">Neighbouring particles always vibrate <b>out of phase</b>.</td>
+            <td data-zh="sw-t3b">Particles in the <b>same loop vibrate in phase</b>; particles in two adjacent loops vibrate in <b>anti-phase</b>.</td>
           </tr>
           <tr>
             <td>4</td>
-            <td>Different particles reach their maximum displacement at <b>different times</b>.</td>
-            <td><b>All</b> particles reach their maximum displacement at the <b>same times</b>.</td>
+            <td data-zh="sw-t4a">Different particles reach their maximum displacement at <b>different times</b>.</td>
+            <td data-zh="sw-t4b"><b>All</b> particles reach their maximum displacement at the <b>same times</b>.</td>
           </tr>
         </table>
       </div>
@@ -414,10 +414,10 @@
       <h2 class="lesson-h2 reveal"><span class="num">6</span>Possible frequencies — harmonics on a string</h2>
       <div class="lcard reveal">
         <ul class="points">
-          <li>A string of length <b>L</b> fixed at both ends can only hold stationary waves with <b>nodes at the ends</b>.</li>
-          <li>The <b>lowest frequency</b> is called the <b>fundamental frequency f₀</b> (first harmonic), for which <b>L = 0.5 λ</b>, i.e. λ = 2L and f₀ = v / 2L.</li>
-          <li>Other stationary waves occur at higher frequencies f₁, f₂, … which must be an <b>integral multiple of f₀</b>.</li>
-          <li>These correspond to <b>L = λ, 1.5λ, 2λ …</b> — that is, <b>λₙ = 2L / n</b> and <b>fₙ = n·f₀</b>, with n loops between the ends.</li>
+          <li data-zh="sw-6a">A string of length <b>L</b> fixed at both ends can only hold stationary waves with <b>nodes at the ends</b>.</li>
+          <li data-zh="sw-6b">The <b>lowest frequency</b> is called the <b>fundamental frequency f₀</b> (first harmonic), for which <b>L = 0.5 λ</b>, i.e. λ = 2L and f₀ = v / 2L.</li>
+          <li data-zh="sw-6c">Other stationary waves occur at higher frequencies f₁, f₂, … which must be an <b>integral multiple of f₀</b>.</li>
+          <li data-zh="sw-6d">These correspond to <b>L = λ, 1.5λ, 2λ …</b> — that is, <b>λₙ = 2L / n</b> and <b>fₙ = n·f₀</b>, with n loops between the ends.</li>
         </ul>
       </div>
 
@@ -439,14 +439,14 @@
         <span class="chip" id="chipFreq"></span>
         <span class="chip" id="chipF0"></span>
       </div>
-      <p class="note reveal" style="margin-top:10px;">Change the wave-speed slider in section 3 — the harmonic frequencies update live. The number of loops equals n; nodes (white dots) sit at both ends and every λₙ/2 along the string.</p>
+      <p data-zh="sw-6note" class="note reveal" style="margin-top:10px;">Change the wave-speed slider in section 3 — the harmonic frequencies update live. The number of loops equals n; nodes (white dots) sit at both ends and every λₙ/2 along the string.</p>
 
       <!-- ============ 7. GIFS ============ -->
       <h2 class="lesson-h2 reveal"><span class="num">7</span>Animated GIFs</h2>
-      <p class="subtitle reveal">The two original travelling waves and the stationary wave, stacked for comparison (loops seamlessly).</p>
+      <p data-zh="sw-7a" class="subtitle reveal">The two original travelling waves and the stationary wave, stacked for comparison (loops seamlessly).</p>
       <img class="gif reveal" src="stationary-wave.gif" alt="Animated GIF: incident and reflected travelling waves forming a stationary wave" loading="lazy">
 
-      <p class="subtitle reveal" style="margin:28px 0 12px;">All three waves moving together on one axis.</p>
+      <p data-zh="sw-7b" class="subtitle reveal" style="margin:28px 0 12px;">All three waves moving together on one axis.</p>
       <img class="gif reveal" src="stationary-wave-combined.gif" alt="Animated GIF: incident, reflected and stationary waves on one axis" loading="lazy">
 
     </div>
@@ -502,6 +502,8 @@
   </footer>
 
   <script src="js/site.js?v=2"></script>
+  <script src="js/lang-zh-stationary-wave.js?v=1"></script>
+  <script src="js/lang.js?v=2"></script>
   <script>
   (() => {
     // ---------- shared state ----------

@@ -104,7 +104,7 @@
 
 <header class="page-head">
   <h1>📐 Chapter 10 — Introduction to Coordinates</h1>
-  <p class="subtitle">Secondary 1 Mathematics · interactive concept notes — every idea from the worksheet, with live planes you can drag, slide and transform.</p>
+  <p class="subtitle" data-zh="c-sub">Secondary 1 Mathematics · interactive concept notes — every idea from the worksheet, with live planes you can drag, slide and transform.</p>
   <nav class="toc">
     <a href="#s1">10.1 Coordinate System</a>
     <a href="#s2">10.2 Distance</a>
@@ -118,16 +118,16 @@
 </header>
 
 <!-- ============================ 10.1 ============================ -->
-<h2 id="s1">10.1 &nbsp;Rectangular Coordinate System <span style="font-weight:400;color:var(--muted);font-size:.8em">平面直角座標系</span></h2>
+<h2 id="s1" data-zh="c-h2s1">10.1 &nbsp;Rectangular Coordinate System <span style="font-weight:400;color:var(--muted);font-size:.8em">平面直角座標系</span></h2>
 
 <div class="card">
-  <p>A <b>horizontal number line</b> (numbers increase to the right, negatives left of 0) crossed with a
+  <p data-zh="c-101p">A <b>horizontal number line</b> (numbers increase to the right, negatives left of 0) crossed with a
   <b>vertical number line</b> (numbers increase upwards, negatives below 0) gives the <b>Cartesian coordinate plane</b>.</p>
-  <ul>
+  <ul data-zh="c-101ul">
     <li>The horizontal line is the <b>x-axis</b>; the vertical line is the <b>y-axis</b>; they meet at the <b>origin O(0, 0)</b>.</li>
     <li>The axes divide the plane into four regions called <b>quadrants</b>: I, II, III, IV (anti-clockwise from top-right).</li>
   </ul>
-  <div class="key"><b>Key idea:</b> a point is named by an <b>ordered pair (x, y)</b> — the
+  <div class="key" data-zh="c-101key"><b>Key idea:</b> a point is named by an <b>ordered pair (x, y)</b> — the
   <b>x-coordinate</b> (horizontal distance from the y-axis) first, then the <b>y-coordinate</b> (vertical distance from the x-axis).
   Order matters: (3, 1) ≠ (1, 3).</div>
 </div>
@@ -142,7 +142,7 @@
       <div class="row"><span>Distance to y-axis (|x|)</span><span class="val" id="ex-dx">—</span></div>
       <div class="row"><span>Distance to x-axis (|y|)</span><span class="val" id="ex-dy">—</span></div>
       <div class="row"><span>Sign pattern</span><span class="val" id="ex-sign">—</span></div>
-      <p class="hint">Drag P around: watch the quadrant badge and signs change. Land exactly on an axis to see it belongs to <b>no quadrant</b>.</p>
+      <p class="hint" data-zh="c-hint-exp">Drag P around: watch the quadrant badge and signs change. Land exactly on an axis to see it belongs to <b>no quadrant</b>.</p>
     </div>
   </div>
 </div>
@@ -154,7 +154,7 @@
   <tr><td><b>y-coordinate</b></td><td class="pos">&gt; 0</td><td class="pos">&gt; 0</td><td class="neg">&lt; 0</td><td class="neg">&lt; 0</td></tr>
   <tr><td><b>signs (x, y)</b></td><td>(+, +)</td><td>(−, +)</td><td>(−, −)</td><td>(+, −)</td></tr>
 </table>
-<div class="key"><b>On the axes:</b> a point on the <b>x-axis</b> has y-coordinate 0 → (x, 0);
+<div class="key" data-zh="c-101axes"><b>On the axes:</b> a point on the <b>x-axis</b> has y-coordinate 0 → (x, 0);
 a point on the <b>y-axis</b> has x-coordinate 0 → (0, y); the origin is (0, 0).
 Points on the axes are <b>not</b> in any quadrant.</div>
 
@@ -171,7 +171,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
       <div class="row"><span>WX meets y-axis</span><span class="val" id="in-wx-y">—</span></div>
       <div class="row"><span>YZ meets x-axis</span><span class="val" id="in-yz-x">—</span></div>
       <div class="row"><span>YZ meets y-axis</span><span class="val" id="in-yz-y">—</span></div>
-      <p class="hint">This is Example 4. Drag any endpoint — every intersection updates live. With the worksheet set:
+      <p class="hint" data-zh="c-hint-inter">This is Example 4. Drag any endpoint — every intersection updates live. With the worksheet set:
       P(1, 1), WX hits the axes at (2, 0) and (0, 2), YZ at (−1, 0) and (0, ½).</p>
     </div>
   </div>
@@ -179,7 +179,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 
 <h3>Vertical &amp; horizontal lines</h3>
 <div class="card">
-  <ul>
+  <ul data-zh="c-101vh">
     <li>All points on one <b>vertical</b> line segment share the same <b>x-coordinate</b> &nbsp;→&nbsp; the segment joins (x, y₁) and (x, y₂).</li>
     <li>All points on one <b>horizontal</b> line segment share the same <b>y-coordinate</b> &nbsp;→&nbsp; the segment joins (x₁, y) and (x₂, y).</li>
   </ul>
@@ -194,7 +194,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
       <div class="ctl"><label>horizontal line&nbsp; y = </label><input type="range" id="ln-b" min="-6" max="6" step="1" value="2"><b id="ln-b-v">2</b></div>
       <div class="row"><span>Point on vertical line</span><span class="val" id="ln-v">—</span></div>
       <div class="row"><span>Point on horizontal line</span><span class="val" id="ln-h">—</span></div>
-      <p class="hint">Drag the red point along the vertical line: its <b>x never changes</b>. Drag the blue point along the horizontal line: its <b>y never changes</b>.</p>
+      <p class="hint" data-zh="c-hint-lines">Drag the red point along the vertical line: its <b>x never changes</b>. Drag the blue point along the horizontal line: its <b>y never changes</b>.</p>
     </div>
   </div>
 </div>
@@ -216,7 +216,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
     <p class="hint">The distance is the difference of the y-coordinates, made positive.</p>
   </div>
 </div>
-<div class="key"><b>Why the absolute value?</b> Lengths are never negative — |a − b| = |b − a|, so it does not matter which point you subtract from.</div>
+<div class="key" data-zh="c-102key"><b>Why the absolute value?</b> Lengths are never negative — |a − b| = |b − a|, so it does not matter which point you subtract from.</div>
 
 <div class="lab">
   <div class="lab-title"><span class="tag">INTERACTIVE</span> Distance Lab — drag A and B onto the same row / column</div>
@@ -233,13 +233,13 @@ Points on the axes are <b>not</b> in any quadrant.</div>
         <button data-preset="v">Ex 9: PQ vertical</button>
         <button data-preset="slant">Slanted (needs Pythagoras)</button>
       </div>
-      <p class="hint">Try to line A and B up horizontally or vertically — the formula box fills in. The third preset shows a slanted segment: its length needs the two legs Δx, Δy (Pythagoras' theorem, covered later).</p>
+      <p class="hint" data-zh="c-hint-dist">Try to line A and B up horizontally or vertically — the formula box fills in. The third preset shows a slanted segment: its length needs the two legs Δx, Δy (Pythagoras' theorem, covered later).</p>
     </div>
   </div>
 </div>
 
 <details class="ex"><summary>Example 8 — M(b, −4), N(7, −4), MN ∥ x-axis, MN = 18. Find b.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex8">
     <ul class="steps">
       <li>MN is horizontal (same y = −4), so MN = |b − 7| = 18.</li>
       <li>b − 7 = 18 or b − 7 = −18.</li>
@@ -249,7 +249,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 9 — P(3, a), Q(3, −2), PQ ∥ y-axis, PQ = 6. Find a.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex9">
     <ul class="steps">
       <li>PQ is vertical (same x = 3), so PQ = |a − (−2)| = |a + 2| = 6.</li>
       <li>a + 2 = 6 or a + 2 = −6.</li>
@@ -259,7 +259,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 10 — Rectangle-ish quadrilateral P(−9,7), Q(−9,2), R(5,2), S(5,7): side lengths and perimeter.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex10">
     <ul class="steps">
       <li>PQ vertical: |7 − 2| = 5; &nbsp;QR horizontal: |5 − (−9)| = 14; &nbsp;RS vertical: 5; &nbsp;SP horizontal: 14.</li>
       <li>Perimeter = 5 + 14 + 5 + 14.</li>
@@ -269,7 +269,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 11 — A(1,3), C(7,−2) opposite vertices of rectangle ABCD, AB ∥ y-axis, BC ∥ x-axis.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex11">
     <ul class="steps">
       <li>B shares x with A and y with C → B(1, −2); &nbsp;D shares x with C and y with A → D(7, 3).</li>
       <li>AB = |3 − (−2)| = 5, BC = |7 − 1| = 6.</li>
@@ -279,7 +279,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 12 — A(a, 7), B(4, 7), AB = 5. Find a.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex12">
     <ul class="steps">
       <li>|a − 4| = 5 → a − 4 = 5 or a − 4 = −5.</li>
     </ul>
@@ -287,7 +287,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 13 — A(2−h, −4), B(4h+5, −4), AB = 18. Find h.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex13">
     <ul class="steps">
       <li>Same y = −4 → AB = |(4h+5) − (2−h)| = |3h + 3| = 18.</li>
       <li>3h + 3 = 18 → h = 5; &nbsp;or 3h + 3 = −18 → h = −7.</li>
@@ -297,7 +297,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 14 — C(4, 7), D(4, −2d+3), CD vertical, CD = 14. Find d.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex14">
     <ul class="steps">
       <li>Same x = 4 → CD = |7 − (−2d+3)| = |2d + 4| = 14.</li>
       <li>2d + 4 = 14 → d = 5; &nbsp;or 2d + 4 = −14 → d = −9.</li>
@@ -307,7 +307,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 15 — ABCDEF: AB, CD ∥ y-axis; BC, DE ∥ x-axis; A(−2,−2), E(3,1), F(3,−2). Perimeter?</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex15">
     <ul class="steps">
       <li>AB + CD = EF = |1 − (−2)| = 3 (all vertical steps add up to EF).</li>
       <li>BC + DE = AF = |3 − (−2)| = 5 (all horizontal steps add up to AF).</li>
@@ -321,9 +321,9 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 <h2 id="s3">10.3 &nbsp;Areas of Plane Figures on the Coordinate Plane</h2>
 
 <div class="card">
-  <p>Strategy: place sides on <b>horizontal / vertical lines</b> so lengths come from 10.2, then use</p>
+  <p data-zh="c-103p1">Strategy: place sides on <b>horizontal / vertical lines</b> so lengths come from 10.2, then use</p>
   <div class="formula">rectangle = l × w &nbsp;·&nbsp; triangle = ½ × base × height &nbsp;·&nbsp; trapezium = ½(a + b) × h</div>
-  <p>For slanted figures, <b>cut</b> them into rectangles and right triangles (or subtract corner pieces from a bounding rectangle).
+  <p data-zh="c-103p2">For slanted figures, <b>cut</b> them into rectangles and right triangles (or subtract corner pieces from a bounding rectangle).
   Only horizontal / vertical segment lengths can be read off directly.</p>
 </div>
 
@@ -335,7 +335,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
       <div class="row"><span>Vertices</span><span class="val" id="rc-pts">—</span></div>
       <div class="row"><span>Width × Height</span><span class="val" id="rc-dim">—</span></div>
       <div class="row"><span>Area</span><span class="val" id="rc-area" style="color:var(--accent)">—</span></div>
-      <p class="hint">Example 16 style: E(−3,3), F(−3,−1), G(4,−1) ⇒ H(4,3), area 7 × 4 = 28.</p>
+      <p class="hint" data-zh="c-hint-rect">Example 16 style: E(−3,3), F(−3,−1), G(4,−1) ⇒ H(4,3), area 7 × 4 = 28.</p>
     </div>
   </div>
 
@@ -346,7 +346,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
       <div class="row"><span>A, B, C</span><span class="val" id="tr-pts">—</span></div>
       <div class="row"><span>AB × BC (legs)</span><span class="val" id="tr-legs">—</span></div>
       <div class="row"><span>Area = ½·base·height</span><span class="val" id="tr-area" style="color:var(--accent)">—</span></div>
-      <p class="hint">Example 17 style: AB ∥ y-axis, BC ∥ x-axis. A(−4,2), C(8,−4) ⇒ B(−4,−4), area ½×6×12 = 36.</p>
+      <p class="hint" data-zh="c-hint-tri">Example 17 style: AB ∥ y-axis, BC ∥ x-axis. A(−4,2), C(8,−4) ⇒ B(−4,−4), area ½×6×12 = 36.</p>
     </div>
   </div>
 </div>
@@ -361,13 +361,13 @@ Points on the axes are <b>not</b> in any quadrant.</div>
       <div class="ctl"><label>height h = </label><input type="range" id="tp-h" min="1" max="8" step="1" value="4"><b id="tp-h-v">4</b></div>
       <div class="row"><span>Working</span><span class="val" id="tp-work" style="text-align:right">—</span></div>
       <div class="row"><span>Area</span><span class="val" id="tp-area" style="color:var(--accent)">—</span></div>
-      <p class="hint">Example 20 style: the height is the vertical distance between the two horizontal parallel sides.</p>
+      <p class="hint" data-zh="c-hint-trap">Example 20 style: the height is the vertical distance between the two horizontal parallel sides.</p>
     </div>
   </div>
 </div>
 
 <details class="ex"><summary>Example 16 — Rectangle EFGH: E(−3,3), F(−3,−1), G(4,−1). Find H and the area.</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex16">
     <ul class="steps">
       <li>H completes the rectangle: same x as G, same y as E → <b>H(4, 3)</b>.</li>
       <li>EF = |3 − (−1)| = 4, FG = |4 − (−3)| = 7.</li>
@@ -377,7 +377,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 17 — Right-angled triangle ABC, AB ∥ y-axis, A(−4,2), C(8,−4).</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex17">
     <ul class="steps">
       <li>B is the right-angle vertex: same x as A, same y as C → <b>B(−4, −4)</b>.</li>
       <li>AB = |2 − (−4)| = 6, BC = |8 − (−4)| = 12.</li>
@@ -387,7 +387,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Examples 18–22 &amp; 24 — triangle, parallelogram, trapezium, quadrilaterals (figure work).</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex18">
     <ul class="steps">
       <li><b>Triangle:</b> choose a horizontal side as the base; the height is the vertical distance to the opposite vertex. If no side is horizontal/vertical, enclose the triangle in a rectangle and subtract the corner right-trangles.</li>
       <li><b>Parallelogram (Ex 19):</b> base × height, where the height is measured perpendicular between the two parallel sides (use a horizontal base).</li>
@@ -400,10 +400,10 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <!-- ============================ 10.4 A ============================ -->
-<h2 id="s4">10.4 &nbsp;Transformations — A. Translation <span style="font-weight:400;color:var(--muted);font-size:.8em">平移</span></h2>
+<h2 id="s4" data-zh="c-h2s4">10.4 &nbsp;Transformations — A. Translation <span style="font-weight:400;color:var(--muted);font-size:.8em">平移</span></h2>
 
 <div class="card">
-  <p>A translation slides every point the <b>same distance in the same direction</b>. Shape and size never change.</p>
+  <p data-zh="c-104ap">A translation slides every point the <b>same distance in the same direction</b>. Shape and size never change.</p>
   <table>
     <tr><th>Movement</th><th>P(x, y) →</th></tr>
     <tr><td>right by a units</td><td>(x + a, y)</td></tr>
@@ -411,7 +411,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
     <tr><td>upwards by c units</td><td>(x, y + c)</td></tr>
     <tr><td>downwards by d units</td><td>(x, y − d)</td></tr>
   </table>
-  <p class="hint">Horizontal moves change the <b>x-coordinate</b>; vertical moves change the <b>y-coordinate</b>. Two moves can be combined: right 3 then up 2 sends (x, y) → (x+3, y+2).</p>
+  <p class="hint" data-zh="c-hint-trans">Horizontal moves change the <b>x-coordinate</b>; vertical moves change the <b>y-coordinate</b>. Two moves can be combined: right 3 then up 2 sends (x, y) → (x+3, y+2).</p>
 </div>
 
 <div class="lab">
@@ -424,13 +424,13 @@ Points on the axes are <b>not</b> in any quadrant.</div>
       <div class="row"><span>P</span><span class="val" id="tr-P">—</span></div>
       <div class="row"><span>Image P′</span><span class="val" id="tr-P2" style="color:var(--accent)">—</span></div>
       <div class="row"><span>Rule</span><span class="val" id="tr-rule">—</span></div>
-      <p class="hint">Example 25 style: A(3,5) right 6 → (9,5); up 10 → (3,15). Example 27: two moves combine into one jump.</p>
+      <p class="hint" data-zh="c-hint-translab">Example 25 style: A(3,5) right 6 → (9,5); up 10 → (3,15). Example 27: two moves combine into one jump.</p>
     </div>
   </div>
 </div>
 
 <details class="ex"><summary>Examples 25–29 — translation drills</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex25">
     <ul class="steps">
       <li><b>25.</b> A(3,5): right 6 → <b>A₁(9, 5)</b>; up 10 → <b>A₂(3, 15)</b>.</li>
       <li><b>26.</b> B(2,−1): left 3 → <b>B₁(−1, −1)</b>; down 4 → <b>B₂(2, −5)</b>.</li>
@@ -442,10 +442,10 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <!-- ============================ 10.4 B ============================ -->
-<h2 id="s5">10.4 &nbsp;Transformations — B. Reflection <span style="font-weight:400;color:var(--muted);font-size:.8em">反射（軸對稱）</span></h2>
+<h2 id="s5" data-zh="c-h2s5">10.4 &nbsp;Transformations — B. Reflection <span style="font-weight:400;color:var(--muted);font-size:.8em">反射（軸對稱）</span></h2>
 
 <div class="card">
-  <p>A reflection flips a point across a mirror line. The image is the same distance from the mirror as the original,
+  <p data-zh="c-104bp">A reflection flips a point across a mirror line. The image is the same distance from the mirror as the original,
   and the segment joining them is <b>perpendicular to the mirror</b>.</p>
   <table>
     <tr><th>Mirror</th><th>Rule</th><th>Example</th></tr>
@@ -473,13 +473,13 @@ Points on the axes are <b>not</b> in any quadrant.</div>
       <div class="row"><span>Mirror</span><span class="val" id="rf-mirror">—</span></div>
       <div class="row"><span>Image P′</span><span class="val" id="rf-P2" style="color:var(--accent)">—</span></div>
       <div class="row"><span>Rule used</span><span class="val" id="rf-rule">—</span></div>
-      <p class="hint">Notice: PP′ ⊥ mirror, and both points are the same distance from it. Example 31 style: Q(−5,−5) mirrored in y = −2 → (−5, 1).</p>
+      <p class="hint" data-zh="c-hint-refl">Notice: PP′ ⊥ mirror, and both points are the same distance from it. Example 31 style: Q(−5,−5) mirrored in y = −2 → (−5, 1).</p>
     </div>
   </div>
 </div>
 
 <details class="ex"><summary>Examples 30–33 — reflection drills</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex30">
     <ul class="steps">
       <li><b>30.</b> A(−2,3) about x-axis → <b>A₁(−2, −3)</b>; &nbsp;B(1,−4) about y-axis → <b>B₁(−1, −4)</b>.</li>
       <li><b>31.</b> Q(−5,−5); L₁: y = −2 (Q is 3 below) → <b>Q₁(−5, 1)</b>; L₂: x = −3 (Q is 2 left) → <b>Q₂(−1, −5)</b>.</li>
@@ -490,7 +490,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <!-- ============================ 10.4 C ============================ -->
-<h2 id="s6">10.4 &nbsp;Transformations — C. Rotation about the Origin <span style="font-weight:400;color:var(--muted);font-size:.8em">旋轉</span></h2>
+<h2 id="s6" data-zh="c-h2s6">10.4 &nbsp;Transformations — C. Rotation about the Origin <span style="font-weight:400;color:var(--muted);font-size:.8em">旋轉</span></h2>
 
 <div class="card">
   <p>Rotating P(x, y) about O through 90°, 180° or 270° (anti-clockwise unless stated):</p>
@@ -500,8 +500,8 @@ Points on the axes are <b>not</b> in any quadrant.</div>
     <tr><td>180°</td><td>(x, y) → (−x, −y)</td><td>both signs flip (same as reflecting in both axes)</td></tr>
     <tr><td>270°</td><td>(x, y) → (y, −x)</td><td>x and y swap, then signs follow the new quadrant</td></tr>
   </table>
-  <p><b>Clockwise</b> 90° = anti-clockwise 270°: (x, y) → (y, −x). &nbsp;Clockwise 180° = anti-clockwise 180°.</p>
-  <div class="key"><b>Method from the worksheet:</b> (1) for 90°/270° the coordinates <b>interchange</b> (ignore signs first);
+  <p data-zh="c-104cp2"><b>Clockwise</b> 90° = anti-clockwise 270°: (x, y) → (y, −x). &nbsp;Clockwise 180° = anti-clockwise 180°.</p>
+  <div class="key" data-zh="c-104ckey"><b>Method from the worksheet:</b> (1) for 90°/270° the coordinates <b>interchange</b> (ignore signs first);
   for 180° neither changes. (2) Then attach the signs of the quadrant the image lands in:
   I (+,+), II (−,+), III (−,−), IV (+,−).</div>
 </div>
@@ -530,7 +530,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </div>
 
 <details class="ex"><summary>Example 34 — four rotation drills</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex34">
     <ul class="steps">
       <li><b>(a)</b> A(3,9), 180° (either way): both signs flip → <b>B(−3, −9)</b>.</li>
       <li><b>(b)</b> M(−2,5), 270° anti-clockwise: (x,y)→(y,−x) → <b>N(5, 2)</b> (quadrant I: signs +,+).</li>
@@ -541,7 +541,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Examples 36–38 — combined transformations</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex36">
     <ul class="steps">
       <li><b>36.</b> S(4,−2): reflect in x-axis → (4, 2); rotate 90° clockwise (x,y)→(y,−x) → <b>T(2, −4)</b>.</li>
       <li><b>37.</b> C(5,1): left 6 → (−1, 1); rotate 180° → <b>D(1, −1)</b>.</li>
@@ -552,7 +552,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <details class="ex"><summary>Example 39 — reflect, translate, identify the quadrilateral</summary>
-  <div class="body">
+  <div class="body" data-zh="c-ex39">
     <ul class="steps">
       <li><b>(a)</b> B(5,−2) reflected in x-axis → <b>C(5, 2)</b>.</li>
       <li><b>(b)</b> A(−3,−2) up 6 → <b>D(−3, 4)</b>.</li>
@@ -564,9 +564,9 @@ Points on the axes are <b>not</b> in any quadrant.</div>
 </details>
 
 <!-- ============================ quiz ============================ -->
-<h2 id="s7">Worked-example index <span style="font-weight:400;color:var(--muted);font-size:.8em">click any ▸ above to reveal</span></h2>
+<h2 id="s7" data-zh="c-h2s7">Worked-example index <span style="font-weight:400;color:var(--muted);font-size:.8em">click any ▸ above to reveal</span></h2>
 <div class="card">
-  <p class="hint" style="margin:0">Every accordion in this page covers the worksheet examples:
+  <p class="hint" data-zh="c-idx" style="margin:0">Every accordion in this page covers the worksheet examples:
   <b>4–7</b> plotting &amp; intersections · <b>8–15</b> distances &amp; perimeters · <b>16–24</b> areas ·
   <b>25–29</b> translation · <b>30–33</b> reflection · <b>34–39</b> rotation &amp; combinations.
   Exercise 35 (figure partly illegible in the scan) follows the same method as Ex 34: apply the rotation rule to the coordinates and solve for the unknowns.</p>
@@ -652,7 +652,7 @@ Points on the axes are <b>not</b> in any quadrant.</div>
   <div class="fb no">✘ Do it in order: reflection gives (4, 2); clockwise 90° maps (x, y) → (y, −x), giving (2, −4).</div>
 </div>
 
-<footer class="page-foot">
+<footer class="page-foot" data-zh="c-foot">
   Generated from <b>S1_Ch10_Introduction_to_Coordinates_Completed-compressed.pdf</b> (21 pp.) —
   all concept notes, formulas, worked examples and interactive labs in one file. Works offline; drag points, slide controls, reveal answers.
 </footer>
@@ -1205,6 +1205,17 @@ document.querySelectorAll(".q").forEach(q => {
       else { btn.classList.add("picked-no"); q.className = "q bad"; }
     };
   });
+});
+</script>
+<script src="js/lang-zh-coordinates.js?v=1"></script>
+<script src="js/lang.js?v=2"></script>
+<script>
+/* redraw every plane after a language toggle so canvas labels follow the
+ * fillText hook (labs here have no slider for lang.js's nudge to fire). */
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('.lang-toggle')) {
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 80);
+  }
 });
 </script>
 </body>
