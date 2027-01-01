@@ -69,6 +69,7 @@
     /* readout */
     .ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .ro-wide { grid-column: 1 / -1; }
+    .ro-seq { font-size: 13px; line-height: 1.55; font-weight: 600; letter-spacing: .01em; }
     .ro {
       background: var(--bg);
       border: 1px solid var(--line);
@@ -277,6 +278,10 @@
               <div class="ro ro-wide">
                 <span class="ro-label">Refractions at slab boundaries</span>
                 <span class="ro-val" id="roRefr">—</span>
+              </div>
+              <div class="ro ro-wide">
+                <span class="ro-label">Angle at each boundary (from the normal)</span>
+                <span class="ro-val ro-seq" id="roSeq">—</span>
               </div>
             </div>
             <span class="badge badge-none" id="statusBadge">Tracing ray…</span>
@@ -662,6 +667,17 @@
     $("roRefr").textContent = r
       ? r.cross.length + (r.tir ? " (last one = total internal reflection at B)" : "")
       : "—";
+    let seq = "—";
+    if (r && r.cross.length) {
+      let dI = 0, uI = 0;
+      const parts = r.cross.map(c => {
+        const deg = (c.theta / DEG).toFixed(1) + "°";
+        return c.side === "down" ? "θ" + sub(++dI) + " " + deg : "θ" + sub(++uI) + "′ " + deg;
+      });
+      seq = parts.join(" → ");
+      if (r.tir) seq += " → TIR";
+    }
+    $("roSeq").textContent = seq;
     const badge = $("statusBadge");
     if (sim.status === "mirage") {
       badge.textContent = "Total internal reflection — mirage formed";
@@ -942,7 +958,7 @@
       fill(255, 246, 224, 235);
       textStyle(BOLD); textAlign(CENTER, CENTER); textSize(12);
       const lx = c.x - 24, ly = c.y + (c.side === "down" ? -16 : 16);
-      text(lab, lx, ly);
+      text(lab + " " + (c.theta / DEG).toFixed(0) + "°", lx, ly);
       textStyle(NORMAL);
     }
     pop();
