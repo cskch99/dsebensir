@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <title>How a Mirage Is Formed — Total Internal Reflection in Air | Interactive Simulation | DSE Ben Sir</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive p5.js demonstration of a desert mirage as total internal reflection: light from a distant palm tree bends through layers of air of different temperature, totally internally reflects near the hot ground, and returns to the observer as an inverted virtual image. Slab-layer model with live angles, critical angle and turning point.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/site.css?v=16">
+  <link rel="shortcut icon" href="img/dseben_logo_light.png">
+  <script>document.documentElement.classList.add("js");</script>
+
+  <style>
+    /* ---- lesson-specific styles (built on the site design system) ---- */
+
+    .mir-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 352px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* desert stage */
+    .mir-stage {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: #0e1622;
+      border: 1px solid rgba(143, 181, 255, .18);
+      box-shadow: var(--shadow-md);
+    }
+    #simContainer canvas { display: block; touch-action: none; }
+    .stage-caption {
+      position: absolute;
+      top: 12px; left: 16px;
+      margin: 0;
+      font-family: var(--font-head);
+      font-size: 12px;
+      letter-spacing: .05em;
+      color: rgba(240, 246, 255, .62);
+      pointer-events: none;
+      text-shadow: 0 1px 3px rgba(10, 20, 40, .45);
+    }
+
+
+    /* side panel */
+    .mir-side { display: grid; gap: 16px; }
+    .mir-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px 20px;
+    }
+    .mir-card h2 {
+      font-family: var(--font-head);
+      font-size: 13.5px;
+      margin: 0 0 12px;
+      color: var(--blue-600);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    /* readout */
+    .ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ro {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .ro-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 3px;
+    }
+    .ro-val {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--navy-900);
+      font-variant-numeric: tabular-nums;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 13px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .badge::before {
+      content: "";
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge-tir    { background: #ffe0e0; color: #c22525; }
+    .badge-near   { background: #fff1d2; color: #a86400; }
+    .badge-none   { background: #e6e9ef; color: #5b6472; }
+
+    /* sliders + toggles */
+    .ctl { margin-bottom: 15px; }
+    .ctl:last-child { margin-bottom: 2px; }
+    .ctl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+    .ctl-head label { font-size: 13.5px; font-weight: 600; color: var(--navy-900); }
+    .ctl-val {
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--blue-600);
+      font-variant-numeric: tabular-nums;
+    }
+    .ctl input[type=range] { width: 100%; accent-color: var(--blue-600); margin: 0; }
+    .ctl-hint { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 4px; }
+    .toggles label {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12.5px; font-weight: 600; color: var(--navy-900);
+      cursor: pointer;
+    }
+    .toggles input { accent-color: var(--blue-600); margin: 0; }
+
+    /* formula + procedure cards */
+    .formula { margin: 8px 0; font-size: 14px; color: #344054; line-height: 1.5; }
+    .formula b { color: var(--navy-900); }
+    .formula .fx { font-family: var(--font-head); font-weight: 600; color: var(--navy-900); white-space: nowrap; }
+    .steps { margin: 0; padding-left: 19px; font-size: 13.5px; color: #344054; }
+    .steps li { margin-bottom: 7px; line-height: 1.5; }
+    .steps li:last-child { margin-bottom: 0; }
+    .caution {
+      margin-top: 13px;
+      background: #fff8e6;
+      border: 1px solid #f3e2b3;
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      font-size: 12.5px;
+      color: #7a5b12;
+      line-height: 1.5;
+    }
+    .caution b { color: #8a6400; }
+
+    @media (max-width: 1020px) {
+      .mir-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+<link rel="canonical" href="https://www.dsebensir.com/mirage.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DSE Ben Sir">
+<meta property="og:title" content="How a Mirage Is Formed — Total Internal Reflection in Air | Interactive Simulation">
+<meta property="og:description" content="Interactive p5.js demonstration of a desert mirage as total internal reflection: layered air slabs bend a grazing ray from a distant palm tree until it totally internally reflects near the hot ground and returns to the eye as an inverted virtual image.">
+<meta property="og:url" content="https://www.dsebensir.com/mirage.html">
+<meta property="og:image" content="https://www.dsebensir.com/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How a Mirage Is Formed — Total Internal Reflection in Air | Interactive Simulation">
+<meta name="twitter:description" content="Interactive p5.js demonstration of a desert mirage as total internal reflection: layered air slabs bend a grazing ray from a distant palm tree until it totally internally reflects near the hot ground and returns to the eye as an inverted virtual image.">
+<meta name="twitter:image" content="https://www.dsebensir.com/img/og-image.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LearningResource",
+  "name": "How a Mirage Is Formed — Total Internal Reflection Interactive Simulation",
+  "description": "Interactive p5.js demonstration of a desert mirage: air of different temperatures modelled as parallel slabs, a grazing light ray from a distant object bends at every boundary, totally internally reflects near the hot ground and reaches the observer as an inverted virtual image.",
+  "url": "https://www.dsebensir.com/mirage.html",
+  "learningResourceType": "Simulation",
+  "educationalLevel": "DSE Physics",
+  "teaches": ["Total internal reflection", "Critical angle", "Refraction in a gradient of refractive index", "Virtual images", "Snell's law"],
+  "isPartOf": {
+    "@type": "Course",
+    "name": "DSE Physics — Wave Motion (Light: Reflection & Refraction)",
+    "url": "https://www.dsebensir.com/wave.html#sec-refract"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.dsebensir.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Waves", "item": "https://www.dsebensir.com/wave.html" }
+  ]
+}
+</script>
+</head>
+
+<body>
+
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+        <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+      </a>
+      <button class="nav-burger" aria-label="Open menu" aria-expanded="false">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="index.html#how">How it works</a></li>
+          <li><a href="index.html#about">About Ben Sir</a></li>
+          <li><a href="index.html#courses">Courses</a></li>
+          <li><a href="index.html#testimonials">Reviews</a></li>
+          <li><a href="index.html#faq">FAQ</a></li>
+          <li><a href="blog/">Blog</a></li>
+          <li class="nav-cta"><a href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.198-.298-.374-.149-.669.15-.297.487-.5.669-.606.134-.133.298-.347.446-.52.149-.174.198-.579-.047-.792-.149-.207-.576-.613-.771-.828-.214-.236-.593-.634-1.061-.899-.469-.265-.922-.248-1.255-.231-.333.017-.669.085-.968.347-.299.262-.792.867-.792 2.096 0 1.229.867 2.479.966 2.644.1.165 1.653 2.764 4.204 3.775 2.052.813 2.404.667 2.836.626.432-.041 1.396-.571 1.595-1.125.199-.554.199-1.029.14-1.128-.06-.099-.219-.158-.458-.277zm-5.114 7.702h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> WhatsApp</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <div class="container">
+      <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; <a href="wave.html">Waves</a> &nbsp;/&nbsp; Mirage — total internal reflection in air</p>
+      <div class="hero-grid">
+        <div class="topic-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="17" cy="6" r="3"/><path d="M3 15c3-1.5 6-1.5 9 0s6 1.5 9 0"/><path d="M3 19c3-1.5 6-1.5 9 0s6 1.5 9 0" opacity=".55"/><path d="M6 15V9" opacity=".8"/><path d="M6 9c-1.6-.4-2.6.4-3 1.4M6 9c1.6-.4 2.6.4 3 1.4" opacity=".8"/></svg></div>
+        <div>
+          <h1>How a Mirage Is Formed</h1>
+          <p class="lead">On a hot day the ground heats a thin layer of air, and the refractive index of air falls towards it. A ray leaving a distant object bends away from the normal at every boundary of these &ldquo;slabs&rdquo; of air — until it totally internally reflects near the ground and curves back up to your eye. Your brain reads it as a straight line, so the object appears upside-down below the horizon: the mirage. Drag the observer, heat the ground, and watch the ray turn.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="mir-layout reveal">
+
+        <div class="mir-stage">
+          <div id="simContainer" role="img" aria-label="Interactive simulation: a desert mirage. A light ray from a distant palm tree bends through layers of air of decreasing refractive index, totally internally reflects near the hot ground, and reaches the observer's eye, which sees an inverted virtual image below the horizon."></div>
+          <p class="stage-caption">MIRAGE · LAYERED-AIR MODEL (FIG. 6.3 STYLE) · BENDING EXAGGERATED · DRAG THE OBSERVER OR THE PALM TREE</p>
+        </div>
+
+        <aside class="mir-side">
+
+          <section class="mir-card">
+            <h2>Live readout</h2>
+            <div class="ro-grid">
+              <div class="ro">
+                <span class="ro-label">Launch angle θ₀</span>
+                <span class="ro-val" id="roT0">—</span>
+              </div>
+              <div class="ro">
+                <span class="ro-label">Critical angle C</span>
+                <span class="ro-val" id="roC">—</span>
+              </div>
+              <div class="ro">
+                <span class="ro-label">Turning point height</span>
+                <span class="ro-val" id="roTurn">—</span>
+              </div>
+              <div class="ro">
+                <span class="ro-label">Mirage depression</span>
+                <span class="ro-val" id="roDep">—</span>
+              </div>
+            </div>
+            <span class="badge badge-none" id="statusBadge">Tracing ray…</span>
+          </section>
+
+          <section class="mir-card">
+            <h2>Controls</h2>
+            <div class="ctl">
+              <div class="ctl-head">
+                <label for="slDn">Ground heat — index contrast Δn</label>
+                <span class="ctl-val" id="valDn">0.100</span>
+              </div>
+              <input type="range" id="slDn" min="0.02" max="0.30" step="0.005" value="0.10">
+              <p class="ctl-hint">Difference between the cool layer above and the hot layer at the ground. Real air differs by only ~10⁻⁴ — here it is exaggerated so the bending is visible.</p>
+            </div>
+            <div class="ctl">
+              <div class="ctl-head">
+                <label for="slEye">Observer eye height</label>
+                <span class="ctl-val" id="valEye">85 px</span>
+              </div>
+              <input type="range" id="slEye" min="15" max="220" step="1" value="85">
+              <p class="ctl-hint">Or drag the observer up and down on the canvas.</p>
+            </div>
+            <div class="ctl">
+              <div class="ctl-head">
+                <label for="slN">Number of air slabs N</label>
+                <span class="ctl-val" id="valN">5</span>
+              </div>
+              <input type="range" id="slN" min="2" max="10" step="1" value="5">
+              <p class="ctl-hint">Few slabs = the stepped ray of Fig. 6.3; many slabs approach the smooth curve of a real temperature gradient.</p>
+            </div>
+            <div class="toggles">
+              <label><input type="checkbox" id="cbLayers" checked> Slab boundaries</label>
+              <label><input type="checkbox" id="cbAngles" checked> Angle labels</label>
+              <label><input type="checkbox" id="cbMirage" checked> Mirage image</label>
+              <label><input type="checkbox" id="cbPhotons" checked> Moving light</label>
+              <label><input type="checkbox" id="cbSmooth"> Smooth gradient</label>
+            </div>
+          </section>
+
+          <section class="mir-card">
+            <h2>The physics</h2>
+            <p class="formula"><span class="fx">n₁ sin θ₁ = n₂ sin θ₂</span> — Snell&rsquo;s law at every slab boundary. Going from cool (higher n) to hot (lower n) air the ray bends <b>away</b> from the normal, so θ grows at each boundary: θ₁ &lt; θ₂ &lt; θ₃ &lt; θ₄.</p>
+            <p class="formula"><span class="fx">C = sin⁻¹(n₂ / n₁)</span> — at the last boundary the angle of incidence reaches the critical angle and the ray undergoes <b>total internal reflection</b> (point B), turning back upwards without any loss.</p>
+            <p class="formula">Climbing back up, θ shrinks at each boundary and the ray curves smoothly into the eye. The eye assumes straight-line travel, so it places the object along the backward dashed line of sight — an <b>inverted virtual image</b> (C) below the horizon, like a reflection in a pool of water.</p>
+            <p class="formula">In the limit of infinitely many thin slabs the stepped ray becomes the continuous curve <span class="fx">n(y) sin θ(y) = constant</span> of a real temperature gradient.</p>
+          </section>
+
+          <section class="mir-card">
+            <h2>How to run it</h2>
+            <ol class="steps">
+              <li>Watch the ray leave the top of the palm tree (D) at a grazing launch angle and step down through the slabs n₁ → n₄.</li>
+              <li>At each boundary the angle from the normal grows — θ₁, θ₂, θ₃, θ₄ — exactly as in the slab diagram of Fig. 6.3.</li>
+              <li>At the turning point B the incidence angle equals the critical angle C: total internal reflection sends the ray back up.</li>
+              <li>The ray curves into the observer&rsquo;s eye (A); the dashed line of sight shows where it appears to come from — the inverted mirage (C).</li>
+              <li>Lower the ground heat (Δn) until the ray never reaches 90°: it then strikes the hot ground and the mirage disappears.</li>
+              <li>Raise N towards 10, or switch on &ldquo;Smooth gradient&rdquo;, to see the stepped ray melt into the continuous curved ray of the desert photo.</li>
+            </ol>
+            <p class="caution"><b>Note:</b> the slab indices and the bending are exaggerated for clarity, as in Fig. 6.3 — in real air the index change over a metre is only about 10⁻⁴ per degree, which is why mirage rays are extremely grazing.</p>
+          </section>
+
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tight">
+    <div class="container">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Want to master optics step by step?</h2>
+          <p>Book a one-on-one Zoom session with Ben Sir — or ask a free question on WhatsApp.</p>
+        </div>
+        <a class="btn btn-whatsapp" href="https://wa.me/85291634049" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.198-.298-.374-.149-.669.15-.297.487-.5.669-.606.134-.133.298-.347.446-.52.149-.174.198-.579-.047-.792-.149-.207-.576-.613-.771-.828-.214-.236-.593-.634-1.061-.899-.469-.265-.922-.248-1.255-.231-.333.017-.669.085-.968.347-.299.262-.792.867-.792 2.096 0 1.229.867 2.479.966 2.644.1.165 1.653 2.764 4.204 3.775 2.052.813 2.404.667 2.836.626.432-.041 1.396-.571 1.595-1.125.199-.554.199-1.029.14-1.128-.06-.099-.219-.158-.458-.277zm-5.114 7.702h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> Chat with Ben Sir</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="img/dseben_logo_dark.png" alt="DSE Ben Sir logo">
+            <span>DSE Ben Sir<small>Physics Tutoring</small></span>
+          </a>
+          <p>One-on-one online Physics tutoring for DSE and HKAL students. Personalised notes, daily homework help and proven exam technique.</p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#about">About Ben Sir</a></li>
+            <li><a href="index.html#courses">Courses</a></li>
+            <li><a href="index.html#testimonials">Reviews</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="https://wa.me/85291634049" target="_blank" rel="noopener">WhatsApp: +852 9163 4049</a></li>
+            <li><a href="index.html#contact">Ask a free question</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> DSE Ben Sir. All rights reserved.</span>
+        <span>Physics tutoring for DSE &amp; HKAL</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/site.js?v=2"></script>
+
+  <script>
+  /* ============================================================
+     How a Mirage Is Formed — total internal reflection in air
+     Air of different temperatures is modelled as N parallel slabs
+     (cooler, higher-n above; hotter, lower-n at the ground), as in
+     the slab diagram of Fig. 6.3. A ray leaves the top of the
+     distant palm tree at a grazing angle, bends away from the
+     normal at every boundary (n sin theta = constant), totally
+     internally reflects at the turning point B, and curves back up
+     into the observer's eye. The backward line of sight places the
+     inverted virtual image (mirage) below the horizon.
+     Canvas convention: x right, y down; angles measured from the
+     vertical (the normal to the horizontal slab boundaries).
+     ============================================================ */
+  "use strict";
+
+  const DEG = Math.PI / 180;
+  const SUB = ["₀","₁","₂","₃","₄","₅","₆","₇","₈","₉"];
+  const sub = (i) => String(i).split("").map(c => SUB[+c] || c).join("");
+
+  const state = {
+    dn: 0.100,        // index contrast cool-top vs hot-ground (model units)
+    eyeH: 85,         // observer eye height above ground, px
+    N: 5,             // number of slabs
+    treeFrac: 0.80,   // palm tree x position as fraction of width
+    showLayers: true,
+    showAngles: true,
+    showMirage: true,
+    photons: true,
+    smooth: false
+  };
+
+  const N_TOP = 1.000;               // model index of the coolest layer
+  let W, H, yTop, groundY, xEye, yEye, xTree, yTreeTop, treeH;
+  let bgLayer = null;
+  let sim = null;                    // traced-ray result
+  let dragging = null;               // "observer" | "tree" | null
+  let hoverPart = null;
+
+  /* ---------- model helpers ---------- */
+  const layerN = (i) => N_TOP - state.dn * (state.N > 1 ? i / (state.N - 1) : 0);
+  const boundaryY = (k) => yTop + (groundY - yTop) * k / state.N;
+  const nAtY = (y) => N_TOP - state.dn * (y - yTop) / (groundY - yTop);
+
+  /* ---------- ray tracing through the slabs ---------- */
+  function traceRay(theta0deg) {
+    const pts = [{ x: xTree, y: yTreeTop }];
+    const cross = [];                 // boundary crossings with angles
+    let th = theta0deg * DEG;
+    let x = xTree, y = yTreeTop;
+    let dirx = -Math.sin(th), diry = Math.cos(th);   // descending, leftwards
+    let layer = Math.max(0, Math.min(state.N - 1,
+      Math.floor((yTreeTop - yTop) / (groundY - yTop) * state.N)));
+    let tir = null, groundHit = false, arrived = null;
+    let guard = 0;
+    while (guard++ < 600) {
+      let ev = null;
+      if (diry > 0) {
+        const isB = layer + 1 < state.N;
+        const yB = isB ? boundaryY(layer + 1) : groundY;
+        if (yB > y + 1e-6) ev = { t: (yB - y) / diry, type: isB ? "boundary" : "ground", yB };
+      } else {
+        if (layer - 1 >= 0) {
+          const yB = boundaryY(layer);
+          if (yB < y - 1e-6) ev = { t: (y - yB) / (-diry), type: "boundary", yB };
+        }
+        if (!arrived && dirx < 0) {
+          const tEye = (xEye - x) / dirx;   // dirx < 0: positive while x > xEye
+          if (tEye > 0 && (!ev || tEye < ev.t)) ev = { t: tEye, type: "eye" };
+        }
+      }
+      if (!ev) { arrived = arrived || { x, y, dirx, diry }; break; }
+      const nx = x + dirx * ev.t, ny = y + diry * ev.t;
+      pts.push({ x: nx, y: ny });
+      if (ev.type === "eye") { arrived = { x: nx, y: ny, dirx, diry }; break; }
+      if (ev.type === "ground") { groundHit = true; break; }
+      // boundary crossing
+      if (diry > 0) {
+        const n1 = layerN(layer), n2 = layerN(layer + 1);
+        const s2 = n1 * Math.sin(th) / n2;
+        cross.push({ x: nx, y: ny, from: layer, to: layer + 1, theta: th, side: "down" });
+        if (s2 > 1) {
+          tir = { x: nx, y: ny, from: layer, to: layer + 1, theta: th, C: Math.asin(n2 / n1) };
+          diry = -diry;                       // total internal reflection
+        } else {
+          th = Math.asin(s2);
+          layer += 1;
+          dirx = -Math.sin(th); diry = Math.cos(th);
+        }
+      } else {
+        const n1 = layerN(layer), n2 = layerN(layer - 1);
+        const s2 = Math.min(1, n1 * Math.sin(th) / n2);
+        cross.push({ x: nx, y: ny, from: layer, to: layer - 1, theta: th, side: "up" });
+        th = Math.asin(s2);
+        layer -= 1;
+        dirx = -Math.sin(th); diry = -Math.cos(th);
+      }
+      x = nx; y = ny;
+    }
+    return { pts, cross, tir, groundHit, arrived, theta0: theta0deg };
+  }
+
+  /* smooth-gradient trace: n(y) linear, invariant n(y) sin th = K */
+  function traceSmooth(theta0deg) {
+    const pts = [{ x: xTree, y: yTreeTop }];
+    const K = N_TOP * Math.sin(theta0deg * DEG);
+    let th = theta0deg * DEG;
+    let x = xTree, y = yTreeTop;
+    let dirx = -Math.sin(th), diry = Math.cos(th);
+    let tir = null, groundHit = false, arrived = null;
+    const ds = 3;
+    let guard = 0;
+    while (guard++ < 4000) {
+      const s = Math.min(1, K / nAtY(y));
+      if (s >= 0.999999) {                    // turning point
+        tir = { x, y, from: -1, to: -1, theta: Math.PI / 2, C: Math.PI / 2 };
+        diry = -diry;
+      }
+      const nx = x + dirx * ds, ny = y + diry * ds;
+      if (diry < 0 && dirx < 0 && nx <= xEye) {
+        const f = (xEye - x) / (nx - x);
+        arrived = { x: xEye, y: y + f * (ny - y), dirx, diry };
+        pts.push(arrived); break;
+      }
+      if (ny >= groundY) { groundHit = true; pts.push({ x: x + dirx * ds * (groundY - y) / (ny - y), y: groundY }); break; }
+      x = nx; y = ny;
+      th = Math.asin(Math.min(1, K / nAtY(y)));
+      dirx = -Math.sin(th);
+      pts.push({ x, y });
+    }
+    return { pts, cross: [], tir, groundHit, arrived, theta0: theta0deg, smooth: true };
+  }
+
+  const trace = (t0) => (state.smooth ? traceSmooth(t0) : traceRay(t0));
+
+  /* ---------- solve: which launch angle reaches the eye? ---------- */
+  function solveRay() {
+    const eyeY = groundY - state.eyeH;
+    let prev = null, best = null, anyArrived = null, anyGround = false, anyTurnBack = false;
+    for (let t = 4; t <= 89.5; t += 0.5) {
+      const r = trace(t);
+      if (r.arrived) {
+        const d = r.arrived.y - eyeY;
+        if (!anyArrived || Math.abs(d) < Math.abs(anyArrived.d)) anyArrived = { r, d };
+        if (prev && prev.d * d <= 0) {
+          let lo = prev.t, hi = t;
+          for (let k = 0; k < 30; k++) {
+            const m = (lo + hi) / 2;
+            const rm = trace(m);
+            if (!rm.arrived) { hi = m; continue; }
+            const dm = rm.arrived.y - eyeY;
+            if ((dm > 0) === (d > 0)) lo = m; else hi = m;
+          }
+          best = trace((lo + hi) / 2);
+          break;
+        }
+        prev = { t, d };
+      } else {
+        prev = null;
+        if (r.groundHit) anyGround = true;
+        if (r.tir) anyTurnBack = true;
+      }
+    }
+    let status;
+    if (best) status = "mirage";
+    else if (anyArrived) status = "near";
+    else if (anyGround) status = "ground";
+    else if (anyTurnBack) status = "behind";
+    else status = "none";
+    return { ray: best || anyArrived?.r || null, status, miss: anyArrived ? anyArrived.d : null };
+  }
+
+  /* ---------- mirage image point: backward line of sight ---------- */
+  function miragePoint(ray) {
+    if (!ray || !ray.arrived) return null;
+    const a = ray.arrived;
+    // backward direction from the eye (ray arrives travelling up-left)
+    const bx = -a.dirx, by = -a.diry;             // points down-right
+    const planeY = groundY + 14;
+    const t = (planeY - a.y) / by;
+    let ix = a.x + bx * t;
+    ix = Math.max(xEye + 70, Math.min(xTree - 60, ix));
+    const dep = Math.atan2(-a.diry, -a.dirx);     // depression below horizontal
+    return { x: ix, y: planeY, dep };
+  }
+
+  function rebuild() {
+    geometry();
+    sim = solveRay();
+    sim.img = state.showMirage ? miragePoint(sim.ray) : null;
+    bgLayer = makeBG();
+    updateReadout();
+  }
+
+  /* ---------- geometry ---------- */
+  function geometry() {
+    groundY = H - 62;
+    yTop = 40;
+    xTree = W * state.treeFrac;
+    treeH = Math.min(170, (groundY - yTop) * 0.42);
+    yTreeTop = groundY - treeH;
+    xEye = W * 0.115;
+    yEye = groundY - state.eyeH;
+  }
+
+  /* ---------- DOM readout ---------- */
+  const $ = (id) => document.getElementById(id);
+
+  function updateReadout() {
+    const r = sim.ray;
+    $("roT0").textContent = r ? r.theta0.toFixed(1) + "°" : "—";
+    if (r && r.tir) {
+      $("roC").textContent = (r.tir.C / DEG).toFixed(1) + "°";
+      $("roTurn").textContent = Math.max(0, groundY - r.tir.y).toFixed(0) + " px";
+    } else {
+      $("roC").textContent = "—";
+      $("roTurn").textContent = "—";
+    }
+    $("roDep").textContent = sim.img ? (sim.img.dep / DEG).toFixed(1) + "°" : "—";
+    const badge = $("statusBadge");
+    if (sim.status === "mirage") {
+      badge.textContent = "Total internal reflection — mirage formed";
+      badge.className = "badge badge-tir";
+    } else if (sim.status === "near") {
+      const m = sim.miss || 0;
+      badge.textContent = "Ray passes " + Math.abs(m).toFixed(0) + " px " + (m > 0 ? "below" : "above") + " the eye — drag the observer";
+      badge.className = "badge badge-near";
+    } else if (sim.status === "ground") {
+      badge.textContent = "Ray strikes the hot ground — no total internal reflection";
+      badge.className = "badge badge-none";
+    } else if (sim.status === "behind") {
+      badge.textContent = "Ray turns behind the observer — move the eye or the tree";
+      badge.className = "badge badge-none";
+    } else {
+      badge.textContent = "No ray reaches the eye at this setting";
+      badge.className = "badge badge-none";
+    }
+  }
+
+  /* ---------- controls ---------- */
+  function buildControls() {
+    const slDn = $("slDn"), slEye = $("slEye"), slN = $("slN");
+    slDn.addEventListener("input", () => {
+      state.dn = parseFloat(slDn.value);
+      $("valDn").textContent = state.dn.toFixed(3);
+      rebuild();
+    });
+    slEye.addEventListener("input", () => {
+      state.eyeH = parseInt(slEye.value, 10);
+      $("valEye").textContent = state.eyeH + " px";
+      rebuild();
+    });
+    slN.addEventListener("input", () => {
+      state.N = parseInt(slN.value, 10);
+      $("valN").textContent = state.N;
+      rebuild();
+    });
+    const t = (id, key) => $(id).addEventListener("change", (e) => { state[key] = e.target.checked; rebuild(); });
+    t("cbLayers", "showLayers"); t("cbAngles", "showAngles"); t("cbMirage", "showMirage");
+    t("cbPhotons", "photons"); t("cbSmooth", "smooth");
+  }
+
+  /* ---------- p5 setup ---------- */
+  function sizeCanvas() {
+    const holder = document.getElementById("simContainer");
+    W = Math.max(360, holder.clientWidth || 860);
+    H = Math.round(Math.min(Math.max(W * 0.56, 440), 620));
+  }
+
+  function setup() {
+    sizeCanvas();
+    pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
+    const c = createCanvas(W, H);
+    c.parent("simContainer");
+    geometry();
+    buildControls();
+    rebuild();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { bgLayer = makeBG(); });
+  }
+
+  function windowResized() {
+    sizeCanvas();
+    resizeCanvas(W, H);
+    rebuild();
+  }
+
+  /* ---------- pre-rendered background: sky, sun, sand, slabs ---------- */
+  function makeBG() {
+    const g = createGraphics(W, H);
+    const ctx = g.drawingContext;
+    // sky
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, "#5db4e8");
+    sky.addColorStop(0.62, "#a8d8f0");
+    sky.addColorStop(1, "#ffe6bd");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, groundY);
+    // sun
+    const sx = W * 0.62, sy = 70;
+    const sg = ctx.createRadialGradient(sx, sy, 4, sx, sy, 74);
+    sg.addColorStop(0, "rgba(255,244,190,0.95)");
+    sg.addColorStop(0.35, "rgba(255,224,120,0.55)");
+    sg.addColorStop(1, "rgba(255,210,90,0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(sx, sy, 74, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffd93d";
+    ctx.beginPath(); ctx.arc(sx, sy, 21, 0, Math.PI * 2); ctx.fill();
+    // slab bands (cool above, hot below)
+    if (state.showLayers) {
+      for (let i = 0; i < state.N; i++) {
+        const y0 = i === 0 ? yTop : boundaryY(i);
+        const y1 = boundaryY(i + 1);
+        const f = state.N > 1 ? i / (state.N - 1) : 0;
+        const r = Math.round(150 + 105 * f), gr = Math.round(190 + 20 * f - 60 * f * f), b = Math.round(235 - 145 * f);
+        ctx.fillStyle = "rgba(" + r + "," + gr + "," + b + "," + (0.055 + 0.085 * f).toFixed(3) + ")";
+        ctx.fillRect(0, y0, W, y1 - y0);
+      }
+      // boundary lines + right-hand n labels
+      ctx.strokeStyle = "rgba(255,255,255,0.34)";
+      ctx.lineWidth = 1;
+      for (let k = 1; k < state.N; k++) {
+        ctx.beginPath(); ctx.moveTo(0, boundaryY(k)); ctx.lineTo(W, boundaryY(k)); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(20,34,54,0.78)";
+      ctx.font = "600 11.5px 'Space Grotesk', sans-serif";
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (let i = 0; i < state.N; i++) {
+        const y0 = i === 0 ? yTop : boundaryY(i);
+        const y1 = boundaryY(i + 1);
+        ctx.fillText("n" + sub(i + 1) + " = " + layerN(i).toFixed(3), W - 12, (y0 + y1) / 2);
+      }
+      // cooler / hotter arrows on the right edge
+      ctx.strokeStyle = "rgba(20,34,54,0.6)";
+      ctx.fillStyle = "rgba(20,34,54,0.75)";
+      ctx.lineWidth = 1.4;
+      const ax = W - 74;
+      ctx.beginPath(); ctx.moveTo(ax, groundY - 26); ctx.lineTo(ax, yTop + 26); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax, yTop + 18); ctx.lineTo(ax - 4.5, yTop + 30); ctx.lineTo(ax + 4.5, yTop + 30); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ax, yTop + 26); ctx.lineTo(ax, groundY - 26); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax, groundY - 18); ctx.lineTo(ax - 4.5, groundY - 30); ctx.lineTo(ax + 4.5, groundY - 30); ctx.closePath(); ctx.fill();
+      ctx.save();
+      ctx.translate(ax - 10, (yTop + groundY) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.fillText("cooler air  ↑   hot air  ↓", 0, 0);
+      ctx.restore();
+    }
+    // sand
+    const sand = ctx.createLinearGradient(0, groundY, 0, H);
+    sand.addColorStop(0, "#e9cd93");
+    sand.addColorStop(1, "#d3ac6d");
+    ctx.fillStyle = sand;
+    ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.strokeStyle = "rgba(120,86,40,0.35)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+    // speckle
+    const n = Math.round((W * (H - groundY)) / 260);
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * W, y = groundY + 3 + Math.random() * (H - groundY - 6);
+      ctx.fillStyle = Math.random() < 0.5 ? "rgba(255,240,200,0.35)" : "rgba(140,100,50,0.28)";
+      ctx.fillRect(x, y, 1.4, 1.4);
+    }
+    return g;
+  }
+
+  /* ---------- palm tree ---------- */
+  function drawPalm(x, baseY, h, alpha, inverted) {
+    push();
+    translate(x, baseY);
+    if (inverted) scale(1, -1);
+    const ctx = drawingContext;
+    const prevAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = alpha;
+    const s = h / 150;
+    // trunk
+    noFill();
+    stroke(122, 84, 46); strokeWeight(5 * s); strokeCap(ROUND);
+    bezier(0, 0, 6 * s, -40 * s, -4 * s, -80 * s, 4 * s, -118 * s);
+    stroke(150, 106, 60); strokeWeight(2.4 * s);
+    bezier(0, 0, 6 * s, -40 * s, -4 * s, -80 * s, 4 * s, -118 * s);
+    // fronds
+    const top = { x: 4 * s, y: -118 * s };
+    const fronds = [
+      [-1.05, 62], [-0.62, 70], [-0.18, 66], [0.28, 68], [0.72, 60], [1.12, 50]
+    ];
+    for (const [ang, len] of fronds) {
+      const ex = top.x + Math.sin(ang) * len * s;
+      const ey = top.y - Math.cos(ang) * len * s * 0.62 + 14 * s;
+      stroke(46, 128, 62); strokeWeight(3.4 * s); noFill();
+      bezier(top.x, top.y, top.x + (ex - top.x) * 0.4, top.y - 26 * s, top.x + (ex - top.x) * 0.75, ey - 10 * s, ex, ey);
+      stroke(72, 160, 84); strokeWeight(1.6 * s);
+      bezier(top.x, top.y, top.x + (ex - top.x) * 0.4, top.y - 26 * s, top.x + (ex - top.x) * 0.75, ey - 10 * s, ex, ey);
+    }
+    // coconuts
+    noStroke(); fill(104, 70, 36);
+    circle(top.x - 4 * s, top.y + 5 * s, 6 * s);
+    circle(top.x + 5 * s, top.y + 7 * s, 5.4 * s);
+    ctx.globalAlpha = prevAlpha;
+    pop();
+  }
+
+  /* ---------- observer ---------- */
+  function drawObserver() {
+    const x = xEye, gy = groundY;
+    push();
+    // shadow
+    noStroke(); fill(0, 0, 0, 30);
+    ellipse(x + 3, gy + 3, 46, 9);
+    // body silhouette
+    stroke(24, 28, 36); strokeWeight(5); strokeCap(ROUND); strokeJoin(ROUND);
+    noFill();
+    line(x, gy - 4, x, gy - 34);                       // legs→torso
+    line(x, gy - 30, x - 9, gy - 12);                  // back leg
+    line(x, gy - 30, x + 8, gy - 12);                  // front leg
+    line(x, gy - 32, x - 8, gy - 20);                  // arms
+    line(x, gy - 32, x + 9, gy - 22);
+    noStroke(); fill(24, 28, 36);
+    circle(x, gy - 42, 13);                            // head
+    // eye glint at the actual eye point
+    fill(255, 244, 210);
+    circle(xEye, yEye, 4.6);
+    fill(255, 255, 255, 160);
+    circle(xEye - 1, yEye - 1, 1.8);
+    // drag affordance
+    if (hoverPart === "observer" || dragging === "observer") {
+      noFill(); stroke(255, 244, 214, dragging === "observer" ? 150 : 90);
+      strokeWeight(1.3); drawingContext.setLineDash([4, 5]);
+      circle(x, gy - 26, 64);
+      drawingContext.setLineDash([]);
+    }
+    pop();
+  }
+
+  /* ---------- ray path ---------- */
+  function drawRay(r) {
+    if (!r) return;
+    const pts = r.pts;
+    push();
+    noFill();
+    // glow underlay
+    stroke(255, 90, 60, 60); strokeWeight(7); strokeJoin(ROUND);
+    beginShape(); for (const p of pts) vertex(p.x, p.y); endShape();
+    // core
+    stroke(226, 42, 42); strokeWeight(2.6);
+    beginShape(); for (const p of pts) vertex(p.x, p.y); endShape();
+    stroke(255, 150, 120, 200); strokeWeight(1);
+    beginShape(); for (const p of pts) vertex(p.x, p.y); endShape();
+    // arrowheads along the path
+    const arrowAt = (f) => {
+      const i = Math.max(1, Math.min(pts.length - 2, Math.round(f * (pts.length - 1))));
+      const a = pts[i - 1], b = pts[i];
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      push(); translate(b.x, b.y); rotate(ang);
+      noStroke(); fill(226, 42, 42);
+      triangle(8, 0, -5, -4.6, -5, 4.6);
+      pop();
+    };
+    arrowAt(0.30);
+    if (r.tir) arrowAt(0.72);
+    pop();
+  }
+
+  /* ---------- boundary crossings: normals + angle arcs ---------- */
+  function drawCrossings(r) {
+    if (!r || !state.showAngles || r.smooth) return;
+    let downI = 0, upI = 0;
+    push();
+    for (const c of r.cross) {
+      // dashed normal
+      stroke(255, 255, 255, 120); strokeWeight(1);
+      drawingContext.setLineDash([4, 5]);
+      line(c.x, c.y - 26, c.x, c.y + 26);
+      drawingContext.setLineDash([]);
+      // angle arc between normal and ray
+      const th = c.theta;
+      const a0 = c.side === "down" ? Math.PI / 2 : -Math.PI / 2;      // normal direction (down / up)
+      const rayAng = c.side === "down" ? Math.PI / 2 + th : -Math.PI / 2 - th; // ray goes left
+      noFill();
+      stroke(255, 240, 210, 190); strokeWeight(1.3);
+      arc(c.x, c.y, 40, 40, Math.min(a0, rayAng), Math.max(a0, rayAng));
+      // label
+      const lab = c.side === "down" ? "θ" + sub(++downI) : "θ" + sub(++upI) + "′";
+      noStroke();
+      fill(255, 246, 224, 235);
+      textStyle(BOLD); textAlign(CENTER, CENTER); textSize(12);
+      const lx = c.x - 24, ly = c.y + (c.side === "down" ? -16 : 16);
+      text(lab, lx, ly);
+      textStyle(NORMAL);
+    }
+    pop();
+  }
+
+  /* ---------- turning point marker ---------- */
+  function drawTurn(r) {
+    if (!r || !r.tir) return;
+    const t = r.tir;
+    push();
+    translate(t.x, t.y);
+    blendMode(ADD);
+    noStroke();
+    const g = drawingContext.createRadialGradient(0, 0, 0, 0, 0, 26);
+    g.addColorStop(0, "rgba(255,120,80,0.55)");
+    g.addColorStop(1, "rgba(255,80,40,0)");
+    drawingContext.fillStyle = g;
+    drawingContext.beginPath(); drawingContext.arc(0, 0, 26, 0, Math.PI * 2); drawingContext.fill();
+    blendMode(BLEND);
+    fill(255, 236, 220); circle(0, 0, 7);
+    pop();
+  }
+
+  /* ---------- mirage image + line of sight ---------- */
+  function drawMirage(img) {
+    if (!img) return;
+    push();
+    // shimmering pool
+    noStroke();
+    fill(120, 190, 235, 60);
+    ellipse(img.x, groundY + 8, 150, 12);
+    fill(160, 215, 245, 46);
+    ellipse(img.x, groundY + 6, 110, 8);
+    // inverted virtual palm
+    push();
+    scale(1, 0.55);                      // compress the virtual image into the sand band
+    drawPalm(img.x, (groundY + 4) / 0.55, treeH * 0.75, 0.85, true);
+    pop();
+    // dashed line of sight from the eye
+    stroke(64, 132, 235, 200); strokeWeight(1.6);
+    drawingContext.setLineDash([7, 6]);
+    line(xEye, yEye, img.x, img.y);
+    drawingContext.setLineDash([]);
+    pop();
+  }
+
+  /* ---------- A/B/C/D chips ---------- */
+  function chip(x, y, letter, col) {
+    push();
+    noStroke();
+    fill(col);
+    rectMode(CENTER);
+    rect(x, y, 20, 20, 5);
+    fill(255);
+    textAlign(CENTER, CENTER);
+    textStyle(BOLD); textSize(12.5);
+    text(letter, x, y + 0.5);
+    textStyle(NORMAL);
+    rectMode(CORNER);
+    pop();
+  }
+
+  function drawChips(r, img) {
+    chip(xEye - 26, groundY - 66, "A", "#e8862c");
+    if (r && r.tir) chip(r.tir.x, r.tir.y - 24, "B", "#2456c8");
+    if (img) chip(img.x, img.y - 14, "C", "#2fa14b");
+    chip(xTree, yTreeTop - 22, "D", "#d23b3b");
+  }
+
+  /* ---------- animated light photons + heat haze ---------- */
+  function drawPhotons(r, t) {
+    if (!r || !state.photons || r.pts.length < 2) return;
+    const pts = r.pts;
+    let total = 0;
+    const seg = [];
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      seg.push(d); total += d;
+    }
+    push();
+    blendMode(ADD);
+    noStroke();
+    for (let k = 0; k < 3; k++) {
+      let s = ((t * 0.00016 + k / 3) % 1) * total;
+      let i = 0;
+      while (i < seg.length && s > seg[i]) { s -= seg[i]; i++; }
+      if (i >= seg.length) i = seg.length - 1;
+      const f = seg[i] > 0 ? s / seg[i] : 0;
+      const x = lerp(pts[i].x, pts[i + 1].x, f), y = lerp(pts[i].y, pts[i + 1].y, f);
+      fill(255, 210, 150, 70); circle(x, y, 13);
+      fill(255, 240, 210, 220); circle(x, y, 5);
+    }
+    pop();
+  }
+
+  function drawHaze(t) {
+    push();
+    noFill();
+    strokeWeight(1.4);
+    for (let k = 0; k < 3; k++) {
+      const y0 = groundY - 6 - k * 7;
+      stroke(255, 236, 200, 34 - k * 8);
+      beginShape();
+      for (let x = 0; x <= W; x += 14) {
+        vertex(x, y0 + Math.sin(x * 0.045 + t * 0.0022 + k * 2.1) * 2.2);
+      }
+      endShape();
+    }
+    pop();
+  }
+
+  /* ---------- main draw ---------- */
+  function draw() {
+    image(bgLayer, 0, 0);
+    drawHaze(millis());
+    // real palm tree + dune
+    push();
+    noStroke(); fill(0, 0, 0, 26);
+    ellipse(xTree + 4, groundY + 4, 90, 12);
+    pop();
+    drawPalm(xTree, groundY, treeH, 1, false);
+    drawObserver();
+    const r = sim.ray;
+    drawRay(r);
+    drawCrossings(r);
+    drawTurn(r);
+    if (sim.img) drawMirage(sim.img);
+    if (r && r.groundHit) {
+      const p = r.pts[r.pts.length - 1];
+      push();
+      noStroke(); fill(255, 190, 120, 120);
+      circle(p.x, p.y, 10);
+      pop();
+    }
+    drawPhotons(r, millis());
+    drawChips(r, sim.img);
+  }
+
+  /* ---------- mouse & touch interaction ---------- */
+  function overPartAt(px, py) {
+    if (Math.hypot(px - xEye, py - (groundY - 26)) < 40) return "observer";
+    if (Math.hypot(px - xTree, py - (groundY - treeH * 0.55)) < 55) return "tree";
+    return null;
+  }
+  function updateCursor() {
+    const c = document.querySelector("#simContainer canvas");
+    if (c) c.style.cursor = dragging ? "grabbing" : (hoverPart ? "grab" : "default");
+  }
+  function setFromPoint(px, py) {
+    if (dragging === "observer") {
+      state.eyeH = Math.round(Math.max(15, Math.min(220, groundY - py)));
+      $("slEye").value = state.eyeH;
+      $("valEye").textContent = state.eyeH + " px";
+      rebuild();
+    } else if (dragging === "tree") {
+      state.treeFrac = Math.max(0.45, Math.min(0.90, px / W));
+      rebuild();
+    }
+  }
+  function mousePressed() {
+    const p = overPartAt(mouseX, mouseY);
+    if (p) { dragging = p; updateCursor(); return false; }
+  }
+  function mouseDragged() {
+    if (dragging) { setFromPoint(mouseX, mouseY); return false; }
+  }
+  function mouseReleased() { dragging = null; updateCursor(); }
+  function mouseMoved() {
+    const h = overPartAt(mouseX, mouseY);
+    if (h !== hoverPart) { hoverPart = h; updateCursor(); }
+  }
+  function touchStarted() {
+    if (touches.length > 0) {
+      const p = overPartAt(touches[0].x, touches[0].y);
+      if (p) { dragging = p; return false; }
+    }
+  }
+  function touchMoved() {
+    if (dragging && touches.length > 0) { setFromPoint(touches[0].x, touches[0].y); return false; }
+  }
+  function touchEnded() { dragging = null; }
+  </script>
+</body>
+
+</html>
