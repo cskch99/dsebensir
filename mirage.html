@@ -291,18 +291,18 @@
             <h2>Controls</h2>
             <div class="ctl">
               <div class="ctl-head">
-                <label for="slDn">Ground heat — index contrast Δn</label>
-                <span class="ctl-val" id="valDn">0.100</span>
+                <label for="slDn">Index step per layer Δn</label>
+                <span class="ctl-val" id="valDn">0.030</span>
               </div>
-              <input type="range" id="slDn" min="0.02" max="0.30" step="0.005" value="0.10">
-              <p class="ctl-hint">Difference between the cool layer above and the hot layer at the ground. Real air differs by only ~10⁻⁴ — here it is exaggerated so the bending is visible.</p>
+              <input type="range" id="slDn" min="0.01" max="0.08" step="0.01" value="0.03">
+              <p class="ctl-hint">Each layer is thinner and its index steps by Δn: 1.15, 1.12, 1.09, 1.06, 1.03 down to 1.00 at the ground. Real air differs by only ~10⁻⁴ — here it is exaggerated so the bending is visible.</p>
             </div>
             <div class="ctl">
               <div class="ctl-head">
                 <label for="slEye">Observer eye height</label>
-                <span class="ctl-val" id="valEye">85 px</span>
+                <span class="ctl-val" id="valEye">122 px</span>
               </div>
-              <input type="range" id="slEye" min="15" max="220" step="1" value="85">
+              <input type="range" id="slEye" min="15" max="220" step="1" value="122">
               <p class="ctl-hint">Or drag the observer up and down on the canvas.</p>
             </div>
             <div class="ctl">
@@ -316,9 +316,9 @@
             <div class="ctl">
               <div class="ctl-head">
                 <label for="slTreeH">Object height (palm)</label>
-                <span class="ctl-val" id="valTreeH">1.0×</span>
+                <span class="ctl-val" id="valTreeH">1.9×</span>
               </div>
-              <input type="range" id="slTreeH" min="0.5" max="2.4" step="0.05" value="1">
+              <input type="range" id="slTreeH" min="0.5" max="2.4" step="0.05" value="1.9">
               <p class="ctl-hint">A taller or farther object makes the ray bend at every slab boundary on the way down — and again on the way up — before it turns at B and reaches your eye.</p>
             </div>
             <div class="ctl">
@@ -340,8 +340,8 @@
 
           <section class="mir-card">
             <h2>The physics</h2>
-            <p class="formula"><span class="fx">n₁ sin θ₁ = n₂ sin θ₂</span> — Snell&rsquo;s law at every slab boundary. Going from cool (higher n) to hot (lower n) air the ray bends <b>away</b> from the normal, so θ grows at each boundary: θ₁ &lt; θ₂ &lt; θ₃ &lt; θ₄.</p>
-            <p class="formula"><span class="fx">C = sin⁻¹(n₂ / n₁)</span> — at the last boundary the angle of incidence reaches the critical angle and the ray undergoes <b>total internal reflection</b> (point B), turning back upwards without any loss.</p>
+            <p class="formula"><span class="fx">n₁ sin θ₁ = n₂ sin θ₂</span> — Snell&rsquo;s law at every slab boundary. The five layers step down in index — 1.15, 1.12, 1.09, 1.06, 1.03 — to 1.00 at the hot ground, so going from cool (higher n) to hot (lower n) air the ray bends <b>away</b> from the normal and θ grows a little at each boundary: θ₁ &lt; θ₂ &lt; θ₃ &lt; θ₄ &lt; θ₅.</p>
+            <p class="formula"><span class="fx">C = sin⁻¹(n₂ / n₁)</span> — the ray keeps curving through all five layers until, at the last boundary, the angle of incidence reaches the critical angle and the ray undergoes <b>total internal reflection</b> (point B), turning back upwards without any loss.</p>
             <p class="formula">Climbing back up, θ shrinks at each boundary and the ray curves smoothly into the eye. The eye assumes straight-line travel, so it places the object along the backward dashed line of sight — an <b>inverted virtual image</b> (C) below the horizon, like a reflection in a pool of water.</p>
             <p class="formula">In the limit of infinitely many thin slabs the stepped ray becomes the continuous curve <span class="fx">n(y) sin θ(y) = constant</span> of a real temperature gradient.</p>
           </section>
@@ -349,7 +349,7 @@
           <section class="mir-card">
             <h2>How to run it</h2>
             <ol class="steps">
-              <li>Watch the ray leave the top of the palm tree (D) at a grazing launch angle and step down through the slabs n₁ → n₄.</li>
+              <li>Watch the ray leave the top of the palm tree (D) at a grazing launch angle and step down through all five thin layers, n₁ 1.15 → n₅ 1.03.</li>
               <li>At each boundary the angle from the normal grows — θ₁, θ₂, θ₃, θ₄ — exactly as in the slab diagram of Fig. 6.3.</li>
               <li>At the turning point B the incidence angle equals the critical angle C: total internal reflection sends the ray back up.</li>
               <li>The ray curves into the observer&rsquo;s eye (A); the dashed line of sight shows where it appears to come from — the inverted mirage (C).</li>
@@ -434,11 +434,12 @@
   const sub = (i) => String(i).split("").map(c => SUB[+c] || c).join("");
 
   const state = {
-    dn: 0.100,        // index contrast cool-top vs hot-ground (model units)
-    eyeH: 85,         // observer eye height above ground, px
+    dn: 0.030,        // index step per layer: top layer 1+dn*N down to 1.00 at ground
+    eyeH: 122,         // observer eye height above ground, px
+    eyeXF: 0.35,       // observer x position as fraction of width
     N: 5,             // number of slabs
-    treeFrac: 0.80,   // palm tree x position as fraction of width
-    treeHf: 1.0,      // object height multiplier
+    treeFrac: 0.94,   // palm tree x position as fraction of width
+    treeHf: 1.9,      // object height multiplier
     launchF: 1.0,     // launch point as fraction of object height (1 = top)
     showLayers: true,
     showAngles: true,
@@ -447,17 +448,20 @@
     smooth: false
   };
 
-  const N_TOP = 1.000;               // model index of the coolest layer
+  const N_BOT = 1.000;               // index of the hottest layer (ground)
   let W, H, yTop, groundY, xEye, yEye, xTree, yTreeTop, treeH;
+  let slabTop = 0;                   // top of the thin stacked-layer column
   let bgLayer = null;
   let sim = null;                    // traced-ray result
   let dragging = null;               // "observer" | "tree" | null
   let hoverPart = null;
 
   /* ---------- model helpers ---------- */
-  const layerN = (i) => N_TOP - state.dn * (state.N > 1 ? i / (state.N - 1) : 0);
-  const boundaryY = (k) => yTop + (groundY - yTop) * k / state.N;
-  const nAtY = (y) => N_TOP - state.dn * (y - yTop) / (groundY - yTop);
+  const layerN = (i) => N_BOT + state.dn * (state.N - i);
+  const layerH = () => 12;           // thin layers: 16 px each, stacked at the ground
+  const boundaryY = (k) => slabTop + layerH() * k;
+  const layerOfY = (y) => Math.max(0, Math.min(state.N - 1, Math.floor((y - slabTop) / layerH())));
+  const nAtY = (y) => (y < slabTop ? layerN(0) : layerN(layerOfY(y)));
 
   /* ---------- ray tracing through the slabs ---------- */
   function traceRay(theta0deg) {
@@ -466,8 +470,7 @@
     let th = theta0deg * DEG;
     let x = xTree, y = yTreeTop;
     let dirx = -Math.sin(th), diry = Math.cos(th);   // descending, leftwards
-    let layer = Math.max(0, Math.min(state.N - 1,
-      Math.floor((yTreeTop - yTop) / (groundY - yTop) * state.N)));
+    let layer = layerOfY(yTreeTop);
     let tir = null, groundHit = false, arrived = null;
     let guard = 0;
     while (guard++ < 600) {
@@ -495,9 +498,15 @@
       const nx = x + dirx * ev.t, ny = y + diry * ev.t;
       pts.push({ x: nx, y: ny });
       if (ev.type === "eye") { arrived = { x: nx, y: ny, dirx, diry }; break; }
-      if (ev.type === "ground") { groundHit = true; break; }
-      // boundary crossing
-      if (diry > 0) {
+      if (ev.type === "ground") {
+        // the ground half-space (n = 1.00) is the last boundary of the stack
+        const n1 = layerN(layer);
+        const s2 = n1 * Math.sin(th) / N_BOT;
+        if (s2 > 1) {
+          tir = { x: nx, y: ny, from: layer, to: layer + 1, theta: th, C: Math.asin(N_BOT / n1) };
+          diry = -diry;
+        } else { groundHit = true; break; }
+      } else if (diry > 0) {
         const n1 = layerN(layer), n2 = layerN(layer + 1);
         const s2 = n1 * Math.sin(th) / n2;
         cross.push({ x: nx, y: ny, from: layer, to: layer + 1, theta: th, side: "down" });
@@ -525,7 +534,7 @@
   /* smooth-gradient trace: n(y) linear, invariant n(y) sin th = K */
   function traceSmooth(theta0deg) {
     const pts = [{ x: xTree, y: yTreeTop }];
-    const K = N_TOP * Math.sin(theta0deg * DEG);
+    const K = nAtY(yTreeTop) * Math.sin(theta0deg * DEG);
     let th = theta0deg * DEG;
     let x = xTree, y = yTreeTop;
     let dirx = -Math.sin(th), diry = Math.cos(th);
@@ -559,6 +568,7 @@
   function sweepTheta() {
     const eyeY = groundY - state.eyeH;
     let prev = null, best = null, anyArrived = null, anyGround = false, anyTurnBack = false;
+    const cands = [];
     for (let t = 4; t <= 89.5; t += 0.5) {
       const r = trace(t);
       if (r.arrived) {
@@ -573,8 +583,7 @@
             const dm = rm.arrived.y - eyeY;
             if ((dm > 0) === (d > 0)) lo = m; else hi = m;
           }
-          best = trace((lo + hi) / 2);
-          break;
+          cands.push(trace((lo + hi) / 2));
         }
         prev = { t, d };
       } else {
@@ -582,6 +591,11 @@
         if (r.groundHit) anyGround = true;
         if (r.tir) anyTurnBack = true;
       }
+    }
+    // prefer the ray that crosses the most slab boundaries (full staircase)
+    for (const c of cands) {
+      if (!best || c.cross.length > best.cross.length ||
+        (c.cross.length === best.cross.length && c.tir && best.tir && c.tir.y > best.tir.y)) best = c;
     }
     let status;
     if (best) status = "mirage";
@@ -613,6 +627,35 @@
       }
       if (res.status !== "mirage") setLaunch(orig);
     }
+    // If the closing ray turned before the last layer, look for a launch angle
+    // that keeps curving through all five layers and totally reflects at the
+    // last boundary, then place the eye on its ascending branch.
+    const lastB = boundaryY(state.N);
+    const isLast = (r) => !!r && !!r.tir && r.tir.y >= lastB - 0.5;
+    if (!isLast(res.ray)) {
+      const hits = [];
+      for (let i = 8; i >= 4; i--) {
+        const lf = i / 20;
+        setLaunch(lf);
+        for (let t = 56; t <= 78; t += 0.25) {
+          const r2 = trace(t);
+          if (isLast(r2) && r2.arrived) hits.push({ lf, r: r2 });
+        }
+      }
+      hits.sort((a, b) => b.r.cross.length - a.r.cross.length);
+      const reach = hits.filter(h => h.r.arrived.y >= groundY - 220);
+      const h = (reach.length ? reach : hits)[0];
+      if (h) {
+        setLaunch(h.lf);
+        state.eyeXF = h.r.arrived.x / W;
+        state.eyeH = Math.max(15, Math.min(220, Math.round(groundY - h.r.arrived.y)));
+        $("slEye").value = state.eyeH;
+        $("valEye").textContent = state.eyeH + " px";
+        xEye = W * state.eyeXF;
+        yEye = groundY - state.eyeH;
+        res = { ray: h.r, status: "mirage", miss: 0 };
+      }
+    }
     return res;
   }
 
@@ -642,11 +685,12 @@
   function geometry() {
     groundY = H - 62;
     yTop = 40;
+    slabTop = groundY - state.N * layerH();
     xTree = W * state.treeFrac;
     const baseH = Math.min(170, (groundY - yTop) * 0.42);
     treeH = Math.min(baseH * state.treeHf, groundY - yTop - 16);
     yTreeTop = groundY - treeH * state.launchF;
-    xEye = W * 0.115;
+    xEye = W * (state.eyeXF || 0.35);
     yEye = groundY - state.eyeH;
   }
 
@@ -795,10 +839,10 @@
         ctx.beginPath(); ctx.moveTo(0, boundaryY(k)); ctx.lineTo(W, boundaryY(k)); ctx.stroke();
       }
       ctx.fillStyle = "rgba(20,34,54,0.78)";
-      ctx.font = "600 11.5px 'Space Grotesk', sans-serif";
+      ctx.font = "600 10px 'Space Grotesk', sans-serif";
       ctx.textAlign = "right"; ctx.textBaseline = "middle";
       for (let i = 0; i < state.N; i++) {
-        const y0 = i === 0 ? yTop : boundaryY(i);
+        const y0 = boundaryY(i);
         const y1 = boundaryY(i + 1);
         ctx.fillText("n" + sub(i + 1) + " = " + layerN(i).toFixed(3), W - 12, (y0 + y1) / 2);
       }
@@ -834,6 +878,10 @@
       ctx.fillStyle = Math.random() < 0.5 ? "rgba(255,240,200,0.35)" : "rgba(140,100,50,0.28)";
       ctx.fillRect(x, y, 1.4, 1.4);
     }
+    ctx.fillStyle = "rgba(74,52,22,0.85)";
+    ctx.font = "600 11.5px 'Space Grotesk', sans-serif";
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText("ground n = 1.000", W - 12, groundY + 20);
     return g;
   }
 
